@@ -4,7 +4,7 @@
 
 - 公開先（予定）：https://elcommun.github.io/app/rakuten-yahoo/
 - 構成：`index.html` 1ファイルのみ（HTML／CSS／JSをすべて内包。ビルド不要）
-- 現在のバージョン：`APP_VERSION = 41`（v2でオプション・在庫CSVを追加、v4で画面を整理、v5で納期の確認を追加）
+- 現在のバージョン：`APP_VERSION = 42`（v2でオプション・在庫CSVを追加、v4で画面を整理、v5で納期の確認を追加）
 
 このファイルは、Claudeのチャットで作成した初版をClaude Codeに引き継ぐためのメモです。
 
@@ -209,3 +209,8 @@ PC（caption）・スマホ（sp-additional）とも、薄い罫線（`SPEC_LINE
 
 ### 楽天のカラー「透明」→ Yahoo「クリア」（v41）
 - 楽天のカラーが「透明」のとき、Yahooのスペック値は「クリア」（spec_value_id=236354、spec_id=10011）。設定の「スペック値」の初期値に `10011,透明,236354` を入れてある（保存済みの設定にも自動で追加される）。
+
+### 対応表にない楽天ジャンルIDは Yahoo のカテゴリIDを自動推定（v42）
+- 楽天のジャンル一覧（ジャンルID,パス名）とYahooのカテゴリ一覧（id,name,path_name,relation）を、名前の近さ（2文字の一致率。リーフ名65％＋パス全体35％）で突き合わせ、対応表に無いジャンルの `product-category` に Yahoo の `id`（1列目）を入れる（`genre-auto.js` の `GENRE_AUTO`。14,538ジャンル）。対応表にあるジャンルは今までどおり対応表が優先。
+- 正解率は、対応表の既存ジャンルで試して約5割。そのため警告「対応表にない楽天ジャンルID」に「→ 自動推定 ◯◯」と出し、正しいものは「候補を探す」から登録して確定する。spec は自動では入れない。
+- 作り直し：`cd rakuten-yahoo && python3 build-genre-auto.py <楽天ジャンル一覧.csv> <Yahooカテゴリ一覧.csv>` → `<script src="genre-auto.js?v=N">` の `?v=N` と `APP_VERSION` を +1。
