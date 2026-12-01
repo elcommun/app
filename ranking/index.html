@@ -472,12 +472,12 @@ body.narrow-portrait #search-tbl.show-so .s-amount-col{display:none}
 .ser-rt{margin:4px 0 4px}
 .rt-title{font-size:10px;font-weight:700;color:#2c2c3a;border-bottom:2px solid #E85D26;padding-bottom:2px;margin:0 0 4px}
 .rt-grid{column-count:2;column-gap:7px}
-.rt-block{break-inside:avoid;margin-bottom:5px}
+.rt-block{break-inside:avoid;margin-bottom:calc(5px*var(--rt-s,1))}
 .rt-fmt{background:#f1ece4;font-weight:700;color:#555;font-size:8.5px;border-left:3px solid #E85D26;padding:1px 4px;margin-bottom:1px}
 .rt-row{display:flex;align-items:center;gap:3px;font-size:8.5px;padding:1px 2px;border-bottom:1px solid #f0eae2}
 .rt-rk{flex:0 0 auto;width:10px;text-align:center;font-weight:700}
 .rt-rk.rt1{color:var(--r1)}.rt-rk.rt2{color:var(--r2)}.rt-rk.rt3{color:var(--r3)}.rt-rk.rto{color:#b3ada4}
-.rt-img{flex:0 0 auto;width:18px;height:25px;object-fit:contain}
+.rt-img{flex:0 0 auto;width:calc(18px*var(--rt-s,1));height:calc(25px*var(--rt-s,1));object-fit:contain}   /* --rt-s：表が1段に収まらないときに paginateCatalog が画像と行間を詰める倍率 */
 .rt-nm{flex:1 1 auto;min-width:0;display:flex;overflow:hidden}   /* 商品名は長いとき「…」で省略し、右隣の（品番）は切らない */
 .rt-nm-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt-cd{flex:0 0 auto;margin-left:3px;color:#8c867d;white-space:nowrap}
@@ -627,7 +627,7 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メニュー">☰</button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC事業部 販売データ<span class="hd-logo-sub">：自社商品</span></div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v401</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC事業部 販売データ<span class="hd-logo-sub">：自社商品</span></div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v402</span></div></div>
   <div class="hd-sep"></div>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -1932,7 +1932,7 @@ function buildCalRankTable(sec){
 // （スタンダード＋フルカラー、レフト＋ブロック を各ページで横並びにする）
 const CAT_FMT_NEWPAGE=new Set(['B6マンスリー｜スタンダード','B6ウィークリー｜レフト']);
 // これらは新カラムにせず前のフォーマットの下に重ねて配置する（種類が少ないため）
-const CAT_FMT_STACK=new Set(['ロングウィークリー']);
+const CAT_FMT_STACK=new Set(['ロングウィークリー','B6ウィークリー｜バーチカルノート']);
 function paginateCatalog(blocks, container){
   container.innerHTML='';
   const tpl=document.createElement('div');
@@ -1996,7 +1996,13 @@ function paginateCatalog(blocks, container){
       // ランキング表は右カラム（空き）へ配置。両カラムとも埋まっていれば次ページへ
       if(!page) newPage(curTitle);
       if(col.childElementCount>0) advance();
-      place(b.html);
+      // フォーマットの数が多い年（9種類以上）は表が1段の高さを超える。次のページへ送らず、画像と行間を少しずつ詰めてこの段に収める
+      const node=makeNode(b.html);
+      col.appendChild(node);
+      for(const sc of [0.9,0.8,0.7,0.6,0.5]){
+        if(col.scrollHeight<=col.clientHeight+1)break;
+        node.style.setProperty('--rt-s',sc);
+      }
     } else {
       if(!page) newPage(curTitle);
       place(b.html);
