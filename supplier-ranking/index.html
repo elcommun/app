@@ -44,6 +44,8 @@ body{font-family:'Hiragino Kaku Gothic Pro','Meiryo',sans-serif;background:var(-
 .search-wrap{position:relative}
 .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.35);font-size:12px;pointer-events:none}
 #hd-search{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;color:#fff;padding:6px 28px 6px 30px;font-size:12px;width:230px;outline:none;font-family:inherit;transition:border-color .2s,background .2s}
+/* PCの広い画面では検索窓を広げ、窓内の案内（-語 で除外）が全部見えるようにする（2026-12-01 ユーザー指示） */
+@media(min-width:1200px){#hd-search{width:360px}}
 #hd-search::placeholder{color:rgba(255,255,255,.3)}
 #hd-search:focus{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
 #hd-search-clear{display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:18px;height:18px;line-height:16px;text-align:center;padding:0;border:none;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
@@ -559,7 +561,7 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メニュー">☰</button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC 販売ランキング（メーカー商品）</div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v200</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC 販売ランキング（メーカー商品）</div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v201</span></div></div>
   <div class="hd-sep"></div>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
