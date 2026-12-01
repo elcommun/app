@@ -367,6 +367,13 @@ function analyzeNewText(text) {
   document.getElementById('srcCabinet').checked = true;
   document.getElementById('srcBody').checked = true;
   rebuild();
+  // メーカー販売データ用が使えるCSVなら、最初からチェックを入れておく（2026-12-01 ユーザー指示）
+  if (HAS_SUP) {
+    document.getElementById('optSup').checked = true;
+    document.getElementById('optRank').checked = false;
+    RANK_LAST = 'sup';
+    rebuild();
+  }
 }
 
 // ========== 販売ランキング用（SKU画像パス → 品番つき） ==========
