@@ -187,7 +187,7 @@
   let convertedData = null;
 
   // アプリ更新時はこの日付を上げる（キャッシュで旧版を使っていないか画面上で確認できるように）
-  const APP_VERSION = 'v2026-11-26';
+  const APP_VERSION = 'v2026-12-02';
   document.getElementById('appVersion').textContent = APP_VERSION;
 
   const uploadZone = document.getElementById('uploadZone');
@@ -1136,6 +1136,8 @@
 
   // デザイン名『』を含むタイトルは『』の閉じ括弧までが商品を区別する情報のため、
   // 通常の「最初の｜まで」ではなく「最初の』まで」をTitleとして残す（全Type対象）
+  const TRONCO_TITLE_SUFFIX = '｜TRONCO【発送までに 約7-10営業日】';
+
   function splitTitleAtClosingBracket(raw) {
     const closeIdx = raw.indexOf('』');
     if (closeIdx === -1) return null;
@@ -1152,7 +1154,7 @@
     const blocks = protected_.split(/[｜|]/).map(s => s.trim()).filter(Boolean);
     if (blocks.length === 1) return { title: raw.trim(), keywords: [], brand: '', brandRaw: '' };
     const title = blocks[0];
-    const lastRaw = blocks[blocks.length - 1].replace(/【[^】]*】/g, '').trim();
+    const lastRaw = blocks[blocks.length - 1].replace(/<[^>]*>/g, '').replace(/【[^】]*】/g, '').trim();
     const isBrand = blocks.length >= 3 || Object.prototype.hasOwnProperty.call(BRAND_MAP, lastRaw);
     const brandRaw = isBrand ? lastRaw : '';
     const kwBlocks = blocks.slice(1, isBrand ? -1 : undefined);
@@ -1510,6 +1512,11 @@
             titleSplitCount++;
             titleTagTotal += trimmed.length;
           }
+        }
+
+        // TRONCOの商品はTitleの最後に発送までの日数を付ける（2026-12-02 ユーザー指示）
+        if ((first['商品名'] || '').includes('TRONCO') && !finalTitle.endsWith(TRONCO_TITLE_SUFFIX)) {
+          finalTitle += TRONCO_TITLE_SUFFIX;
         }
 
         // 新規商品（Shopify登録済み商品CSVに無い商品。CSV未読み込み時は全商品）はタグ「新商品」を必ず付ける
