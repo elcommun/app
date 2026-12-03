@@ -36,7 +36,8 @@
       {"dir": "design-preview", "name": "デザインプレビュー（PSD/AI/PDF）"},
       {"dir": "image-generator", "name": "画像生成AI（Nano Banana 2）", "desc": "Google AI Studio で作成。画像・プロンプト・スケッチから画像を生成（Gemini APIキーが必要）"},
       {"dir": "image-resize", "name": "画像かんたん縮小"},
-      {"dir": "zip-tool", "name": "ZIP圧縮ツール"}
+      {"dir": "zip-tool", "name": "ZIP圧縮ツール"},
+      {"dir": "label-print", "name": "ラベルシール印刷", "desc": "商品名・品番・金額などをA4ラベル用紙（エーワンなど）に印刷"}
     ]},
     {"id": "other", "title": "🎬 その他", "apps": [
       {"dir": "animation", "name": "ほしのおとしもの（60秒の2Dアニメーション）"}

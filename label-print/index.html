@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ラベルシール印刷 | EL COMMUN</title>
+<style>
+  :root {
+    --primary:#E85D26;--primary-light:#FFF3EE;--primary-dark:#C4461B;
+    --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+    --gray-400:#9CA3AF;--gray-600:#4B5563;--gray-800:#1F2937;
+    --green:#10B981;--green-light:#ECFDF5;
+    --red:#EF4444;--red-light:#FEF2F2;
+    --yellow-light:#FFFBEB;--blue-light:#EFF6FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Sans','Noto Sans JP','Meiryo',sans-serif;background:var(--gray-100);color:var(--gray-800);min-height:100vh;}
+  header{background:white;border-bottom:3px solid var(--primary);padding:16px 32px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .logo{width:36px;height:36px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:14px;}
+  header h1{font-size:18px;font-weight:700;}
+  header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
+  .container{max-width:1200px;margin:0 auto;padding:24px 16px;}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;}
+  @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr);}}
+  .info-box{background:var(--yellow-light);border:1px solid #FDE68A;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#92400E;line-height:1.6;}
+  .info-box strong{color:#78350F;}
+  .card{background:white;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:20px;overflow:hidden;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px;}
+  .step{width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;}
+  .card-header h2{font-size:15px;font-weight:700;}
+  .sub{font-size:12px;color:var(--gray-400);margin-left:4px;font-weight:400;}
+  .card-body{padding:20px;}
+  .upload-zone{border:2px dashed var(--gray-200);border-radius:10px;padding:14px 16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gray-50);position:relative;margin-top:10px;}
+  .upload-zone:hover,.upload-zone.drag{border-color:var(--primary);background:var(--primary-light);}
+  .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .upload-zone p{font-size:13px;color:var(--gray-600);}
+  .upload-zone small{font-size:11px;color:var(--gray-400);}
+  .file-status{padding:10px 14px;border-radius:8px;margin-top:10px;font-size:13px;line-height:1.6;}
+  .file-status.ok{background:var(--green-light);color:#065F46;}
+  .file-status.err{background:var(--red-light);color:#991B1B;}
+  .tab-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .tab-btn{padding:6px 14px;border-radius:6px;font-size:12px;border:1px solid var(--gray-200);background:var(--gray-50);cursor:pointer;font-weight:600;color:var(--gray-600);transition:all .15s;font-family:inherit;}
+  .tab-btn.active{background:var(--primary);color:white;border-color:var(--primary);}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .data-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .data-table th{background:var(--gray-100);padding:8px 8px;text-align:left;font-weight:600;color:var(--gray-600);border-bottom:1px solid var(--gray-200);white-space:nowrap;}
+  .data-table td{padding:4px 6px;border-bottom:1px solid var(--gray-200);}
+  .data-table tr:last-child td{border-bottom:none;}
+  .rule-box{background:var(--blue-light);border:1px solid #BFDBFE;border-radius:8px;padding:10px 14px;font-size:12px;color:#1E40AF;line-height:1.8;}
+  .primary-btn{width:100%;padding:14px;background:var(--primary);color:white;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;}
+  .primary-btn:hover:not(:disabled){background:var(--primary-dark);}
+  .primary-btn:disabled{background:var(--gray-400);cursor:not-allowed;}
+  .btn{padding:7px 14px;border-radius:8px;border:1px solid var(--gray-200);background:white;font-size:12px;font-weight:600;color:var(--gray-600);cursor:pointer;font-family:inherit;}
+  .btn:hover{border-color:var(--primary);color:var(--primary);}
+  .btn.orange{background:var(--primary);border-color:var(--primary);color:white;}
+  .btn.orange:hover{background:var(--primary-dark);color:white;}
+  input[type=text],input[type=number],select,textarea{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--gray-200);border-radius:6px;background:white;color:var(--gray-800);max-width:100%;}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--primary-light);border-color:var(--primary);}
+  textarea{width:100%;min-height:96px;line-height:1.5;resize:vertical;}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 12px;}
+  .f label,.flabel{display:block;font-size:11px;font-weight:600;color:var(--gray-600);margin-bottom:3px;}
+  .f input,.f select{width:100%;}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .mt{margin-top:12px;}
+  .chk{font-size:12px;color:var(--gray-600);display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
+  .hint{font-size:11px;color:var(--gray-400);line-height:1.6;margin-top:6px;}
+  details{margin-top:12px;border:1px solid var(--gray-200);border-radius:8px;padding:10px 14px;}
+  summary{font-size:12px;font-weight:600;color:var(--gray-600);cursor:pointer;}
+  details[open] summary{margin-bottom:10px;}
+  .tbl-wrap{max-height:360px;overflow:auto;border:1px solid var(--gray-200);border-radius:8px;margin-top:12px;}
+  .tbl-wrap input[type=text]{width:100%;min-width:90px;}
+  .tbl-wrap input[type=number]{width:62px;}
+  .del{border:none;background:none;color:var(--gray-400);cursor:pointer;font-size:15px;padding:2px 6px;}
+  .del:hover{color:var(--red);}
+  .right-col{position:sticky;top:12px;}
+  @media (max-width:980px){.right-col{position:static;}}
+  #preview{background:var(--gray-200);border-radius:8px;padding:12px;max-height:78vh;overflow:auto;}
+  .sheet-wrap{margin:0 auto 12px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden;}
+  .sheet-wrap:last-child{margin-bottom:0;}
+  .sheet{width:210mm;height:297mm;background:white;position:relative;overflow:hidden;transform-origin:0 0;color:#000;}
+  .lb{position:absolute;display:flex;flex-direction:column;justify-content:center;overflow:hidden;outline:0.2mm dashed #c9cdd3;outline-offset:-0.1mm;}
+  .lb.used{outline-style:solid;outline-color:#e5c9bd;}
+  .lb.skip{background:repeating-linear-gradient(45deg,#f3f4f6,#f3f4f6 1mm,#fff 1mm,#fff 2mm);}
+  .ln{white-space:nowrap;overflow:hidden;line-height:1.25;flex-shrink:0;}
+  .wrap .ln{white-space:normal;overflow-wrap:anywhere;}
+  footer{text-align:center;font-size:11px;color:var(--gray-400);padding:8px 0 24px;}
+  @page{size:A4 portrait;margin:0;}
+  @media print{
+    html,body{background:white;margin:0;padding:0;}
+    header,footer,.info-box,.left-col,.noprint{display:none!important;}
+    .container{max-width:none;padding:0;margin:0;}
+    .layout{display:block;}
+    .right-col{position:static;}
+    .card{box-shadow:none;border-radius:0;margin:0;overflow:visible;}
+    .card-body{padding:0;}
+    #preview{background:none;padding:0;max-height:none;overflow:visible;border-radius:0;}
+    .sheet-wrap{width:210mm!important;height:297mm!important;margin:0;box-shadow:none;break-after:page;page-break-after:always;}
+    .sheet-wrap:last-child{break-after:auto;page-break-after:auto;}
+    .sheet{transform:none!important;}
+    .lb{outline:none;background:none!important;}
+    .print-border .lb{outline:0.2mm solid #000;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LB</div>
+  <div><h1>ラベルシール印刷 <span>EL COMMUN</span></h1></div>
+</header>
+
+<div class="container">
+
+  <div class="info-box">
+    <strong>使い方：</strong>① 用紙を選ぶ → ② ラベルに入れる文字（商品名・品番・金額など）を入れる → ③ 右のプレビューを確かめて印刷。
+    印刷画面では <strong>倍率 100%（実際のサイズ）・余白なし</strong> にしてください（「用紙に合わせる」にすると位置がずれます）。
+  </div>
+
+  <div class="layout">
+    <div class="left-col">
+
+      <div class="card">
+        <div class="card-header"><div class="step">1</div><h2>用紙 <span class="sub">A4 のラベルシール</span></h2></div>
+        <div class="card-body">
+          <div class="row">
+            <select id="paperSel" style="flex:1;min-width:200px"></select>
+            <button class="btn" id="paperDel" title="自分で登録した用紙を削除">削除</button>
+          </div>
+          <div class="hint" id="paperNote"></div>
+          <details id="paperDetails">
+            <summary>用紙の寸法（mm）を確認・変更する</summary>
+            <div class="fgrid">
+              <div class="f"><label>列の数（横）</label><input type="number" id="p_cols" min="1" max="20" step="1"></div>
+              <div class="f"><label>行の数（縦）</label><input type="number" id="p_rows" min="1" max="40" step="1"></div>
+              <div class="f"><label>ラベルの幅</label><input type="number" id="p_w" min="1" step="0.1"></div>
+              <div class="f"><label>ラベルの高さ</label><input type="number" id="p_h" min="1" step="0.1"></div>
+              <div class="f"><label>上の余白</label><input type="number" id="p_top" min="0" step="0.1"></div>
+              <div class="f"><label>左の余白</label><input type="number" id="p_left" min="0" step="0.1"></div>
+              <div class="f"><label>横の送り（ピッチ）</label><input type="number" id="p_px" min="1" step="0.1"></div>
+              <div class="f"><label>縦の送り（ピッチ）</label><input type="number" id="p_py" min="1" step="0.1"></div>
+            </div>
+            <div class="hint">余白＝用紙の端から最初のラベルの端まで。送り＝ラベルの左端（上端）から次のラベルの左端（上端）まで（ラベルの幅＋すき間）。用紙の袋や説明書の寸法図の数字を入れてください。</div>
+            <div class="row mt">
+              <input type="text" id="p_name" placeholder="用紙の名前（例：エーワン 12345 44面）" style="flex:1;min-width:180px">
+              <button class="btn orange" id="paperSave">この寸法を登録</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="step">2</div><h2>ラベルの内容 <span class="sub">1〜2行</span></h2></div>
+        <div class="card-body">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="tabCode">🔎 品番から追加</button>
+            <button class="tab-btn" data-tab="tabText">📋 文字を貼り付けて追加</button>
+          </div>
+
+          <div class="tab-content active" id="tabCode">
+            <textarea id="codeText" placeholder="品番を1行に1つずつ（Excelからそのまま貼り付けOK）&#10;例：&#10;DR-MG-585&#10;CLB-102　10　← 品番のあとに枚数を書くとその枚数"></textarea>
+            <div class="fgrid mt">
+              <div class="f" style="grid-column:1/-1"><label>1行目に入れるもの</label><input type="text" id="tpl1"></div>
+              <div class="f" style="grid-column:1/-1"><label>2行目に入れるもの（空にすると1行だけ）</label><input type="text" id="tpl2"></div>
+            </div>
+            <div class="hint">{商品名} {品番} {価格} と書いたところが、商品マスタ（販売ランキングの品番マスタ）の値に置き換わります。{価格} はマスタの価格そのまま（例 2,800）。「¥{価格}+税」のように前後に文字を足せます。</div>
+            <div class="row mt">
+              <label class="chk"><input type="checkbox" id="zenkaku" checked> 半角カタカナを全角にする</label>
+              <button class="btn orange" id="addCodes" style="margin-left:auto">＋ ラベルに追加</button>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tabText">
+            <textarea id="freeText" placeholder="Excelの表をそのまま貼り付け（1列目＝1行目／2列目＝2行目／3列目＝枚数）&#10;1行だけ・枚数なしでもOK"></textarea>
+            <div class="row mt">
+              <label class="chk"><input type="checkbox" id="skipHead"> 最初の行は見出しなので飛ばす</label>
+              <button class="btn orange" id="addText" style="margin-left:auto">＋ ラベルに追加</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="zone">
+            <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls">
+            <p>📄 CSV・Excel ファイルをここにドロップ（上の欄に読み込みます）</p>
+            <small>またはクリックして選択</small>
+          </div>
+          <div id="status"></div>
+
+          <div class="row mt">
+            <strong style="font-size:13px">印刷するラベル</strong>
+            <span class="sub" id="count"></span>
+            <span style="margin-left:auto" class="row">
+              <span class="flabel" style="margin:0">枚数をまとめて</span>
+              <input type="number" id="bulkQty" min="0" step="1" style="width:64px" placeholder="枚">
+              <button class="btn" id="bulkBtn">変更</button>
+              <button class="btn" id="addRow">＋ 1行追加</button>
+              <button class="btn" id="clearRows">全部消す</button>
+            </span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>1行目</th><th>2行目</th><th>枚数</th><th></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="step">3</div><h2>文字と位置</h2></div>
+        <div class="card-body">
+          <div class="fgrid">
+            <div class="f"><label>1行目の文字サイズ（pt）</label><input type="number" id="s_fs1" min="3" max="72" step="0.5"></div>
+            <div class="f"><label>2行目の文字サイズ（pt）</label><input type="number" id="s_fs2" min="3" max="72" step="0.5"></div>
+            <div class="f"><label>文字の揃え</label><select id="s_align"><option value="center">中央</option><option value="left">左</option><option value="right">右</option></select></div>
+            <div class="f"><label>長い文字は</label><select id="s_long"><option value="shrink">小さくして1行に収める</option><option value="wrap">折り返す</option></select></div>
+            <div class="f"><label>書体</label><select id="s_font"><option value="gothic">ゴシック</option><option value="mincho">明朝</option></select></div>
+            <div class="f"><label>ラベル内側の余白（mm）</label><input type="number" id="s_pad" min="0" max="10" step="0.5"></div>
+            <div class="f"><label>何枚目のラベルから刷るか</label><input type="number" id="s_start" min="1" step="1"></div>
+          </div>
+          <div class="row mt">
+            <label class="chk"><input type="checkbox" id="s_bold1"> 1行目を太字</label>
+            <label class="chk"><input type="checkbox" id="s_bold2"> 2行目を太字</label>
+            <label class="chk"><input type="checkbox" id="s_border"> ラベルの枠線も印刷する（位置合わせの試し刷り用）</label>
+          </div>
+          <div class="hint">使いかけのシートは「何枚目のラベルから刷るか」で、はがした分を飛ばせます（左上から右へ数えます。プレビューのラベルをクリックしても指定できます）。</div>
+          <details>
+            <summary>印刷位置がずれるとき（微調整）</summary>
+            <div class="fgrid">
+              <div class="f"><label>右へずらす（mm）</label><input type="number" id="s_ox" step="0.1"></div>
+              <div class="f"><label>下へずらす（mm）</label><input type="number" id="s_oy" step="0.1"></div>
+            </div>
+            <div class="hint">左・上へずらすときはマイナスの数字を入れます。まず普通の紙に枠線つきで試し刷りし、ラベル用紙と重ねて透かすと確かめやすいです。</div>
+          </details>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <div class="card-header noprint"><div class="step">4</div><h2>プレビュー・印刷 <span class="sub" id="sheetInfo"></span></h2></div>
+        <div class="card-body">
+          <button class="primary-btn noprint" id="printBtn" disabled>🖨 印刷する</button>
+          <div class="hint noprint" style="margin-bottom:10px">印刷画面で「倍率 100%」「余白 なし」を選んでください。PDFに保存もできます。</div>
+          <div id="preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>ラベルシール印刷 <span id="verBadge"></span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="products.js?v=1"></script>
+<script>
+const APP_VERSION = 1;
+document.getElementById('verBadge').textContent = 'v' + APP_VERSION;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== 用紙 =====
+   内蔵の用紙は LibreOffice のラベルデータ（extras/source/labels/labels.xml の A-one）から機械的に取り出した参考値。
+   エーワン公式の寸法図で確かめたものではない（公式サイトは作成環境から開けなかった）。うろ覚えの数字は足さない。
+   {id, name, cols, rows, w, h, top, left, px, py, codes}  単位 mm。px/py＝ラベルの送り（幅＋すき間）。codes＝同じ寸法の品番 */
+const BUILTIN_PAPERS = [
+  {"id":"a_28447","name":"エーワン 28447 ほか","cols":2,"rows":2,"w":92,"h":131,"top":18,"left":15,"px":98,"py":131,"codes":"28447 28693"},
+  {"id":"a_51151","name":"エーワン 51151","cols":1,"rows":5,"w":182,"h":55,"top":11,"left":14,"px":182,"py":55,"codes":"51151"},
+  {"id":"a_28173","name":"エーワン 28173 ほか","cols":2,"rows":5,"w":96.5,"h":44.5,"top":23.3,"left":7,"px":99,"py":44.5,"codes":"28173 28174 28722"},
+  {"id":"a_51002","name":"エーワン 51002 ほか","cols":2,"rows":5,"w":91,"h":55,"top":11,"left":14,"px":91,"py":55,"codes":"51002 51003 51004 51033 51034 51041 51042 51071 51075 51129 51130 51131 51132 51181 51183 51191 51261 51262 51267 51268 51275 51276 51281 51282 51291 51292 51401 51402 51411 51412 51421 51422 51431 51432"},
+  {"id":"a_28177","name":"エーワン 28177 ほか","cols":2,"rows":5,"w":89,"h":48,"top":25,"left":10,"px":91,"py":48,"codes":"28177 28178 28724 28911 28912 28914"},
+  {"id":"a_29221","name":"エーワン 29221","cols":2,"rows":5,"w":89,"h":53,"top":12,"left":15,"px":91,"py":55,"codes":"29221"},
+  {"id":"a_28367","name":"エーワン 28367 ほか","cols":2,"rows":5,"w":86.4,"h":50.8,"top":21.2,"left":18.6,"px":86.4,"py":50.8,"codes":"28367 28387 28647 28939 28940 28942 31339 31340 31367 31387 31647"},
+  {"id":"a_51091","name":"エーワン 51091 ほか","cols":2,"rows":5,"w":85,"h":49,"top":14,"left":17,"px":91,"py":55,"codes":"51091 51093 51405 51415"},
+  {"id":"a_28313","name":"エーワン 28313 ほか","cols":2,"rows":5,"w":84,"h":48,"top":25,"left":20,"px":86,"py":48,"codes":"28313 28314 28732"},
+  {"id":"a_28171","name":"エーワン 28171 ほか","cols":2,"rows":6,"w":90.2,"h":42.3,"top":20,"left":16.5,"px":92.7,"py":42.3,"codes":"28171 28172 28721"},
+  {"id":"a_28273","name":"エーワン 28273","cols":2,"rows":6,"w":86.4,"h":42.3,"top":21.5,"left":18.6,"px":86.4,"py":42.3,"codes":"28273"},
+  {"id":"a_28362","name":"エーワン 28362 ほか","cols":2,"rows":6,"w":86.4,"h":42.3,"top":21.2,"left":18.6,"px":86.4,"py":42.3,"codes":"28362 28382 28642 28919 28920 28922 31333 31334 31362 31382 31642"},
+  {"id":"a_28276","name":"エーワン 28276","cols":2,"rows":6,"w":85,"h":42,"top":22.5,"left":20,"px":85,"py":42,"codes":"28276"},
+  {"id":"a_28179","name":"エーワン 28179 ほか","cols":2,"rows":6,"w":84,"h":42,"top":23,"left":20,"px":86,"py":42,"codes":"28179 28180 28725"},
+  {"id":"a_28187","name":"エーワン 28187 ほか","cols":2,"rows":6,"w":84,"h":42,"top":22.5,"left":20,"px":86,"py":42,"codes":"28187 28188 28729"},
+  {"id":"a_28311","name":"エーワン 28311 ほか","cols":2,"rows":6,"w":84,"h":42,"top":15,"left":15,"px":89,"py":42,"codes":"28311 28312 28731"},
+  {"id":"a_28175","name":"エーワン 28175 ほか","cols":2,"rows":6,"w":83.8,"h":42.3,"top":20,"left":20.3,"px":87.6,"py":42.3,"codes":"28175 28176 28723"},
+  {"id":"a_28183","name":"エーワン 28183 ほか","cols":2,"rows":6,"w":83.8,"h":42.3,"top":21.5,"left":19.3,"px":87.6,"py":42.3,"codes":"28183 28184 28727 28915 28916 28918 31275"},
+  {"id":"a_28189","name":"エーワン 28189 ほか","cols":2,"rows":7,"w":83,"h":36,"top":25,"left":21,"px":85,"py":36,"codes":"28189 28190 28730"},
+  {"id":"a_28181","name":"エーワン 28181 ほか","cols":2,"rows":7,"w":82.6,"h":35.6,"top":18,"left":20.3,"px":85.1,"py":35.6,"codes":"28181 28182 28726"},
+  {"id":"a_28185","name":"エーワン 28185 ほか","cols":3,"rows":6,"w":70,"h":42.3,"top":21.5,"left":0,"px":70,"py":42.3,"codes":"28185 28186"},
+  {"id":"a_28364","name":"エーワン 28364 ほか","cols":3,"rows":6,"w":70,"h":42.3,"top":21.2,"left":0,"px":70,"py":42.3,"codes":"28364 28384 28644 28728 28927 28928 28930 31335 31336 31364 31384"},
+  {"id":"a_28370","name":"エーワン 28370 ほか","cols":3,"rows":6,"w":63.5,"h":46.5,"top":9,"left":7.2,"px":66.05,"py":46.5,"codes":"28370 28390 28650 28857 28858 28860"},
+  {"id":"a_28466","name":"エーワン 28466","cols":3,"rows":6,"w":53.3,"h":42.3,"top":21.5,"left":19,"px":57.1,"py":42.3,"codes":"28466"},
+  {"id":"a_28363","name":"エーワン 28363 ほか","cols":3,"rows":7,"w":70,"h":42.3,"top":0,"left":0,"px":70,"py":42.3,"codes":"28363 28383 28643 28923 28924 28926"},
+  {"id":"a_28365","name":"エーワン 28365 ほか","cols":3,"rows":7,"w":70,"h":38.1,"top":14.8,"left":0,"px":70,"py":38.1,"codes":"28365 28645 28931 28932 28934 31337 31338 31365 31385"},
+  {"id":"a_28315","name":"エーワン 28315 ほか","cols":3,"rows":7,"w":64,"h":33.9,"top":23.5,"left":7,"px":64,"py":33.9,"codes":"28315 28316 28733"},
+  {"id":"a_28379","name":"エーワン 28379 ほか","cols":3,"rows":7,"w":63.5,"h":38.1,"top":15.2,"left":7.2,"px":66.05,"py":38.1,"codes":"28379 28399 28659 28866 28867 28869"},
+  {"id":"a_29194","name":"エーワン 29194 ほか","cols":2,"rows":12,"w":83.8,"h":21.2,"top":21.5,"left":19.3,"px":87.6,"py":21.2,"codes":"29194 29195 31148 31149 31150"},
+  {"id":"a_28366","name":"エーワン 28366 ほか","cols":3,"rows":8,"w":70,"h":33.9,"top":12.7,"left":0,"px":70,"py":33.9,"codes":"28366 28386 28646 28935 28936 28938"},
+  {"id":"a_28369","name":"エーワン 28369 ほか","cols":3,"rows":8,"w":66,"h":33.9,"top":12.9,"left":6,"px":66,"py":33.9,"codes":"28369 28389 28649 28947 28948 28950"},
+  {"id":"a_28767","name":"エーワン 28767 ほか","cols":3,"rows":10,"w":53.3,"h":25.4,"top":21.5,"left":19,"px":57.1,"py":25.4,"codes":"28767 28787 29191 29192 31145 31146 31147 31277"},
+  {"id":"a_28368","name":"エーワン 28368 ほか","cols":4,"rows":11,"w":48.3,"h":25.4,"top":8.8,"left":8.4,"px":48.3,"py":25.4,"codes":"28368 28388 28648 28943 28944 28946"}
+];
+const PAPER_KEY = 'label_print_papers_v1', ROWS_KEY = 'label_print_rows_v1', SET_KEY = 'label_print_settings_v1';
+const P_FIELDS = ['cols','rows','w','h','top','left','px','py'];
+const BLANK_PAPER = {id:'_new', name:'（寸法を入力して新しい用紙を登録）', cols:4, rows:11, w:48, h:25, top:11, left:9, px:48, py:25};
+
+function loadJSON(key, def){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; } }
+function saveJSON(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+let customPapers = loadJSON(PAPER_KEY, []);
+if (!Array.isArray(customPapers)) customPapers = [];
+let rows = loadJSON(ROWS_KEY, []);
+if (!Array.isArray(rows)) rows = [];
+const DEF_SET = {paperId:'', paper:null, fs1:9, fs2:9, align:'center', long:'shrink', font:'gothic', pad:1.5, start:1,
+  bold1:false, bold2:false, border:false, ox:0, oy:0, tpl1:'{商品名}', tpl2:'{品番}　¥{価格}', zenkaku:true};
+const set = Object.assign({}, DEF_SET, loadJSON(SET_KEY, {}));
+let paper = null;   // いま使っている寸法
+
+function allPapers(){ return BUILTIN_PAPERS.concat(customPapers, [BLANK_PAPER]); }
+function fillPaperSel(){
+  const sel = $('paperSel');
+  const opt = p => `<option value="${esc(p.id)}">${esc(p.name)}${p.id !== '_new' ? `（${p.cols * p.rows}面・${p.w}×${p.h}mm）` : ''}</option>`;
+  let h = '';
+  if (BUILTIN_PAPERS.length) h += '<optgroup label="エーワン（参考値・試し刷りで確認）">' + BUILTIN_PAPERS.map(opt).join('') + '</optgroup>';
+  if (customPapers.length) h += '<optgroup label="自分で登録した用紙">' + customPapers.map(opt).join('') + '</optgroup>';
+  h += opt(BLANK_PAPER);
+  sel.innerHTML = h;
+}
+function choosePaper(id, keepDims){
+  const list = allPapers();
+  const p = list.find(x => x.id === id) || list[0];
+  $('paperSel').value = p.id;
+  set.paperId = p.id;
+  if (!keepDims || !paper) paper = Object.fromEntries(P_FIELDS.map(k => [k, p[k]]));
+  P_FIELDS.forEach(k => { $('p_' + k).value = paper[k]; });
+  $('p_name').value = p.id.startsWith('c_') ? p.name : '';
+  $('paperDel').style.display = p.id.startsWith('c_') ? '' : 'none';
+  $('paperNote').textContent = p.id === '_new'
+    ? 'お使いの用紙の寸法を下の欄に入れて登録してください（一度登録すれば次から選ぶだけです）。入っている数字は仮の値です。'
+    : p.codes ? '同じ寸法の品番：' + p.codes + '　※寸法は参考値です（公式の寸法図で確かめたものではありません）。最初に普通の紙へ枠線つきで試し刷りして、ずれていたら寸法か「微調整」で合わせてください。' : '';
+  if (p.id === '_new') $('paperDetails').open = true;
+  set.paper = paper;
+  saveSet(); render();
+}
+$('paperSel').onchange = e => choosePaper(e.target.value);
+P_FIELDS.forEach(k => { $('p_' + k).oninput = e => {
+  const v = parseFloat(e.target.value);
+  if (!isFinite(v) || v <= 0 && k !== 'top' && k !== 'left') return;
+  paper[k] = (k === 'cols' || k === 'rows') ? Math.max(1, Math.round(v)) : v;
+  set.paper = paper; saveSet(); render();
+}; });
+$('paperSave').onclick = () => {
+  const name = $('p_name').value.trim();
+  if (!name) { alert('用紙の名前を入れてください（例：エーワン 12345 44面）'); $('p_name').focus(); return; }
+  let p = customPapers.find(x => x.name === name);
+  if (p) Object.assign(p, paper);
+  else { p = Object.assign({id:'c_' + Date.now(), name}, paper); customPapers.push(p); }
+  saveJSON(PAPER_KEY, customPapers);
+  fillPaperSel(); choosePaper(p.id);
+};
+$('paperDel').onclick = () => {
+  const p = customPapers.find(x => x.id === set.paperId);
+  if (!p || !confirm('「' + p.name + '」を削除しますか？')) return;
+  customPapers = customPapers.filter(x => x !== p);
+  saveJSON(PAPER_KEY, customPapers);
+  fillPaperSel(); choosePaper(allPapers()[0].id);
+};
+
+/* ===== 設定 ===== */
+const S_NUM = ['fs1','fs2','pad','start','ox','oy'], S_SEL = ['align','long','font'], S_CHK = ['bold1','bold2','border'];
+function saveSet(){ saveJSON(SET_KEY, set); }
+function initSettings(){
+  S_NUM.forEach(k => { $('s_' + k).value = set[k]; $('s_' + k).oninput = e => { const v = parseFloat(e.target.value); if (isFinite(v)) { set[k] = v; saveSet(); render(); } }; });
+  S_SEL.forEach(k => { $('s_' + k).value = set[k]; $('s_' + k).onchange = e => { set[k] = e.target.value; saveSet(); render(); }; });
+  S_CHK.forEach(k => { $('s_' + k).checked = !!set[k]; $('s_' + k).onchange = e => { set[k] = e.target.checked; saveSet(); render(); }; });
+  ['tpl1','tpl2'].forEach(k => { $(k).value = set[k]; $(k).oninput = e => { set[k] = e.target.value; saveSet(); }; });
+  $('zenkaku').checked = !!set.zenkaku; $('zenkaku').onchange = e => { set.zenkaku = e.target.checked; saveSet(); };
+}
+
+/* ===== ラベルの内容 ===== */
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab-content').forEach(x => x.classList.toggle('active', x.id === b.dataset.tab));
+});
+const activeTab = () => document.querySelector('.tab-btn.active').dataset.tab;
+function status(msg, ok){ $('status').innerHTML = msg ? `<div class="file-status ${ok ? 'ok' : 'err'}">${msg}</div>` : ''; }
+const normCode = s => String(s).normalize('NFKC').trim().toUpperCase();
+const PRODUCTS = window.LABEL_PRODUCTS || {};
+const toQty = s => { const n = parseInt(String(s == null ? '' : s).normalize('NFKC').replace(/[^\d]/g, ''), 10); return isFinite(n) ? n : NaN; };
+
+function applyTpl(tpl, code, name, price){
+  return String(tpl || '').replace(/\{商品名\}/g, name).replace(/\{品番\}/g, code)
+    .replace(/\{価格\}/g, price == null ? '' : Number(price).toLocaleString('ja-JP')).trim();
+}
+$('addCodes').onclick = () => {
+  const lines = $('codeText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) { status('品番を入れてください。', false); return; }
+  const miss = []; let n = 0;
+  for (const line of lines) {
+    const t = line.split(/[\t,、，\s　]+/).filter(Boolean);
+    const code = normCode(t[0]);
+    let qty = t.length > 1 ? toQty(t[t.length - 1]) : NaN;
+    if (!isFinite(qty)) qty = 1;
+    const p = PRODUCTS[code];
+    if (!p) { miss.push(code); rows.push({l1: code, l2: '', qty}); n++; continue; }
+    const name = set.zenkaku ? p[0].normalize('NFKC') : p[0];
+    rows.push({l1: applyTpl(set.tpl1, code, name, p[1]), l2: applyTpl(set.tpl2, code, name, p[1]), qty});
+    n++;
+  }
+  $('codeText').value = '';
+  status(`✅ ${n}件を追加しました。` + (miss.length ? `<br>⚠️ 商品マスタに無い品番 ${miss.length}件（品番だけを入れました。下の表で直せます）：${esc(miss.join('、'))}` : ''), !miss.length);
+  rowsChanged();
+};
+$('addText').onclick = () => {
+  let lines = $('freeText').value.split(/\r?\n/).filter(l => l.trim());
+  if ($('skipHead').checked) lines = lines.slice(1);
+  if (!lines.length) { status('文字を入れてください。', false); return; }
+  for (const line of lines) {
+    const t = line.split('\t').map(s => s.trim());
+    let qty = toQty(t[2]); if (!isFinite(qty)) qty = 1;
+    rows.push({l1: t[0] || '', l2: t[1] || '', qty});
+  }
+  $('freeText').value = '';
+  status(`✅ ${lines.length}件を追加しました。`, true);
+  rowsChanged();
+};
+
+/* ファイル（CSV・Excel）→ 開いているタブの入力欄に入れる */
+function parseCSV(text){
+  const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === '\t') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); out.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); out.push(row); }
+  return out;
+}
+async function readFile(f){
+  const buf = await f.arrayBuffer();
+  let matrix;
+  if (/\.xlsx?$/i.test(f.name)) {
+    if (!window.XLSX) throw new Error('Excelを読む部品を読み込めませんでした（ネット接続を確認するか、CSVで保存して入れてください）');
+    const wb = XLSX.read(buf, {type: 'array'});
+    matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: false, defval: ''});
+  } else {
+    let text;
+    try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); }
+    catch (e) { text = new TextDecoder('shift_jis').decode(buf); }
+    matrix = parseCSV(text.replace(/^﻿/, ''));
+  }
+  matrix = matrix.filter(r => r.some(c => String(c).trim()));
+  const tsv = matrix.map(r => r.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+  const ta = activeTab() === 'tabCode' ? $('codeText') : $('freeText');
+  ta.value = tsv;
+  status(`✅ 「${esc(f.name)}」から ${matrix.length}行を上の欄に読み込みました。内容を確かめて「＋ ラベルに追加」を押してください。`
+    + (activeTab() === 'tabCode' ? '（1列目＝品番、最後の列が数字なら枚数）' : '（1列目＝1行目／2列目＝2行目／3列目＝枚数）'), true);
+}
+$('file').onchange = e => { const f = e.target.files[0]; if (f) readFile(f).catch(err => status('❌ ' + esc(err.message), false)); e.target.value = ''; };
+const zone = $('zone');
+['dragover','dragenter'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+zone.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) readFile(f).catch(err => status('❌ ' + esc(err.message), false)); });
+
+/* 表 */
+function drawRows(){
+  $('rows').innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+    <td>${i + 1}</td>
+    <td><input type="text" data-k="l1" value="${esc(r.l1)}"></td>
+    <td><input type="text" data-k="l2" value="${esc(r.l2)}"></td>
+    <td><input type="number" data-k="qty" min="0" step="1" value="${r.qty}"></td>
+    <td><button class="del" title="この行を消す">✕</button></td></tr>`).join('')
+    || '<tr><td colspan="5" style="text-align:center;color:var(--gray-400);padding:18px">まだありません。上の欄から追加するか「＋ 1行追加」で直接入力してください。</td></tr>';
+}
+$('rows').addEventListener('input', e => {
+  const tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return;
+  const r = rows[+tr.dataset.i];
+  if (k === 'qty') { const n = parseInt(e.target.value, 10); r.qty = isFinite(n) && n > 0 ? n : 0; } else r[k] = e.target.value;
+  saveJSON(ROWS_KEY, rows); render();
+});
+$('rows').addEventListener('click', e => {
+  if (!e.target.classList.contains('del')) return;
+  rows.splice(+e.target.closest('tr').dataset.i, 1); rowsChanged();
+});
+$('addRow').onclick = () => { rows.push({l1:'', l2:'', qty:1}); rowsChanged(); const ins = $('rows').querySelectorAll('input[data-k=l1]'); ins[ins.length - 1].focus(); };
+$('clearRows').onclick = () => { if (rows.length && confirm('印刷するラベルを全部消しますか？')) { rows = []; status(''); rowsChanged(); } };
+$('bulkBtn').onclick = () => { const n = parseInt($('bulkQty').value, 10); if (!isFinite(n) || n < 0) return; rows.forEach(r => r.qty = n); rowsChanged(); };
+function rowsChanged(){ saveJSON(ROWS_KEY, rows); drawRows(); render(); }
+
+/* ===== プレビュー ===== */
+const FONTS = {
+  gothic: "'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans JP',sans-serif",
+  mincho: "'Hiragino Mincho ProN','Yu Mincho','MS PMincho','Noto Serif JP',serif"
+};
+function render(){
+  if (!paper) return;
+  const per = paper.cols * paper.rows;
+  const start = Math.min(Math.max(1, Math.round(set.start) || 1), per);
+  const labels = [];
+  rows.forEach(r => { for (let i = 0; i < (r.qty || 0); i++) labels.push(r); });
+  const total = labels.length;
+  const sheets = Math.max(1, Math.ceil((total + start - 1) / per));
+  const pv = $('preview');
+  const scale = Math.min(1, (pv.clientWidth - 24) / (210 * 96 / 25.4));
+  const jc = {center:'center', left:'flex-start', right:'flex-end'}[set.align];
+  let html = '';
+  for (let s = 0; s < sheets; s++) {
+    html += `<div class="sheet-wrap" style="width:${210 * scale}mm;height:${297 * scale}mm"><div class="sheet" style="transform:scale(${scale})">`;
+    for (let n = 0; n < per; n++) {
+      const idx = s * per + n - (start - 1);
+      const r = labels[idx];
+      const c = n % paper.cols, rw = Math.floor(n / paper.cols);
+      const x = paper.left + c * paper.px + set.ox, y = paper.top + rw * paper.py + set.oy;
+      const cls = idx < 0 ? 'lb skip' : r ? 'lb used' : 'lb';
+      html += `<div class="${cls}" data-n="${n + 1}" style="left:${x}mm;top:${y}mm;width:${paper.w}mm;height:${paper.h}mm;padding:0 ${set.pad}mm;align-items:${jc};text-align:${set.align}">`;
+      if (r) {
+        if (r.l1) html += `<div class="ln" data-fs="${set.fs1}" style="font-size:${set.fs1}pt;font-weight:${set.bold1 ? 700 : 400};max-width:100%">${esc(r.l1)}</div>`;
+        if (r.l2) html += `<div class="ln" data-fs="${set.fs2}" style="font-size:${set.fs2}pt;font-weight:${set.bold2 ? 700 : 400};max-width:100%">${esc(r.l2)}</div>`;
+      }
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  pv.innerHTML = html;
+  pv.className = (set.long === 'wrap' ? 'wrap ' : '') + (set.border ? 'print-border' : '');
+  pv.style.fontFamily = FONTS[set.font] || FONTS.gothic;
+  fit();
+  $('count').textContent = total ? `${rows.length}種類・合計 ${total}枚` : '';
+  $('sheetInfo').textContent = total ? `用紙 ${sheets}枚（1枚に${per}面）` : `1枚に${per}面`;
+  $('printBtn').disabled = !total;
+  const over = paper.left + (paper.cols - 1) * paper.px + paper.w > 210.05 || paper.top + (paper.rows - 1) * paper.py + paper.h > 297.05;
+  if (over) $('sheetInfo').textContent += '　⚠️ 寸法がA4からはみ出しています';
+}
+/* 文字がラベルからはみ出すときは、収まるまで小さくする（最小 3pt） */
+function fit(){
+  const MIN = 3;
+  document.querySelectorAll('#preview .lb.used').forEach(lb => {
+    const lns = [...lb.children];
+    const cs = getComputedStyle(lb);
+    const availW = lb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (set.long !== 'wrap') {
+      lns.forEach(ln => {
+        let fs = +ln.dataset.fs;
+        for (let i = 0; i < 6 && ln.scrollWidth > availW + 0.5 && fs > MIN; i++) {
+          fs = Math.max(MIN, Math.floor(fs * availW / ln.scrollWidth * 0.98 * 4) / 4);
+          ln.style.fontSize = fs + 'pt';
+        }
+      });
+    }
+    const totalH = () => lns.reduce((a, l) => a + l.offsetHeight, 0);
+    for (let i = 0; i < 40 && totalH() > lb.clientHeight + 0.5; i++) {
+      let changed = false;
+      lns.forEach(ln => { const fs = parseFloat(ln.style.fontSize); if (fs > MIN) { ln.style.fontSize = Math.max(MIN, fs * 0.94) + 'pt'; changed = true; } });
+      if (!changed) break;
+    }
+  });
+}
+$('preview').addEventListener('click', e => {
+  const lb = e.target.closest('.lb'); if (!lb) return;
+  if (!lb.closest('.sheet-wrap').previousElementSibling) { set.start = +lb.dataset.n; $('s_start').value = set.start; saveSet(); render(); }
+});
+$('printBtn').onclick = () => window.print();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+
+/* ===== 起動 ===== */
+initSettings();
+fillPaperSel();
+if (set.paper && P_FIELDS.every(k => isFinite(set.paper[k]))) paper = set.paper;
+choosePaper(allPapers().some(p => p.id === set.paperId) ? set.paperId : 'a_28368', !!paper);
+drawRows(); render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+/* 新しい版が出ていたら自動で読み直す（ラベルを入力中のときは読み直さない） */
+setInterval(async () => {
+  try {
+    const res = await fetch('index.html?t=' + Date.now(), {cache: 'no-store'});
+    const m = (await res.text()).match(/const APP_VERSION = (\d+);/);
+    if (m && Number(m[1]) > APP_VERSION && !rows.length && !$('codeText').value && !$('freeText').value) location.reload();
+  } catch (e) {}
+}, 180000);
+</script>
+</body>
+</html>
