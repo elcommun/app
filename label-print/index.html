@@ -254,7 +254,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="products.js?v=1"></script>
 <script>
-const APP_VERSION = 1;
+const APP_VERSION = 2;
 document.getElementById('verBadge').textContent = 'v' + APP_VERSION;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -262,8 +262,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 /* ===== 用紙 =====
    内蔵の用紙は LibreOffice のラベルデータ（extras/source/labels/labels.xml の A-one）から機械的に取り出した参考値。
    エーワン公式の寸法図で確かめたものではない（公式サイトは作成環境から開けなかった）。うろ覚えの数字は足さない。
-   {id, name, cols, rows, w, h, top, left, px, py, codes}  単位 mm。px/py＝ラベルの送り（幅＋すき間）。codes＝同じ寸法の品番 */
+   ok:1 の用紙だけは、エーワン公式（a-one.co.jp の商品ページとテスト印刷用PDFの寸法）で確かめたもの。
+   {id, name, cols, rows, w, h, top, left, px, py, codes, ok}  単位 mm。px/py＝ラベルの送り（幅＋すき間）。codes＝同じ寸法の品番 */
 const BUILTIN_PAPERS = [
+  {"id":"a_73150","name":"エーワン 73150・72150","cols":6,"rows":25,"w":28,"h":8,"top":12.5,"left":13.5,"px":31,"py":11,"codes":"73150 72150","ok":1},
   {"id":"a_28447","name":"エーワン 28447 ほか","cols":2,"rows":2,"w":92,"h":131,"top":18,"left":15,"px":98,"py":131,"codes":"28447 28693"},
   {"id":"a_51151","name":"エーワン 51151","cols":1,"rows":5,"w":182,"h":55,"top":11,"left":14,"px":182,"py":55,"codes":"51151"},
   {"id":"a_28173","name":"エーワン 28173 ほか","cols":2,"rows":5,"w":96.5,"h":44.5,"top":23.3,"left":7,"px":99,"py":44.5,"codes":"28173 28174 28722"},
@@ -319,7 +321,9 @@ function fillPaperSel(){
   const sel = $('paperSel');
   const opt = p => `<option value="${esc(p.id)}">${esc(p.name)}${p.id !== '_new' ? `（${p.cols * p.rows}面・${p.w}×${p.h}mm）` : ''}</option>`;
   let h = '';
-  if (BUILTIN_PAPERS.length) h += '<optgroup label="エーワン（参考値・試し刷りで確認）">' + BUILTIN_PAPERS.map(opt).join('') + '</optgroup>';
+  const okP = BUILTIN_PAPERS.filter(p => p.ok), refP = BUILTIN_PAPERS.filter(p => !p.ok);
+  if (okP.length) h += '<optgroup label="エーワン（公式の寸法で確認済み）">' + okP.map(opt).join('') + '</optgroup>';
+  if (refP.length) h += '<optgroup label="エーワン（参考値・試し刷りで確認）">' + refP.map(opt).join('') + '</optgroup>';
   if (customPapers.length) h += '<optgroup label="自分で登録した用紙">' + customPapers.map(opt).join('') + '</optgroup>';
   h += opt(BLANK_PAPER);
   sel.innerHTML = h;
@@ -335,6 +339,7 @@ function choosePaper(id, keepDims){
   $('paperDel').style.display = p.id.startsWith('c_') ? '' : 'none';
   $('paperNote').textContent = p.id === '_new'
     ? 'お使いの用紙の寸法を下の欄に入れて登録してください（一度登録すれば次から選ぶだけです）。入っている数字は仮の値です。'
+    : p.ok ? '品番：' + p.codes + '　エーワン公式の寸法（テスト印刷用PDF）に合わせてあります。プリンターによって少しずれることがあるので、最初に普通の紙へ枠線つきで試し刷りして、ずれていたら「微調整」で合わせてください。'
     : p.codes ? '同じ寸法の品番：' + p.codes + '　※寸法は参考値です（公式の寸法図で確かめたものではありません）。最初に普通の紙へ枠線つきで試し刷りして、ずれていたら寸法か「微調整」で合わせてください。' : '';
   if (p.id === '_new') $('paperDetails').open = true;
   set.paper = paper;
