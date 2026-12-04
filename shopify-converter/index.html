@@ -187,7 +187,7 @@
   let convertedData = null;
 
   // アプリ更新時はこの日付を上げる（キャッシュで旧版を使っていないか画面上で確認できるように）
-  const APP_VERSION = 'v2026-12-04';
+  const APP_VERSION = 'v2026-12-04b';
   document.getElementById('appVersion').textContent = APP_VERSION;
 
   const uploadZone = document.getElementById('uploadZone');
@@ -315,6 +315,7 @@
     'ブックカバー':      'os-1-1',      // Office Supplies > Book Accessories > Book Covers
     'ブックマーク・しおり': 'os-1-4',   // Office Supplies > Book Accessories > Bookmarks
     'ノート・メモ帳':    'os-4-9-9',    // Office Supplies > General Office Supplies > Paper Products > Notebooks & Notepads
+    '日記帳':           'os-4-9-9-3',  // Office Supplies > General Office Supplies > Paper Products > Notebooks & Notepads > Diaries
     'ペンケース':        'os-3-16',     // Office Supplies > Filing & Organization > Pen & Pencil Cases
     'ペン':             'os-11-11-7-3', // Office Supplies > Office Instruments > Writing & Drawing Instruments > Pens & Pencils > Pens
     'クリアファイル':    'os-3-12',     // Office Supplies > Filing & Organization > File Folders
@@ -1239,6 +1240,10 @@
   // 「花瓶」「花瓶・フラワーベース」カテゴリに入っていれば花瓶のコレクションを優先する
   // （2026-10-22 ユーザー指示。楽天のカテゴリ名は「花瓶」→「花瓶・フラワーベース」に変更済み）
   const VASE_CATEGORY_RE = /(^|\\)花瓶(・フラワーベース)?$/;
+  // 楽天カテゴリ「日記帳」（c/0000001526）に入っていれば、Collectionは「日記帳」（/collections/journal）、
+  // Product Categoryは「日記帳」（os-4-9-9-3）にする（2026-12-04 ユーザー指示）
+  const JOURNAL_CATEGORY_RE = /(^|\\)日記帳$/;
+  const PATH_COLLECTION_PRODUCT_CATEGORY = { '日記帳': 'os-4-9-9-3' };
 
   function buildPathCollectionMap(rows) {
     const byHandle = _.groupBy(rows, r => (r['商品管理番号（商品URL）'] || '').trim());
@@ -1248,6 +1253,10 @@
       const allPaths = items.map(r => (r['表示先カテゴリ'] || '').trim().replace(/＼/g, '\\'));
       if (allPaths.some(p => VASE_CATEGORY_RE.test(p))) {
         map[handle] = '花瓶・フラワーベース';
+        return;
+      }
+      if (allPaths.some(p => JOURNAL_CATEGORY_RE.test(p))) {
+        map[handle] = '日記帳';
         return;
       }
       const paths = allPaths.filter(p => p.includes('カレンダー'));
@@ -1457,7 +1466,7 @@
         }
 
         // ジャンルID → Product Category（対応表優先、無ければType由来のマップにフォールバック）
-        const genreCategory = GENRE_CATEGORY_MAP[genreId] || '';
+        const genreCategory = PATH_COLLECTION_PRODUCT_CATEGORY[pathCollectionMap[handle]] || GENRE_CATEGORY_MAP[genreId] || '';
 
         // Type未設定 または Product Category未対応のチェック
         const productType = typeMap[handle] || '';
