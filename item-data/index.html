@@ -563,7 +563,7 @@
   </div>
   <div class="header-line"></div>
   <span class="header-tag">EL COMMUN</span>
-  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-11-19b</span>
+  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-08</span>
 </header>
 
 <!-- ── Page ── -->
@@ -1043,9 +1043,9 @@ function extractProductCode(pn, store) {
   if (/DR-MK-\d+/i.test(pn)) { const m = pn.match(/DR-MK-(\d+)/i); if (m) return 'MK-' + m[1]; }
   const auPAY = store && store.includes('auPAY');
 
-  // ① 手帳系プレフィックス: ma-/mg-/mh-/mc-/mk-/mb-/wb-/wk-/ws-/wv-/wx-/wl-/mm-
+  // ① 手帳系プレフィックス: ma-/mg-/mh-/mc-/mk-/mb-/wb-/wk-/ws-/wv-/wx-/wl-/wn-/mm-
   // mm- : Qoo10/auPAY で使われる手帳コード (例: mm-03-elco-drmm022-XDR-MM-024)
-  if (/^(?:ma|mg|mh|mc|mk|mb|wb|wk|ws|wv|wx|wl|mm)-/i.test(pn)) {
+  if (/^(?:ma|mg|mh|mc|mk|mb|wb|wk|ws|wv|wx|wl|wn|mm)-/i.test(pn)) {
     // DR-XX-NNN / XDR-XX-NNN パターンを優先
     const hits = pn.match(/X?DR-[A-Z]{2,3}-\d+/g);
     if (hits) return hits[hits.length - 1];
