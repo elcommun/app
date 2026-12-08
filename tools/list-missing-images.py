@@ -10,6 +10,10 @@
 - 品番はアプリと同じく CODE_REMAP で読み替え、CODE_SKIP_PREFIXES の品番は除く（どちらも ranking/index.html から読む）
 - 画像不要とユーザーが言った品番は NO_IMAGE_OK に書いて一覧から外す
 - CSV は UTF-8（BOM 付き）。Excel でそのまま開ける
+- 一覧のあとに、RMS の「商品管理番号で絞り込む」に貼れる形で楽天の商品管理番号を出す（2026-12-08 ユーザー指示：メーカーと同じように）
+    ・手帳・カレンダー（DR- / XDR- / CAL-）は検索コード（例 mh-51-）がそのまま商品管理番号。Excel の検索コード → 無ければ ranking/data.js のマスタ
+    ・それ以外の雑貨は販売データにも商品マスタにも管理番号が無い（形は「elco-＋そのページの先頭の品番」だが、どれが先頭かは品番から決まらない）ので、
+      「管理番号を調べる品番」として分けて出す。Shopify で SKU を検索し、handle（＝楽天の商品管理番号）を報告に書く。推測の番号は書かない
 """
 import argparse, collections, csv, json, os, re, sys, zipfile
 from xml.etree import ElementTree as ET
@@ -62,6 +66,16 @@ def image_index():
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 
 
+def master_search_codes():
+    """ranking/data.js の商品マスタから 品番 → 検索コード（手帳・カレンダーは楽天の商品管理番号）"""
+    s = open(os.path.join(ROOT, 'ranking', 'data.js'), encoding='utf-8').read()
+    prods = json.loads(s[s.index('{'):s.rindex('}') + 1]).get('products', {})
+    return {c: (v[2] if len(v) > 2 else '') or '' for c, v in prods.items()}
+
+
+PAGE_CODE_RE = re.compile(r'X?DR-|CAL-')   # 検索コード＝楽天の商品管理番号 になっている品番
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('xlsx', nargs='+')
@@ -87,15 +101,32 @@ def main():
                 it['sc'] = r['K']
 
     rows = sorted(items.items(), key=lambda kv: (-kv[1]['qty'], kv[0]))
+    # 楽天の商品管理番号（手帳・カレンダーだけ。検索コードがそのまま管理番号）
+    master = master_search_codes() if rows else {}
+    pages, unknown = [], []
+    for code, it in rows:
+        page = ''
+        if PAGE_CODE_RE.match(code):
+            page = (it['sc'] or master.get(code, '')).strip().lower()
+        it['page'] = page
+        if page:
+            if page not in pages:
+                pages.append(page)
+        else:
+            unknown.append(code)
     print(f'画像なし {len(rows)}件')
     for code, it in rows:
         print(f"  {code}\t{it['name']}\t{it['cat']}\t{it['qty']}個\t¥{it['amt']:,}")
+    if rows:
+        print('RMS用（商品管理番号）: ' + (','.join(pages) if pages else '（手帳・カレンダーは無し）'))
+        if unknown:
+            print('管理番号を調べる品番（Shopify で SKU を検索し、handle を管理番号として報告する）: ' + ', '.join(unknown))
     if a.out:
         with open(a.out, 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.writer(f)
-            w.writerow(['品番', '商品名', 'カテゴリ（小分類）', '今回の個数', '今回の金額', '検索コード'])
+            w.writerow(['品番', '商品名', 'カテゴリ（小分類）', '今回の個数', '今回の金額', '検索コード', '商品管理番号'])
             for code, it in rows:
-                w.writerow([code, it['name'], it['cat'], it['qty'], it['amt'], it['sc']])
+                w.writerow([code, it['name'], it['cat'], it['qty'], it['amt'], it['sc'], it['page']])
         print(f'CSV: {a.out}')
 
 
