@@ -199,10 +199,10 @@ header h1 span{font-size:12px;color:var(--gray-400);margin-left:6px;font-weight:
       </div>
     </div>
   </div>
-  <div class="footer">EL COMMUN EC事業部 — 楽天RPP広告アナリスト <span id="verBadge">v9</span></div>
+  <div class="footer">EL COMMUN EC事業部 — 楽天RPP広告アナリスト <span id="verBadge">v10</span></div>
 </div>
 <script>
-const APP_VERSION = 9;   // 変更のたびに +1（サーバー側が大きければ自動リロード）
+const APP_VERSION = 10;   // 変更のたびに +1（サーバー側が大きければ自動リロード）
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen = n => '¥' + Math.round(n).toLocaleString();
@@ -454,7 +454,7 @@ function judge(clicks, cost, sales, orders, setCpc, c){
 // ranking の商品マスタ約2,600商品で例外なし）。カレンダーは cal-2桁- で、毎年1月始まり。
 // 同じ番号を毎年使い回すので、年はレポートの最終日から決める：
 // 「最終日の6か月前」以降で最初に来るその月を、今売っている版とみなす（例：2026/10 → 10月始まり=2026年10月、1月始まり=2027年1月、4月始まり=2026年4月）
-const DIARY_FMT = /^(ma|mg|mh|mm|wb|wk|wl|ws|wv)-(\d)\d-$/;
+const DIARY_FMT = /^(ma|mg|mh|mm|wb|wk|wl|wn|ws|wv)-(\d)\d-$/;
 const CAL_FMT = /^cal-\d\d-$/;
 const START_MONTH = {0:4, 1:4, 2:10, 3:10, 4:1, 5:1};
 const edLabel = (type, st) => type === 'カレンダー' ? Math.floor(st / 12) + '年版カレンダー' : Math.floor(st / 12) + '年' + (st % 12 + 1) + '月始まり';
