@@ -47,10 +47,12 @@
   .data-table td{padding:8px 12px;border-bottom:1px solid var(--gray-200);}
   .data-table tr:last-child td{border-bottom:none;}
   .data-table tr.row-err td{background:var(--red-light);}
+  .data-table tr.row-skip td{background:var(--gray-50);color:var(--gray-400);}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;}
   .badge-red{background:#FEE2E2;color:#991B1B;}.badge-green{background:#D1FAE5;color:#065F46;}
   .badge-orange{background:#FED7AA;color:#C2410C;}
   .badge-blue{background:#DBEAFE;color:#1D4ED8;}
+  .badge-gray{background:#F3F4F6;color:#374151;}
   .primary-btn{width:100%;padding:14px;background:var(--primary);color:white;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
   .primary-btn:hover:not(:disabled){background:var(--primary-dark);}
   .primary-btn:disabled{background:var(--gray-400);cursor:not-allowed;}
@@ -206,6 +208,7 @@ elco-brt001-BRT-002,+2</pre>
       <div class="mn-sec">
         <div class="mn-title">⚠️ エラーと注意点</div>
         <ul class="mn-list">
+          <li><span class="badge badge-gray">TRONCO除外</span> … 商品名または商品分類（ブランド名）に「TRONCO」を含む商品は、<strong>在庫アップの対象外として自動で除外</strong>されます。プレビューにグレーで表示され、<strong>出力CSVには含まれません</strong>。</li>
           <li><span class="badge badge-red">一致なし</span> … 商品コードがitemdataのどのSKUとも一致しなかった行。プレビューの<strong>一番上に赤色で表示</strong>され、<strong>出力CSVには含まれません</strong>。itemdataが最新かを確認してください。</li>
           <li><span class="badge badge-red">複数SKUに一致</span> … 商品コードが複数の異なるSKUに一致した行。同じく出力されないため、個別に確認が必要です。</li>
           <li><strong>CSVをExcelでダブルクリックして開くと</strong>総在庫数の「+」が消えて<strong>見える</strong>ことがありますが、ファイルの中身は正しい形式です。内容確認には青色の「📊 Excel確認用（.xlsx）」ボタンを使ってください。</li>
@@ -305,7 +308,7 @@ elco-brt001-BRT-002,+2</pre>
 <footer>GoQプロパー在庫変換 <span id="verBadge"></span> | EL COMMUN EC事業部</footer>
 
 <script>
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 document.getElementById('verBadge').textContent = 'v' + APP_VERSION;
 
 // ===== 使い方マニュアル詳細の開閉（通常は「できること」のみ表示） =====
@@ -354,11 +357,11 @@ async function loadXlsx(file) {
     const ws = wb.Sheets[wb.SheetNames[0]];
     const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
     // ヘッダー行（商品コード・売上数を含む行）を探す
-    let hi = -1, ci = -1, qi = -1, ni = -1;
+    let hi = -1, ci = -1, qi = -1, ni = -1, bi = -1;
     for (let i = 0; i < Math.min(aoa.length, 20); i++) {
       const row = aoa[i].map(v => String(v).trim());
       const c = row.indexOf('商品コード'), q = row.indexOf('売上数');
-      if (c >= 0 && q >= 0) { hi = i; ci = c; qi = q; ni = row.indexOf('商品名１'); break; }
+      if (c >= 0 && q >= 0) { hi = i; ci = c; qi = q; ni = row.indexOf('商品名１'); bi = row.indexOf('商品分類１名'); break; }
     }
     if (hi < 0) throw new Error('「商品コード」「売上数」の列が見つかりません');
     const rows = [];
@@ -367,7 +370,8 @@ async function loadXlsx(file) {
       if (!code) continue;
       const qty = Number(String(aoa[i][qi] || '0').replace(/,/g, ''));
       const name = ni >= 0 ? String(aoa[i][ni] || '').trim() : '';
-      rows.push({ code, name, qty });
+      const cat = bi >= 0 ? String(aoa[i][bi] || '').trim() : '';
+      rows.push({ code, name, qty, cat });
     }
     if (!rows.length) throw new Error('データ行がありません');
     SALES = rows;
@@ -438,13 +442,24 @@ function parseQtyInput(raw) {
 }
 
 // ===== 変換 =====
+// 商品名または商品分類（ブランド名）にTRONCOを含む行は在庫アップの対象外
+// （TRONCOはブランド名のため商品名に現れないことがある。全角・小文字表記も判定）
+function isTroncoRow(r) {
+  const norm = s => String(s || '').replace(/[Ａ-Ｚａ-ｚ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).toUpperCase();
+  return norm(r.name).includes('TRONCO') || norm(r.cat).includes('TRONCO');
+}
+
 function doConvert() {
   document.getElementById('logBox').innerHTML = '';
   log('🔄 変換を開始します…', 'log-info');
 
+  // 商品名・商品分類にTRONCOを含む行を除外
+  const kept = [], excluded = [];
+  for (const r of SALES) (isTroncoRow(r) ? excluded : kept).push(r);
+
   // 同一商品コードは売上数を合算
   const agg = new Map();
-  for (const r of SALES) {
+  for (const r of kept) {
     if (agg.has(r.code)) {
       const a = agg.get(r.code);
       a.qty += r.qty;
@@ -453,11 +468,25 @@ function doConvert() {
       agg.set(r.code, { code: r.code, name: r.name, qty: r.qty, dup: false });
     }
   }
-  if (agg.size < SALES.length) {
-    log(`ℹ️ 同一商品コードの行を合算しました（${SALES.length}行 → ${agg.size}件）`, 'log-info');
+  if (agg.size < kept.length) {
+    log(`ℹ️ 同一商品コードの行を合算しました（${kept.length}行 → ${agg.size}件）`, 'log-info');
+  }
+
+  // 除外行も同一商品コードを合算してプレビューに表示（CSVには出力しない）
+  const exAgg = new Map();
+  for (const r of excluded) {
+    if (exAgg.has(r.code)) exAgg.get(r.code).qty += r.qty;
+    else exAgg.set(r.code, { code: r.code, name: r.name, qty: r.qty });
+  }
+  if (exAgg.size) {
+    for (const r of exAgg.values()) log(`⏭️ TRONCO除外：${r.code}（${r.name}）`, 'log-warn');
+    log(`ℹ️ 商品名・商品分類にTRONCOを含む ${exAgg.size}件 を在庫アップ対象から除外しました`, 'log-info');
   }
 
   const resultRows = [];
+  for (const r of exAgg.values()) {
+    resultRows.push({ status: 'skip', code: r.code, name: r.name, sku: '', qty: r.qty, msg: 'TRONCO除外' });
+  }
   let errCount = 0;
   for (const r of agg.values()) {
     // 一致したシステム連携用SKU番号そのものをSKUとして採用。
@@ -500,7 +529,7 @@ function doConvert() {
       log(`❌ 複数SKUに一致：${r.code} → ${[...skus].join(', ')}`, 'log-err');
     }
   }
-  const okCount = resultRows.length - errCount;
+  const okCount = resultRows.filter(r => r.status === 'ok').length;
   log('──────────', 'log-sep');
   log(`✅ 一致：${okCount}件 ／ ❌ エラー：${errCount}件`, errCount ? 'log-warn' : 'log-ok');
 
@@ -515,14 +544,17 @@ function getOkRows() {
 function rowHtml(r) {
   const badge = r.status === 'ok'
     ? '<span class="badge badge-green">OK</span>' + (r.dup ? ' <span class="badge badge-orange">合算</span>' : '')
-    : `<span class="badge badge-red">${esc(r.msg)}</span>`;
+    : r.status === 'skip'
+      ? `<span class="badge badge-gray">${esc(r.msg)}</span>`
+      : `<span class="badge badge-red">${esc(r.msg)}</span>`;
   const chk = r.status === 'ok'
     ? `<input type="checkbox" class="row-checkbox" data-code="${esc(r.code)}" ${r.checked ? 'checked' : ''}>`
     : '';
   const qtyCell = r.status === 'ok'
     ? `<input type="text" class="qty-input" data-code="${esc(r.code)}" value="${esc(formatQty(r.qty))}">`
     : esc(String(r.qty));
-  return `<tr class="${r.status === 'err' ? 'row-err' : ''}">
+  const cls = r.status === 'err' ? 'row-err' : r.status === 'skip' ? 'row-skip' : '';
+  return `<tr class="${cls}">
     <td class="chk-col">${chk}</td>
     <td>${badge}</td>
     <td>${esc(r.code)}</td>
@@ -535,11 +567,14 @@ function rowHtml(r) {
 function renderPreview() {
   const rows = RESULT.rows;
   const okRows = getOkRows();
-  const errCount = rows.length - okRows.length;
-  // エラー行を先頭に表示
-  const sorted = [...rows].sort((a, b) => (a.status === 'err' ? 0 : 1) - (b.status === 'err' ? 0 : 1));
+  const errCount = rows.filter(r => r.status === 'err').length;
+  const skipCount = rows.filter(r => r.status === 'skip').length;
+  // エラー行 → 除外行 → OK行の順に表示
+  const order = { err: 0, skip: 1, ok: 2 };
+  const sorted = [...rows].sort((a, b) => order[a.status] - order[b.status]);
   document.getElementById('previewBody').innerHTML = sorted.map(rowHtml).join('');
-  document.getElementById('previewSub').textContent = `全${rows.length}件（一致 ${okRows.length}／エラー ${errCount}）`;
+  document.getElementById('previewSub').textContent =
+    `全${rows.length}件（一致 ${okRows.length}／エラー ${errCount}${skipCount ? `／TRONCO除外 ${skipCount}` : ''}）`;
   document.getElementById('previewCard').style.display = 'block';
 
   const rs = document.getElementById('resultSection');
@@ -559,7 +594,7 @@ function renderPreview() {
 
 function updateStatsGrid() {
   const okRows = getOkRows();
-  const errCount = RESULT.rows.length - okRows.length;
+  const errCount = RESULT.rows.filter(r => r.status === 'err').length;
   document.getElementById('statsGrid').innerHTML = `
     <div class="stat"><div class="num">${RESULT.rows.length}</div><div class="label">商品コード数</div></div>
     <div class="stat"><div class="num">${okRows.length}</div><div class="label">一致（出力）</div></div>
