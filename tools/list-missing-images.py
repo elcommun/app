@@ -13,7 +13,12 @@
 - 一覧のあとに、RMS の「商品管理番号で絞り込む」に貼れる形で楽天の商品管理番号を出す（2026-12-08 ユーザー指示：メーカーと同じように）
     ・手帳・カレンダー（DR- / XDR- / CAL-）は検索コード（例 mh-51-）がそのまま商品管理番号。Excel の検索コード → 無ければ ranking/data.js のマスタ
     ・それ以外の雑貨は販売データにも商品マスタにも管理番号が無い（形は「elco-＋そのページの先頭の品番」だが、どれが先頭かは品番から決まらない）ので、
-      「管理番号を調べる品番」として分けて出す。Shopify で SKU を検索し、handle（＝楽天の商品管理番号）を報告に書く。推測の番号は書かない
+      「管理番号を調べる品番」として分けて出す。Shopify で SKU を検索して商品の handle を調べ、次の決まりで楽天の商品管理番号にして報告に書く
+      - Shopify の handle は **末尾の「-」が消えた形**（Shopify が登録時に消す。楽天「elco-5ace128-」→ Shopify「elco-5ace128」）。そのまま渡さない
+      - 選択肢のある商品（Shopify のバリエーションが2つ以上）→ handle＋「-」（システム連携用SKU番号＝管理番号＋品番 のため、必ず「-」で終わる）
+      - 単品（バリエーションが1つ）→「-」あり・なしの両方を並べて書く（elco-ampc037- と elco-wcl023 の両方の形があり、handle からは見分けられない）
+      - Shopify に無い商品は「分からない」と報告する。推測の番号は書かない
+      （2026-12-08：「-」なしの elco-5ace128 を渡して、RMS の絞り込みに当たらずダウンロードできなかった）
 """
 import argparse, collections, csv, json, os, re, sys, zipfile
 from xml.etree import ElementTree as ET
@@ -120,7 +125,9 @@ def main():
     if rows:
         print('RMS用（商品管理番号）: ' + (','.join(pages) if pages else '（手帳・カレンダーは無し）'))
         if unknown:
-            print('管理番号を調べる品番（Shopify で SKU を検索し、handle を管理番号として報告する）: ' + ', '.join(unknown))
+            print('管理番号を調べる品番: ' + ', '.join(unknown))
+            print('  → Shopify で SKU を検索して handle を調べる。handle は末尾の「-」が消えているので、そのまま渡さない：')
+            print('     選択肢のある商品（バリエーション2つ以上）= handle＋「-」（例 elco-5ace128-）／単品 = 「-」あり・なしの両方を書く／Shopify に無ければ「分からない」')
     if a.out:
         with open(a.out, 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.writer(f)
