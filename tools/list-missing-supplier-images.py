@@ -175,6 +175,8 @@ def main():
             for r in items:
                 w.writerow([r['item'], r['code'], r['maker'], r['name'], r['vari'], r['qty'], r['last']])
         print(f'CSV: {a.out}')
+    if order:
+        print('※ 報告には下の商品管理番号の行を1字も変えずにそのまま貼る。末尾の「-」も番号の一部（落とすと RMS の絞り込みに当たらず、ダウンロードできない）。商品番号（品番）を代わりに書かない')
     print('商品管理番号（商品URL）（コンマ区切り）:')
     print(','.join(order))
 

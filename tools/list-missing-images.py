@@ -123,6 +123,7 @@ def main():
     for code, it in rows:
         print(f"  {code}\t{it['name']}\t{it['cat']}\t{it['qty']}個\t¥{it['amt']:,}")
     if rows:
+        print('※ 報告には下の商品管理番号の行を1字も変えずにそのまま貼る。末尾の「-」も番号の一部（落とすと RMS の絞り込みに当たらず、ダウンロードできない）。商品番号（品番）を代わりに書かない')
         print('RMS用（商品管理番号）: ' + (','.join(pages) if pages else '（手帳・カレンダーは無し）'))
         if unknown:
             print('管理番号を調べる品番: ' + ', '.join(unknown))
