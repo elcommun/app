@@ -13,6 +13,7 @@
       {"dir": "frame-estimator", "name": "APJフレーム見積"},
       {"dir": "raffinart-order", "name": "Raffinart発注書作成"},
       {"dir": "raffinart-stock-tool", "name": "Raffinart 在庫更新ツール"},
+      {"dir": "tronco-stock-tool", "name": "TRONCO 在庫更新ツール", "desc": "在庫表xlsx（TRONCOシート）→ SKU・総在庫数CSV"},
       {"dir": "inventory-convert", "name": "GoQプロパー在庫変換", "desc": "入荷xlsx → SKU・総在庫数CSV"},
       {"dir": "ec-inventory", "name": "EC棚卸し（自社／メーカー振り分け）"}
     ]},

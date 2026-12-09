@@ -206,8 +206,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="upload-zone" id="zoneVol">
         <input type="file" accept=".xlsx" id="fileVol" multiple>
         <div class="upload-icon">📊</div>
-        <p>Vol.3 と Vol.4 をまとめて選択できます</p>
-        <small>2つ同時にドロップ／選択 または クリックして選択（⌘キーで複数選択）</small>
+        <p>Vol.3 と Vol.4 をここにアップロード</p>
+        <small>2つ同時でもOK ／ 1つずつアップしても<strong>追加されます</strong>（上書きされません）</small>
       </div>
       <div id="statusVol"></div>
     </div>
@@ -481,43 +481,68 @@ function readFileAsArrayBuffer(file) {
   });
 }
 
+// アップ済みの在庫ファイルを保持（1つずつアップしても上書きせず追加していく）
+let volFiles = [];
+
+function renderVolStatus() {
+  const el = document.getElementById('statusVol');
+  if (volFiles.length === 0) {
+    dataVol = null;
+    el.innerHTML = '';
+    checkReady();
+    return;
+  }
+
+  const lines = volFiles.map((f) => {
+    if (!f.ok) return `❌ ${f.name}：${f.error}`;
+    const asOf = f.asOf
+      ? `<strong>${f.asOf}</strong>`
+      : '<span style="color:#B45309">⚠️ 時点日付が読み取れませんでした</span>';
+    return `✅ ${f.name}：品番 ${f.count}件 ／ ${asOf}`;
+  });
+
+  const clearBtn = '<br><button type="button" id="clearVolBtn" style="margin-top:8px;padding:5px 12px;font-size:12px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;cursor:pointer;">🗑 アップしたファイルをクリア</button>';
+
+  const okFiles = volFiles.filter((f) => f.ok);
+  if (okFiles.length === 0) {
+    dataVol = null;
+    el.innerHTML = `<div class="file-status err multi">${lines.join('<br>')}${clearBtn}</div>`;
+  } else {
+    const merged = {};
+    for (const f of okFiles) Object.assign(merged, f.map);
+    dataVol = merged;
+    const warn = okFiles.length === 1
+      ? '<br><span style="color:#B45309">⚠️ まだ1ファイルのみです。もう一方（Vol.3 / Vol.4）も続けてアップしてください</span>'
+      : '';
+    el.innerHTML = `<div class="file-status ok multi">${lines.join('<br>')}<br><strong>合計 品番 ${Object.keys(merged).length}件（${okFiles.length}ファイル）</strong>${warn}${clearBtn}</div>`;
+  }
+
+  const btn = document.getElementById('clearVolBtn');
+  if (btn) btn.onclick = () => { volFiles = []; renderVolStatus(); };
+  checkReady();
+}
+
 document.getElementById('fileVol').addEventListener('change', async (e) => {
   const files = Array.from(e.target.files || []);
+  e.target.value = '';  // 同じファイルを選び直せるようにリセット
   if (files.length === 0) return;
 
-  const merged = {};
-  const lines = [];
-  let okCount = 0;
-
   for (const file of files) {
+    let entry;
     try {
       const buf = await readFileAsArrayBuffer(file);
       const wb = XLSX.read(buf, { type: 'array' });
       const result = parseInventorySheet(wb);
-      Object.assign(merged, result.map);
-      okCount++;
-      const asOf = result.asOf
-        ? `<strong>${result.asOf}</strong>`
-        : '<span style="color:#B45309">⚠️ 時点日付が読み取れませんでした</span>';
-      lines.push(`✅ ${file.name}：品番 ${result.count}件 ／ ${asOf}`);
+      entry = { name: file.name, ok: true, map: result.map, count: result.count, asOf: result.asOf };
     } catch (err) {
-      lines.push(`❌ ${file.name}：${err.message}`);
+      entry = { name: file.name, ok: false, error: err.message };
     }
+    // 同名ファイルを再アップした場合は差し替え、それ以外は追加
+    const idx = volFiles.findIndex((f) => f.name === file.name);
+    if (idx >= 0) volFiles[idx] = entry; else volFiles.push(entry);
   }
 
-  const el = document.getElementById('statusVol');
-  if (okCount === 0) {
-    dataVol = null;
-    el.innerHTML = `<div class="file-status err multi">${lines.join('<br>')}</div>`;
-  } else {
-    dataVol = merged;
-    const total = Object.keys(merged).length;
-    const warn = files.length === 1
-      ? '<br><span style="color:#B45309">⚠️ 1ファイルのみです。Vol.3とVol.4の両方を選択してください</span>'
-      : '';
-    el.innerHTML = `<div class="file-status ok multi">${lines.join('<br>')}<br><strong>合計 品番 ${total}件（${okCount}ファイル）</strong>${warn}</div>`;
-  }
-  checkReady();
+  renderVolStatus();
 });
 
 document.getElementById('fileCsv').addEventListener('change', (e) => {
