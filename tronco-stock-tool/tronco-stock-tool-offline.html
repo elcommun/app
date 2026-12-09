@@ -256,7 +256,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             <td>△も在庫ありとして2で更新</td>
           </tr>
           <tr>
-            <td>「備考」に <span class="badge badge-red">廃番</span> ・ <span class="badge badge-red">未定</span> を含む</td>
+            <td>「備考」が <span class="badge badge-red">廃番</span></td>
+            <td>—</td>
+            <td>販売終了のため<strong>出力から除外</strong>して一覧表示</td>
+          </tr>
+          <tr>
+            <td>「備考」に <span class="badge badge-orange">未定</span> ・ <span class="badge badge-orange">無くなり次第廃番</span> を含む</td>
             <td>上のルール通り</td>
             <td><strong>実行後に一覧でお知らせ</strong>（出力には含まれます）</td>
           </tr>
@@ -292,19 +297,35 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </div>
   </div>
 
-  <!-- 廃番・未定 一覧 -->
-  <div class="card list-section" id="noteSection" style="border:2px solid var(--red);">
+  <!-- 廃番（出力から除外）一覧 -->
+  <div class="card list-section" id="haibanSection" style="border:2px solid var(--red);">
     <div class="card-header" style="background:var(--red-light);">
       <div class="step rule" style="background:var(--red);">!</div>
-      <h2 style="color:#991B1B;">要確認：「廃番」「未定」を含む商品 <span class="sub">出力には含まれています</span></h2>
+      <h2 style="color:#991B1B;">「廃番」商品 <span class="sub">出力から除外しています</span></h2>
     </div>
     <div class="card-body">
-      <p style="font-size:12.5px;color:#991B1B;margin-bottom:12px;">在庫表の「備考」に <strong>廃番</strong> または <strong>未定</strong> と記載がある商品です。販売終了・入荷未定の可能性があるのでご確認ください。</p>
+      <p style="font-size:12.5px;color:#991B1B;margin-bottom:12px;">在庫表の「備考」が <strong>廃番</strong> の商品です。販売終了のため出力CSVには含めていません（GoQ側の在庫は変更されません）。</p>
+      <table class="data-table">
+        <thead><tr><th>SKU</th><th>品番</th><th>品名</th><th>在庫状況</th><th>備考</th></tr></thead>
+        <tbody id="haibanTbody"></tbody>
+      </table>
+      <button class="dl-btn" id="dlHaibanBtn" style="margin-top:14px;">⬇️ 廃番一覧をダウンロード</button>
+    </div>
+  </div>
+
+  <!-- 要確認（未定・無くなり次第廃番）一覧 -->
+  <div class="card list-section" id="noteSection" style="border:2px solid #F59E0B;">
+    <div class="card-header" style="background:var(--yellow-light);">
+      <div class="step rule" style="background:#F59E0B;">!</div>
+      <h2 style="color:#92400E;">要確認：「未定」「無くなり次第廃番」の商品 <span class="sub">出力には含まれています</span></h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:12.5px;color:#92400E;margin-bottom:12px;">在庫表の「備考」に <strong>未定</strong>（入荷未定）または <strong>無くなり次第廃番</strong> と記載がある商品です。在庫はルール通りに更新していますが、今後の扱いをご確認ください。</p>
       <table class="data-table">
         <thead><tr><th>SKU</th><th>品番</th><th>品名</th><th>在庫状況</th><th>備考</th><th>更新値</th></tr></thead>
         <tbody id="noteTbody"></tbody>
       </table>
-      <button class="dl-btn" id="dlNoteBtn" style="margin-top:14px;">⬇️ 廃番・未定一覧をダウンロード</button>
+      <button class="dl-btn" id="dlNoteBtn" style="margin-top:14px;">⬇️ 要確認一覧をダウンロード</button>
     </div>
   </div>
 
@@ -431,6 +452,18 @@ function isOutOfStock(zaiko) {
   return /^[×✕╳xXＸ]$/.test((zaiko || '').trim());
 }
 
+// 販売終了の「廃番」判定。「無くなり次第廃番」はまだ販売中なので除外しない
+function isDiscontinued(bikou) {
+  const b = (bikou || '').trim();
+  return b.includes('廃番') && !b.includes('無くなり次第');
+}
+
+// 要確認（出力には含めるが知らせたいもの）
+function isWatchItem(bikou) {
+  const b = (bikou || '').trim();
+  return b.includes('未定') || b.includes('無くなり次第');
+}
+
 // 品番 -> { zaiko, bikou, name } のマップを作る（TRONCOシート）
 function parseInventorySheet(workbook) {
   const sheetName = workbook.SheetNames.find((n) => n.trim().toUpperCase() === SHEET_NAME)
@@ -474,7 +507,7 @@ function parseInventorySheet(workbook) {
   }
 
   const map = {};
-  let count = 0, outCount = 0, noteCount = 0;
+  let count = 0, outCount = 0, haibanCount = 0, noteCount = 0;
   for (let i = headerIdx + 1; i < rows.length; i++) {
     const r = rows[i];
     if (!r || r[idx['品番']] == null || String(r[idx['品番']]).trim() === '') continue;
@@ -485,10 +518,11 @@ function parseInventorySheet(workbook) {
     map[hin] = { zaiko, bikou, name };
     count++;
     if (isOutOfStock(zaiko)) outCount++;
-    if (bikou.includes('廃番') || bikou.includes('未定')) noteCount++;
+    if (isDiscontinued(bikou)) haibanCount++;
+    if (isWatchItem(bikou)) noteCount++;
   }
   if (count === 0) throw new Error(`「${sheetName}」シートにデータ行がありません`);
-  return { map, count, asOf, sheetName, outCount, noteCount };
+  return { map, count, asOf, sheetName, outCount, haibanCount, noteCount };
 }
 
 document.getElementById('fileVol').addEventListener('change', (e) => {
@@ -506,7 +540,7 @@ document.getElementById('fileVol').addEventListener('change', (e) => {
         : '<span style="color:#B45309">⚠️ 時点日付が読み取れませんでした</span>';
       document.getElementById('statusVol').innerHTML =
         `<div class="file-status ok multi">✅ ${esc(file.name)}<br>` +
-        `「${esc(result.sheetName)}」シートを読み込みました：<strong>品番 ${result.count}件</strong>（うち「×」${result.outCount}件／「廃番・未定」${result.noteCount}件）<br>` +
+        `「${esc(result.sheetName)}」シートを読み込みました：<strong>品番 ${result.count}件</strong>（うち「×」${result.outCount}件／「廃番」${result.haibanCount}件／「未定・無くなり次第廃番」${result.noteCount}件）<br>` +
         `在庫表の日付：${asOf}</div>`;
     } catch (err) {
       dataVol = null;
@@ -565,6 +599,7 @@ function doAction() {
   const codePattern = /([A-Z]{2,6}-\d{3,7})$/;
 
   const outputRows = [];
+  const haibanList = [];
   const noteList = [];
   const unmatchedList = [];
   let countZero = 0, countIn = 0;
@@ -584,11 +619,18 @@ function doAction() {
       continue;
     }
 
+    // 備考が「廃番」＝販売終了。出力から除外する（「無くなり次第廃番」は対象外）
+    if (isDiscontinued(entry.bikou)) {
+      haibanList.push({ sku, code, name: entry.name, zaiko: entry.zaiko, bikou: entry.bikou });
+      log(`⛔ ${sku} (${code}) → 備考「${entry.bikou}」のため出力から除外`, 'log-warn');
+      continue;
+    }
+
     const value = isOutOfStock(entry.zaiko) ? STOCK_OUT : STOCK_IN;
     outputRows.push([sku, value]);
     if (value === STOCK_OUT) countZero++; else countIn++;
 
-    if (entry.bikou.includes('廃番') || entry.bikou.includes('未定')) {
+    if (isWatchItem(entry.bikou)) {
       noteList.push({ sku, code, name: entry.name, zaiko: entry.zaiko, bikou: entry.bikou, value });
       log(`🔔 ${sku} (${code}) → 備考「${entry.bikou}」／在庫状況「${entry.zaiko}」→ ${value}`, 'log-warn');
     }
@@ -596,7 +638,8 @@ function doAction() {
 
   log('──────────', 'log-sep');
   log(`✅ 処理完了：出力 ${outputRows.length}件 / 0更新 ${countZero}件 / ${STOCK_IN}更新 ${countIn}件`, 'log-ok');
-  if (noteList.length > 0) log(`🔔 「廃番」「未定」を含む商品：${noteList.length}件（下の一覧をご確認ください）`, 'log-warn');
+  if (haibanList.length > 0) log(`⛔ 「廃番」のため出力から除外：${haibanList.length}件（下の一覧をご確認ください）`, 'log-warn');
+  if (noteList.length > 0) log(`🔔 「未定」「無くなり次第廃番」の商品：${noteList.length}件（下の一覧をご確認ください）`, 'log-warn');
   if (unmatchedList.length > 0) log(`⚠️ 在庫表に見つからず除外したSKU：${unmatchedList.length}件`, 'log-warn');
 
   // CSVダウンロード設定
@@ -609,11 +652,18 @@ function doAction() {
   document.getElementById('dlBtn').onclick = () => {
     triggerDownload(outputBlobUrl, `${ts}_TRONCO在庫更新.csv`);
   };
+  document.getElementById('dlHaibanBtn').onclick = () => {
+    downloadCsv(
+      buildCsv(['SKU', '品番', '品名', '在庫状況', '備考'],
+        haibanList.map((n) => [n.sku, n.code, n.name, n.zaiko, n.bikou])),
+      `${ts}_TRONCO廃番.csv`
+    );
+  };
   document.getElementById('dlNoteBtn').onclick = () => {
     downloadCsv(
       buildCsv(['SKU', '品番', '品名', '在庫状況', '備考', '更新した総在庫数'],
         noteList.map((n) => [n.sku, n.code, n.name, n.zaiko, n.bikou, n.value])),
-      `${ts}_TRONCO廃番・未定.csv`
+      `${ts}_TRONCO要確認.csv`
     );
   };
   document.getElementById('dlUnmatchedBtn').onclick = () => {
@@ -629,12 +679,25 @@ function doAction() {
     <div class="stat"><div class="num">${outputRows.length}</div><div class="label">出力件数</div></div>
     <div class="stat"><div class="num">${countZero}</div><div class="label">0に更新</div></div>
     <div class="stat"><div class="num">${countIn}</div><div class="label">${STOCK_IN}に更新</div></div>
-    <div class="stat"><div class="num">${noteList.length}</div><div class="label">廃番・未定</div></div>
+    <div class="stat"><div class="num">${haibanList.length}</div><div class="label">廃番（除外）</div></div>
+    <div class="stat"><div class="num">${noteList.length}</div><div class="label">要確認</div></div>
     <div class="stat"><div class="num">${unmatchedList.length}</div><div class="label">未マッチ（除外）</div></div>
   `;
   document.getElementById('resultSection').classList.add('show');
 
-  // 廃番・未定 一覧
+  // 廃番（出力から除外）一覧
+  const haibanTbody = document.getElementById('haibanTbody');
+  if (haibanList.length > 0) {
+    haibanTbody.innerHTML = haibanList.map((n) =>
+      `<tr><td>${esc(n.sku)}</td><td><span class="badge badge-red">${esc(n.code)}</span></td><td>${esc(n.name)}</td>` +
+      `<td>${esc(n.zaiko)}</td><td><strong>${esc(n.bikou)}</strong></td></tr>`
+    ).join('');
+    document.getElementById('haibanSection').classList.add('show');
+  } else {
+    document.getElementById('haibanSection').classList.remove('show');
+  }
+
+  // 要確認（未定・無くなり次第廃番）一覧
   const noteTbody = document.getElementById('noteTbody');
   if (noteList.length > 0) {
     noteTbody.innerHTML = noteList.map((n) =>
