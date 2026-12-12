@@ -1059,7 +1059,7 @@ function _doGenerateMain() {
   const sorted = [...csvData.stockMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
   for (const [partCode, currentStock] of sorted) {
-    if (/^(XEC|HOR)-/.test(partCode) || /MLS-/.test(partCode)) continue; // XEC-系・HOR-系（売り切り終了）・MLS-を含む品番は発注対象外
+    if (/^(XEC|HOR)-/.test(partCode) || /MLS-|GCX-/.test(partCode)) continue; // XEC-系・HOR-系（売り切り終了）・MLS-を含む品番・GCX-／YGCX-を含む品番（クリスマスカード）は発注対象外
 
     const prod = xlsxData.productMap.get(partCode);
     if (!prod) {
