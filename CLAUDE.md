@@ -67,6 +67,7 @@ EC（楽天・Amazon等）の販売データをExcelでインポートし、カ�
 - `apj-order/`（発注書作成のHTML）は `apj-auto/`（GoQ自動化のPython）とは別物
 - `raffinart-stock-tool/` は `raffinart-order/`（発注書作成）とは別物。オフライン版 `raffinart-stock-tool-offline.html` は `build-offline.py` で作り直す
 - バージョン番号の自動更新（`APP_VERSION`）は付けていない（作業中の自動リロードで入力が消えるのを避けるため）
+- **`sales-order-tool/` と `goq-order-tool/` は、ヘッダーに `vN（YYYY/MM/DD 更新）` のバージョン表示がある（2026-12-15 ユーザー指示：更新されたかわかるように）。`index.html` を変更するたびに番号を1つ上げ、日付も更新すること**（自動リロードはしない）
 - **shopify-converter：楽天リンクの付け替え（2026-10-17 ユーザー指示）**。商品説明の楽天リンクは、商品ページ→Shopify商品、カテゴリ（/c/）→対応表のコレクション、楽天の倉庫ページ（soko.rms）・rakuten.co.jp直下→item.rakuten.co.jp に正規化してから同じ付け替え、楽天の検索結果→同じ検索語のShopifyサイト内検索（`normalizeRakutenLinks`）。2026-10-17 に既存31商品の残っていた楽天リンク37か所も同じルールで直した（元の説明文は `shopify-converter/backup/`）
 - **shopify-converter：Collectionの読み替え（2026-10-22 ユーザー指示）**。Type「小物ディスプレイ」→ コレクション「小物ディスプレイ」（https://elcommun.com/collections/display。コレクション一覧に追加）。楽天カテゴリ「花瓶」「花瓶・フラワーベース」に入っている商品は、Typeに関わらずコレクション「花瓶・フラワーベース」（https://elcommun.com/collections/flowervase）にする（`VASE_CATEGORY_RE` / `buildPathCollectionMap`。カレンダーのフルパス判定と同じ仕組み）
 - **shopify-converter：TRONCO商品のTitle（2026-12-02 ユーザー指示）**。楽天の商品名に「TRONCO」を含む商品は、分解後のTitleの最後に「｜TRONCO【発送までに 約7-10営業日】」を付ける（`TRONCO_TITLE_SUFFIX`）。例：「＼P2倍＋クーポン／Radianse NeonVase-A Yellow｜花瓶 …｜TRONCO<br />【発送までに 約7-10営業日】」→「Radianse NeonVase-A Yellow｜TRONCO【発送までに 約7-10営業日】」
