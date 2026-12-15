@@ -563,7 +563,7 @@
   </div>
   <div class="header-line"></div>
   <span class="header-tag">EL COMMUN</span>
-  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-08</span>
+  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-15</span>
 </header>
 
 <!-- ── Page ── -->
@@ -1081,7 +1081,7 @@ function extractProductCode(pn, store) {
     let rest = pn.slice(5); // drop "elco-"
     // lowercase セグメント自体を記憶（rest が空になった場合のフォールバック用）
     const lowSeg = (rest.match(/^([a-z][a-z0-9]*)(?:-|$)/) || [])[1] || null;
-    rest = rest.replace(/^[a-z][a-z0-9]*-/, ''); // drop lowercase base (e.g. "pbc001-")
+    rest = rest.replace(/^(?=[a-z0-9]*[a-z])[a-z0-9]+-/, ''); // drop lowercase base (e.g. "pbc001-"。"5ace108-" のような数字始まりも含む)
     rest = rest.replace(/^\d{3,}-?(?=[A-Z])/, ''); // strip leading numeric prefix (e.g. "074GYR-084" → "GYR-084")
     // 二重 elco- 対策: rest がまだ elco- で始まる場合は再帰抽出（例: elco-fls001-elco-fls001-FLS-002）
     if (/^elco-/i.test(rest)) return extractProductCode(rest, store);
