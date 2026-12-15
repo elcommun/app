@@ -196,7 +196,7 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
       </div>
       <div class="rule-card" style="margin-top:12px;background:#FFF7ED;border-color:#FED7AA;">
         <div class="rule-card-title">🌱 TRONCO商品（商品名に「TRONCO」を含む取り寄せ品）</div>
-        <div class="rule-card-desc">在庫を持たず、売れた分だけ発注します。最小ロットで入荷して棚に余った分は差し引くので、余りで足りる間は発注しません。注文が入ったときは結果画面にオレンジの枠で表示します。ロット2以上で、期間より前の余りが棚に残っていた可能性がある場合は、備考に「要確認」と書きます。</div>
+        <div class="rule-card-desc">受注発注の商品なので、在庫数では判定しません。直近2営業日（土日を除く。日数は下の設定で変更可）に受注があった分だけ、ロット単位に切り上げて発注します。受注が入ったときは結果画面にオレンジの枠で表示します。</div>
       </div>
     </div>
   </div>
@@ -267,6 +267,9 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
         <span style="margin-left:16px;">✍️ 長期欠品の判定：在庫が0になってから</span>
         <input type="number" id="staleDays" value="7" min="1" max="60">
         <span>日以上経過した商品（最終販売日から推定）</span>
+        <span style="margin-left:16px;">🌱 TRONCO：直近</span>
+        <input type="number" id="troncoDays" value="2" min="1" max="20">
+        <span>営業日の受注を発注</span>
       </div>
       <button class="primary-btn" id="actionBtn" disabled onclick="doGenerate()">
         <span id="actionBtnLabel">📈 発注書Excelを生成する</span>
@@ -918,46 +921,22 @@ function calcAdjustedAvg(records, currentStock, minT, maxT, periodDays) {
 }
 
 // =====================================================
-// TRONCO（売れたら発注する取り寄せ品）の発注数計算
+// TRONCO（受注発注の取り寄せ品）：直近の受注を拾う期間
 // =====================================================
 /**
- * 注文データの期間を発注日から1週間ずつ区切り、毎週「売れた数のうち、手元の残り＋入荷待ちで
- * 足りない分だけをロット単位で発注する」流れを再現して、今週の発注数を出す。
- * 入荷待ちも含めた数（手元の残り＋入荷待ち−未出荷の注文）で判定するので、入荷までの日数に左右されない。
- * 期間の最初の残り数は不明なため最小値を使う。ただし現在庫が1以上なら、未出荷の注文は無く
- * 手元の残り＋入荷待ちは現在庫以上のはずなので、それを満たす最小値にする。
- * 返り値: { orderQty, weekSold, ambiguous }
+ * 注文データの最終日から、土日を除いて days 営業日さかのぼった日の0時を返す。
+ * 例：最終日が月曜で days=2 なら、金曜（1営業日前）・木曜（2営業日前）→ 木曜0時以降の受注が対象。
+ * 祝日は考慮しない。
  */
-function calcTroncoOrder(records, lot, currentStock, minT, maxT) {
-  const WEEK = 7 * 86400000;
-  const nWeeks = Math.max(1, Math.ceil((maxT - minT) / WEEK));
-  const weekly = new Array(nWeeks).fill(0);  // 古い週 → 今週
-  for (const r of records) {
-    const back = Math.min(nWeeks - 1, Math.floor((maxT - r.t) / WEEK));
-    weekly[nWeeks - 1 - back] += r.qty;
+function troncoCutoff(maxT, days) {
+  const d = new Date(maxT.getFullYear(), maxT.getMonth(), maxT.getDate());
+  let n = 0;
+  while (n < days) {
+    d.setDate(d.getDate() - 1);
+    const w = d.getDay();
+    if (w !== 0 && w !== 6) n++;
   }
-  const totalSold = weekly.reduce((a, b) => a + b, 0);
-
-  // 期間の最初の残り数 x から、今週の発注前の数を求める
-  const simulate = x => {
-    let pos = x;
-    for (let i = 0; i < nWeeks; i++) {
-      pos -= weekly[i];
-      if (i < nWeeks - 1 && pos < 0) pos += Math.ceil(-pos / lot) * lot;
-    }
-    return pos;
-  };
-  const orderFrom = pos => pos < 0 ? Math.ceil(-pos / lot) * lot : 0;
-
-  let xMin = 0;
-  if (currentStock > 0)
-    while (simulate(xMin) < currentStock && xMin <= currentStock + totalSold + lot) xMin++;
-  const orderQty = orderFrom(simulate(xMin));
-
-  // ロット2以上は、期間より前の余りが棚に残っていた可能性がある。その場合に発注数が変わるなら要確認
-  const ambiguous = lot > 1 && orderQty > 0 && orderFrom(simulate(xMin + lot - 1)) !== orderQty;
-
-  return { orderQty, weekSold: weekly[nWeeks - 1], ambiguous };
+  return d;
 }
 
 // =====================================================
@@ -983,7 +962,10 @@ function _doGenerateMain() {
 
   const forecastDays = parseInt(document.getElementById('forecastDays').value) || 7;
   const staleDays    = parseInt(document.getElementById('staleDays').value) || 7;
+  const troncoDays   = parseInt(document.getElementById('troncoDays').value) || 2;
   const { minT, maxT, periodDays, salesMap } = salesData;
+  const trCut = troncoCutoff(maxT, troncoDays);
+  const recentQty = pc => (salesMap.get(pc) || []).filter(r => r.t >= trCut).reduce((a, r) => a + r.qty, 0);
 
   log('🚀 発注書生成開始...', 'log-info');
   log(`📋 在庫: ${csvData.filename} / 商品: ${xlsxData.filename} / 注文: ${salesData.filename}`, 'log-info');
@@ -995,7 +977,7 @@ function _doGenerateMain() {
   const notFoundList = [];
 
   let needOrder = 0, skipOk = 0, haibanCount = 0, notFound = 0, manualCount = 0;
-  const troncoSold = [];  // 今週TRONCOの注文が入った商品（画面表示用）
+  const troncoSold = [];  // 直近の営業日にTRONCOの受注が入った商品（画面表示用）
 
   // 対象品番：在庫CSVに含まれる品番のみ（発注対象は在庫CSVベース）
   const sorted = [...csvData.stockMap.keys()].sort((a, b) => a.localeCompare(b));
@@ -1021,21 +1003,18 @@ function _doGenerateMain() {
 
     if (haiban) haibanCount++;
 
-    // TRONCO：在庫を持たず、売れた分だけ発注する
+    // TRONCO：受注発注。在庫数では判定せず、直近の営業日に受注があった分だけ発注する
     if (csvData.troncoSet.has(partCode) || salesData.troncoSet.has(partCode)) {
-      const tr = calcTroncoOrder(records, lotNum, currentStock, minT, maxT);
-      if (tr.weekSold > 0)
-        troncoSold.push({ partCode, hinmei, weekSold: tr.weekSold, currentStock, orderQty: tr.orderQty, ambiguous: tr.ambiguous });
-      if (tr.orderQty <= 0) {
-        if (tr.weekSold > 0) log(`🌱 TRONCO: ${partCode}  今週${tr.weekSold}個売れた → 手元の残りで足りるため発注なし`, 'log-ok');
-        continue;
-      }
+      const sold = recentQty(partCode);
+      if (sold <= 0) continue;
+      const qty = Math.ceil(sold / lotNum) * lotNum;
+      troncoSold.push({ partCode, hinmei, sold, currentStock, orderQty: qty });
       const tBiko = [];
       if (haiban) tBiko.push('廃番');
-      tBiko.push(tr.ambiguous ? 'TRONCO・要確認（棚の残りを確認）' : 'TRONCO（売れた分を発注）');
-      log(`🌱 TRONCO: ${partCode}  今週${tr.weekSold}個売れた → ${tr.orderQty}個発注${tr.ambiguous ? '（要確認）' : ''}`, 'log-purple');
+      tBiko.push('TRONCO（受注分）');
+      log(`🌱 TRONCO: ${partCode}  受注${sold}個 → ${qty}個発注（ロット${lotNum}）`, 'log-purple');
       needOrder++;
-      orderRows.push([partCode, hinmei, jodai, currentStock, lotNum, tr.orderQty, tBiko.join('＋')]);
+      orderRows.push([partCode, hinmei, jodai, currentStock, lotNum, qty, tBiko.join('＋')]);
       continue;
     }
 
@@ -1088,14 +1067,13 @@ function _doGenerateMain() {
   }
 
   // 在庫CSVに無い品番のTRONCOの注文（他店舗での注文など）は、発注書には入れず画面で知らせる
-  const weekStart = maxT - 7 * 86400000;
   for (const pc of salesData.troncoSet) {
     if (csvData.stockMap.has(pc) || /^(XEC|HOR)-/.test(pc) || /MLS-|GCX-/.test(pc)) continue;
-    const weekSold = (salesMap.get(pc) || []).filter(r => r.t > weekStart).reduce((a, r) => a + r.qty, 0);
-    if (weekSold <= 0) continue;
+    const sold = recentQty(pc);
+    if (sold <= 0) continue;
     const prod = xlsxData.productMap.get(pc);
-    troncoSold.push({ partCode: pc, hinmei: prod ? prod.hinmei : '', weekSold, currentStock: '—', orderQty: 0, notInStock: true });
-    log(`🌱 TRONCO: ${pc}  今週${weekSold}個売れた → 在庫CSVに無いため発注書には入れていません`, 'log-warn');
+    troncoSold.push({ partCode: pc, hinmei: prod ? prod.hinmei : '', sold, currentStock: '—', orderQty: 0, notInStock: true });
+    log(`🌱 TRONCO: ${pc}  受注${sold}個 → 在庫CSVに無いため発注書には入れていません`, 'log-warn');
   }
 
   log('──────────────────────────────', 'log-sep');
@@ -1134,11 +1112,11 @@ function _doGenerateMain() {
   const trEl = document.getElementById('troncoAlert');
   if (troncoSold.length) {
     const rowsHtml = troncoSold.map(t => `<tr><td>${esc(t.partCode)}</td><td>${esc(t.hinmei)}</td>` +
-      `<td style="text-align:center;font-weight:700;">${t.weekSold}</td><td style="text-align:center;">${t.currentStock}</td>` +
+      `<td style="text-align:center;font-weight:700;">${t.sold}</td><td style="text-align:center;">${t.currentStock}</td>` +
       `<td style="text-align:center;font-weight:700;">${t.orderQty}</td>` +
-      `<td>${t.notInStock ? '⚠️ 在庫CSVに無いため発注書に未記載（要確認）' : t.orderQty > 0 ? (t.ambiguous ? '⚠️ 発注（棚の残りを確認）' : '発注') : '手元の残りで対応'}</td></tr>`).join('');
-    trEl.innerHTML = `<div style="font-size:15px;font-weight:800;margin-bottom:8px;">🌱 TRONCOの注文が ${troncoSold.length} 品番 入っています（直近1週間）</div>` +
-      `<div style="overflow-x:auto;"><table class="preview-table" style="background:white;"><thead><tr><th>品番</th><th>品名</th><th>今週売れた数</th><th>現在庫</th><th>発注数</th><th>対応</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      `<td>${t.notInStock ? '⚠️ 在庫CSVに無いため発注書に未記載（要確認）' : '発注'}</td></tr>`).join('');
+    trEl.innerHTML = `<div style="font-size:15px;font-weight:800;margin-bottom:8px;">🌱 TRONCOの注文が ${troncoSold.length} 品番 入っています（${fmtDate(trCut)}以降・直近${troncoDays}営業日）</div>` +
+      `<div style="overflow-x:auto;"><table class="preview-table" style="background:white;"><thead><tr><th>品番</th><th>品名</th><th>受注数</th><th>現在庫</th><th>発注数</th><th>対応</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
     trEl.style.display = 'block';
   } else {
     trEl.style.display = 'none';
