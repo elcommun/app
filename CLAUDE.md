@@ -349,6 +349,7 @@ const colspan = 7 + (showCmp ? 2 : 0) + (showSo ? 1 : 0) + (showImg ? 1 : 0);
 - 商品名に「Book Cover」を含む → ブックカバー
 - `XWS-001`（Wooden Card Stand）→ デスクトップ（ステーショナリー。2026-12-08 ユーザー指示。生カテゴリは「他」で届く。`CODE_REMAP_CAT`）
 - TRONCO のフラワーベース（生カテゴリ「フラワーベース」。`TRPT-` など）→ カテゴリ「フラワーベース」（インテリア。2026-12-08 新設。それまでは「その他」に入っていた）
+- TRONCO のジョウロ・霧吹き（生カテゴリ「ジョウロ・霧吹き」。`TREG-` など）→ カテゴリ「ジョウロ・霧吹き」（インテリア。2026-12-15 新設。フラワーベースと同じ扱い）。**新しい生カテゴリが届いて「その他」に落ちるときは、同じ形（`CATEGORY_ORDER`・`CAT_ICONS`・`MACRO_GROUPS` に足す）でカテゴリを作る**
 
 ### カタログPDFのシリーズ見出し（2026-10-04）
 - 通常カテゴリのカタログは、カテゴリの中を「品番の頭文字＋商品名の先頭の語」でシリーズに分け、`▌ 見出し（頭文字）` の小見出しとシリーズごとのランキング表（TOP10）を付ける（`catalogSeriesOf`）。
@@ -410,6 +411,7 @@ const colspan = 7 + (showCmp ? 2 : 0) + (showSo ? 1 : 0) + (showImg ? 1 : 0);
 - **仕入れ販売データの旧表記8件を統合（2026-11-19 ユーザー指示）**: `supplier-ranking/data.js` に残っていた「管理番号-名前（SKUコード）」表記の商品を正しい商品番号に統合した。`wh-plus-51876-Plus-（51888/51885/51883/51880/51881/51876）`（2022年の楽天・LAIKLE楽天の旧表記）→ `wh-plus-51876-各コード`、`8mw-nl510881-Black_cat（510884）`（auPAY）→ `8mw-nl510881-510884`。`sh-305105-Pink（305105PK）`（auPAY）は統合先が未登録だったため、同メーカーの他商品と同じ形の `sh-305105-305105PK` に品番だけ改め、画像も同じ名前に移した。旧表記は各商品の非表示検索ワード（7番目の値）に残してある。同日、管理番号が二重になっていた `wh-plus-51876-wh-plus-51876-51880`（Yahoo店・2025-10-09・1個）も `wh-plus-51876-51880` に統合した。販売記録の行数・個数・金額は統合前後で一致（51,588行・59,123個・¥120,439,750）
 - **ec-sales-split のメーカー商品番号そろえ（2026-11-19 ユーザー指示）**: auPAYマーケット店はメーカー商品の商品番号が「管理番号-バリエーション名（SKUコード）」で届く（`wh-plus-51876a-パソコン（51886）`）。ec-sales-split は `supplier-ranking/data.js` の登録済み商品番号と照合して「管理番号-SKUコード」（`wh-plus-51876-51886`）にそろえる（`normalizeMakerPn()`。詳しくは `ec-sales-split/README.md`）。照合キーの読み替え `supLookupKey()` は `supplier-ranking/index.html` の `normalizeApjCode()` と同じ規則（変えるときは両方そろえる）。ec-maker-only（未使用アプリ）には入れていない
 - **仕入れ商品アプリの検索も「日本語＝英語」で引ける（2026-11-26 ユーザー指示：全ての検索で商品名のワードを日本語＝英語に対応させる）**: `supplier-ranking/search-dict.js`（`SEARCH_DICT`）は ranking の `TRANS`・`TRANS_GROUPS` の写しで、`python3 tools/build-supplier-search-dict.py` で作る。**ranking の辞書に語を足したら、このスクリプトも実行して同じコミットに入れ、`supplier-ranking/index.html` のバージョンを上げる**（search-dict.js はバージョン番号でキャッシュを更新）。仕入れ商品だけの語は `supplier-ranking/index.html` の `SUP_TRANS_GROUPS` に足す。検索はスペース区切りのAND・全角半角／大文字小文字／カタカナひらがなを区別しない（`searchNorm`・`searchTermsOf`）。商品ごとの検索ワード（7番目の値）も引き続き付ける
+- **取り込みで新商品が増えたら `label-print/products.js` も作り直す**（`python3 label-print/build-products.py` → `label-print/index.html` の `products.js?v=N` と `APP_VERSION` を +1。ラベルシール印刷で新商品の品番が引けるように。2026-12-15 から取り込みのたびに実施）
 - **`ranking/data.js` の検索コードを追加・更新したら `item-data/search-codes.js`（過去検索コードのスナップショット、item-data と ec-sales-split の両方が読み込む）を再生成し、両アプリの `<script src=...search-codes.js?v=N>` の `?v=N` を上げること**
 
 ### 仕入れ商品アプリ（supplier-ranking）のAPJ額縁の商品番号・列幅（2026-10-27 ユーザー指示）
