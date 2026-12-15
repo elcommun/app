@@ -125,7 +125,7 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
 
 <header>
   <div class="logo">週次</div>
-  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v2（2026/12/15 更新）</span></h1></div>
+  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v3（2026/12/15 更新）</span></h1></div>
 </header>
 
 <div class="container">
@@ -277,6 +277,8 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
         <div style="margin-top:8px;color:#9A3412;">発注書を作るたびに自動で増減します。実際の数とずれたら、ここで直してください（0にすると一覧から消えます）。このブラウザに保存されます。</div>
         <table class="preview-table" style="background:white;margin-top:8px;"><thead><tr><th>品番</th><th>余り数</th></tr></thead><tbody id="troncoStockBody"></tbody></table>
         <div style="margin-top:8px;"><input type="text" id="trAddPc" placeholder="品番（例：TRDN-003）" style="width:160px;"> <input type="number" id="trAddQty" value="1" min="0" style="width:60px;"> <button type="button" onclick="trAdd()">追加・更新</button></div>
+        <div style="margin-top:12px;font-weight:700;color:#9A3412;">📜 増減の履歴（新しい順・最新300件）</div>
+        <div style="max-height:240px;overflow:auto;margin-top:6px;"><table class="preview-table" style="background:white;"><thead><tr><th>日時</th><th>品番</th><th>内容</th><th>増減</th><th>残り</th><th>メモ</th></tr></thead><tbody id="troncoHistBody"></tbody></table></div>
       </details>
       <button class="primary-btn" id="actionBtn" disabled onclick="doGenerate()">
         <span id="actionBtnLabel">📈 発注書Excelを生成する</span>
@@ -938,11 +940,18 @@ function calcAdjustedAvg(records, currentStock, minT, maxT, periodDays) {
 // TRONCO余り在庫（ロット切り上げで余った自社在庫）をブラウザに保存
 const TR_KEY = 'salesOrderTool.troncoLeftover';
 // 初期値：2026/12/15の発注（受注1・ロット2）で余った分。同じ注文データで作り直しても二重にならないよう、その回の生成前（余りなし）も持たせる
-const TR_INIT = { stock: { 'TRDN-003': 1, 'TRDN-007': 1, 'TRDN-008': 1 }, last: { key: 'CSV_20261215112102.csv|1797297854000|2', before: {} } };
+const TR_RUN0 = 'CSV_20261215112102.csv|1797297854000|2';
+const TR_INIT = { stock: { 'TRDN-003': 1, 'TRDN-007': 1, 'TRDN-008': 1 }, last: { key: TR_RUN0, before: {} },
+  hist: ['TRDN-003', 'TRDN-007', 'TRDN-008'].map(pc => ({ at: '2026/12/15', pc, kind: 'ロットの余り', delta: 1, after: 1, note: '受注1・ロット2で2個発注', run: TR_RUN0 })) };
+const TR_HIST_MAX = 300;
+function trNow() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function trLog(d, e) { d.hist = [e, ...(d.hist || [])].slice(0, TR_HIST_MAX); }
 function trLoad() { try { const v = localStorage.getItem(TR_KEY); return v ? JSON.parse(v) : JSON.parse(JSON.stringify(TR_INIT)); } catch (e) { return { stock: {}, last: null }; } }
 function trSave(d) { localStorage.setItem(TR_KEY, JSON.stringify(d)); trRender(); }
 function trSet(pc, q) {
   const d = trLoad(); q = Math.max(0, parseInt(q) || 0);
+  const old = d.stock[pc] || 0;
+  if (q !== old) trLog(d, { at: trNow(), pc, kind: '手で修正', delta: q - old, after: q, note: '' });
   if (q > 0) d.stock[pc] = q; else delete d.stock[pc];
   d.last = null;  // 手で直したら、その数を正とする（再生成時の巻き戻しをしない）
   trSave(d);
@@ -959,6 +968,10 @@ function trRender() {
   document.getElementById('troncoStockBody').innerHTML = pcs.length ? pcs.map(pc =>
     `<tr><td>${esc(pc)}</td><td><input type="number" min="0" value="${d.stock[pc]}" style="width:60px;" onchange="trSet('${esc(pc)}', this.value)"></td></tr>`).join('')
     : '<tr><td colspan="2" style="color:#9CA3AF;">余り在庫はありません</td></tr>';
+  const h = d.hist || [];
+  document.getElementById('troncoHistBody').innerHTML = h.length ? h.map(e =>
+    `<tr><td>${esc(e.at)}</td><td>${esc(e.pc)}</td><td>${esc(e.kind)}</td><td style="text-align:center;font-weight:700;color:${e.delta < 0 ? '#DC2626' : '#16A34A'}">${e.delta > 0 ? '+' : ''}${e.delta}</td><td style="text-align:center;">${e.after}</td><td>${esc(e.note || '')}</td></tr>`).join('')
+    : '<tr><td colspan="6" style="color:#9CA3AF;">履歴はまだありません</td></tr>';
 }
 document.addEventListener('DOMContentLoaded', trRender);
 
@@ -1002,7 +1015,11 @@ function _doGenerateMain() {
   // 同じ注文データで作り直したときに余りを二重に増減しないよう、前回の生成前の状態に戻してから計算する
   const trRunKey = `${salesData.filename}|${maxT.getTime()}|${troncoDays}`;
   const trData = trLoad();
-  if (trData.last && trData.last.key === trRunKey) trData.stock = { ...trData.last.before };
+  if (trData.last && trData.last.key === trRunKey) {
+    trData.stock = { ...trData.last.before };
+    trData.hist = (trData.hist || []).filter(e => e.run !== trRunKey);  // 作り直し：前回の同じ回の履歴は消して付け直す
+  }
+  const trAt = trNow();
   const trBefore = { ...trData.stock };
   const recentQty = pc => (salesMap.get(pc) || []).filter(r => r.t >= trCut).reduce((a, r) => a + r.qty, 0);
 
@@ -1052,6 +1069,8 @@ function _doGenerateMain() {
       const qty = need > 0 ? Math.ceil(need / lotNum) * lotNum : 0;
       const newLeft = left - fromLeft + (qty - need);
       if (newLeft > 0) trData.stock[partCode] = newLeft; else delete trData.stock[partCode];
+      if (fromLeft > 0) trLog(trData, { at: trAt, pc: partCode, kind: '余り在庫から出荷', delta: -fromLeft, after: left - fromLeft, note: `受注${sold}`, run: trRunKey });
+      if (qty - need > 0) trLog(trData, { at: trAt, pc: partCode, kind: 'ロットの余り', delta: qty - need, after: newLeft, note: `受注${sold}・ロット${lotNum}で${qty}個発注`, run: trRunKey });
       troncoSold.push({ partCode, hinmei, sold, currentStock, orderQty: qty, fromLeft, newLeft });
       if (qty <= 0) {
         log(`🌱 TRONCO: ${partCode}  受注${sold}個 → 余り在庫から${fromLeft}個出荷（発注なし・残り${newLeft}）`, 'log-purple');
