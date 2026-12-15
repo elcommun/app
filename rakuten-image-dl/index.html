@@ -576,7 +576,7 @@ function supBase(code) {
   //  氷印スタンプ wh-kg-CLS22-020 → wh-kg-cls22020（区切りのハイフン無し）
   const mRio = c.match(/^rio-[a-z0-9]+-([a-z0-9]+)$/i);
   if (mRio) return ('rio-' + mRio[1]).toLowerCase();
-  const mKg = c.match(/^wh-kg-(cls(?:ac)?\d+)-(\d+)$/i);
+  const mKg = c.match(/^wh-kg-(cls[a-z]*\d+)-(\d+)$/i);
   if (mKg) return ('wh-kg-' + mKg[1] + mKg[2]).toLowerCase();
   const mPb = c.match(/^pb-[a-z0-9]*([A-Z][A-Z0-9]*)$/);
   if (mPb) { const pb = mPb[1].slice(0, -1).toLowerCase(); if (pb) return 'pb-' + pb; }
