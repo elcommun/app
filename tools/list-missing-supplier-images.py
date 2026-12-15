@@ -84,7 +84,7 @@ def rakuten_item_no(code, vari=''):
     m = re.match(r'^rio-[a-z0-9]+-([a-z0-9]+)$', c, re.I)   # rio-w88600-W88620 → rio-w88620（色・柄ごとの単体ページ）
     if m:
         return 'rio-' + m.group(1)
-    m = re.match(r'^wh-kg-(cls(?:ac)?\d+)-(\d+)$', c, re.I)   # wh-kg-CLS22-020 → wh-kg-cls22020
+    m = re.match(r'^wh-kg-(cls[a-z]*\d+)-(\d+)$', c, re.I)   # wh-kg-CLS22-020 → wh-kg-cls22020
     if m:
         return 'wh-kg-' + m.group(1) + m.group(2)
     m = re.match(r'^apj-([^-]+)', c, re.I)
