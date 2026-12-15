@@ -72,6 +72,7 @@
   .slug-row input{width:160px;padding:7px 10px;border:1px solid #BFDBFE;border-radius:8px;font-size:13px;font-family:'Courier New',monospace;}
   .slug-row input:focus{outline:2px solid var(--primary);border-color:transparent;}
   .slug-hint{font-size:11px;color:#3B82F6;}
+  .footer-ver{text-align:center;padding:4px 0 20px;color:var(--gray-400);font-size:11px;}
   .slug-warn{display:none;margin-top:10px;padding:11px 14px;border-radius:8px;font-size:12.5px;line-height:1.9;}
   .slug-warn.show{display:block;}
   .slug-warn.checking{background:var(--gray-100);color:var(--gray-600);}
@@ -189,6 +190,10 @@
             <br><small>※ 「販売ランキング用」とは別の保存先・ZIP名（supplier_images）になります。同時には選べません</small></span>
         </label>
         <div class="rank-info" id="supInfo"></div>
+        <label class="opt-row" id="redoRow" style="display:none;">
+          <input type="checkbox" id="optRedo">
+          <span>すでに画像がある品番・商品番号も<b>取り直す</b>（新しい画像に置き換える）</span>
+        </label>
         <div class="slug-row" id="slugRow">
           <span>店舗名（URLの一部）:</span>
           <input type="text" id="slugInput" placeholder="例: elcommun">
@@ -258,10 +263,13 @@
 
 </div>
 
+<div class="footer-ver">楽天画像ダウンローダー <span id="verBadge"></span></div>
+
 <!-- 販売ランキング用モードで使う一覧（同じ公開フォルダ内。読み込めなくても他の機能は動く） -->
 <script src="../ranking/image-index.js"></script>
 <script src="../ec-category/product-names.js"></script>
 <script>
+const APP_VERSION = 2;
 setTimeout(() => { if (typeof loadSupRefs === 'function') loadSupRefs(); }, 0);
 // ========== 状態 ==========
 // IMAGES: { url, name, sel } の配列。name はZIP/保存時のファイル名（重複は連番付与済み）
@@ -369,21 +377,31 @@ function analyzeNewText(text) {
   // 新しいCSVでは「販売ランキング用」「メーカー販売データ用」の選択をいったん外す
   document.getElementById('optRank').checked = false;
   document.getElementById('optSup').checked = false;
-  SUP_AUTO = true;
+  MODE_AUTO = true;
   rebuild();
-  // メーカー販売データ用にチェックを入れる（2026-12-01 ユーザー指示）
-  applySupDefault();
+  // 自社商品なら販売ランキング用、メーカー商品ならメーカー販売データ用にチェック（2026-12-15 ユーザー指示）
+  applyModeDefault();
 }
 
-// メーカー販売データ用の自動チェック。仕入れ商品と照合できた画像が1枚以上あるときだけ入れる
-// （自社商品のCSVなど照合0枚のときに入れると、取り込み対象0枚でダウンロードする物が無くなるため。2026-12-15 修正）
-// 仕入れ商品マスタの読み込みがCSVより後に終わったときは loadSupRefs からも呼ばれる
-function applySupDefault() {
-  if (!SUP_AUTO || !HAS_SUP || !SUP.items.length) return;
-  SUP_AUTO = false;
-  if (document.getElementById('optSup').checked || document.getElementById('optRank').checked) return;
-  document.getElementById('optSup').checked = true;
-  RANK_LAST = 'sup';
+// 「販売ランキング用」「メーカー販売データ用」の自動チェック。
+// 自社商品のCSV（品番が ranking の商品マスタに当たる）→ 販売ランキング用、
+// 仕入れ商品のCSV（商品番号が supplier-ranking のマスタに当たる）→ メーカー販売データ用（2026-12-15 ユーザー指示）。
+// どちらに当たるかは照合できた件数の多い方。取り込み対象が0枚のモードには入れない
+// （自社商品のCSVにメーカー用が入り、0枚でダウンロードする物が無くなった 2026-12-15 の不具合の再発防止）。
+// マスタの読み込みがCSVより後に終わったときは loadSupRefs からも呼ばれる
+function applyModeDefault() {
+  if (!MODE_AUTO) return;
+  const rankScore = HAS_SKU ? RANK.inMaster : 0;
+  const supScore = HAS_SUP ? SUP.matched : 0;
+  let pick = '';
+  if (supScore > rankScore && SUP.items.length) pick = 'optSup';
+  else if (rankScore > 0 && RANK.items.length) pick = 'optRank';
+  else if (supScore > 0 && SUP.items.length) pick = 'optSup';
+  if (!pick) return;
+  MODE_AUTO = false;
+  if (document.getElementById('optRank').checked || document.getElementById('optSup').checked) return;
+  document.getElementById(pick).checked = true;
+  RANK_LAST = pick === 'optSup' ? 'sup' : 'rank';
   rebuild();
 }
 
@@ -393,9 +411,14 @@ function applySupDefault() {
 //    取り出せない／マスタに無いときは「SKU管理番号」を品番として試す
 //  ・マスタ = ../ec-category/product-names.js（PRODUCT_NAMES）、既存画像 = ../ranking/image-index.js（IMG_INDEX）
 let HAS_SKU = false;
-let RANK = { items: [], existing: 0, notInMaster: [], noImage: 0, dup: 0, rows: 0, noMaster: false, noIndex: false };
+let RANK = { items: [], existing: 0, notInMaster: [], badCode: [], inMaster: 0, noImage: 0, dup: 0, rows: 0, noMaster: false, noIndex: false };
+// 「すでに画像がある品番・商品番号も取り直す」の状態
+function wantRedo() {
+  const el = document.getElementById('optRedo');
+  return !!(el && el.checked);
+}
 function computeRank(rows, slug) {
-  RANK = { items: [], existing: 0, notInMaster: [], noImage: 0, dup: 0, rows: 0,
+  RANK = { items: [], existing: 0, notInMaster: [], badCode: [], inMaster: 0, noImage: 0, dup: 0, rows: 0,
            noMaster: !window.PRODUCT_NAMES, noIndex: !window.IMG_INDEX };
   if (!rows || rows.length < 2) return false;
   const h = rows[0].map(v => (v || '').trim());
@@ -422,13 +445,20 @@ function computeRank(rows, slug) {
     const cands = [];
     if (sys && mng && sys.startsWith(mng) && sys.length > mng.length) cands.push(sys.slice(mng.length));
     if (sku) cands.push(sku);
-    let code = '';
-    for (const c of cands) { const n = norm(c); if (n && (!master || master[n])) { code = n; break; } }
-    if (!code) { RANK.notInMaster.push(norm(cands[0] || sys || sku)); continue; }
+    let code = '', inMaster = false;
+    for (const c of cands) { const n = norm(c); if (n && master && master[n]) { code = n; inMaster = true; break; } }
+    if (!code) {
+      // マスタに無い品番＝まだ売れていない新商品も取り込む（選択肢別在庫の全バリエーションを対象にする。
+      // import-image-zips と同じ方針。2026-12-15 ユーザー指示）。品番の形（英数字とハイフン）でないものだけ除外
+      const n = norm(cands[0] || '');
+      if (n && /^[A-Z0-9][A-Z0-9-]*$/.test(n)) code = n;
+    }
+    if (!code) { RANK.badCode.push(norm(cands[0] || sys || sku)); continue; }
     if (seen.has(code)) { RANK.dup++; continue; }
     seen.add(code);
+    if (inMaster) RANK.inMaster++; else RANK.notInMaster.push(code);
     const key = code.replace(/-/g, '_');
-    if (have && have[key]) { RANK.existing++; continue; }
+    if (have && have[key]) { RANK.existing++; if (!wantRedo()) continue; }
     // 画像の場所: 「/フォルダ/ファイル.jpg」= R-Cabinet内、http(s)で始まるものはそのまま
     let url = null, srcPath = null;
     if (/^https?:\/\//i.test(img)) url = normalizeUrl(img);
@@ -472,7 +502,7 @@ async function loadSupRefs() {
     SUP_HAVE = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
   } catch (e) { SUP_HAVE = null; }
   SUP.loaded = true;
-  if (RAW_TEXT) { rebuild(); applySupDefault(); }
+  if (RAW_TEXT) { rebuild(); applyModeDefault(); }
 }
 function computeSup(rows, slug) {
   SUP = { items: [], total: SUP_MASTER ? Object.keys(SUP_MASTER).length : 0, matched: 0, bySku: 0, byMain: 0, byBase: 0, needSlug: false, noImage: 0, existing: 0, unmatched: [], loaded: SUP.loaded, noMaster: !SUP_MASTER, noIndex: !SUP_HAVE };
@@ -522,7 +552,7 @@ function computeSup(rows, slug) {
     return (pick && okExt(pick.url)) ? { pick, kind } : null;
   };
   const push = (key, r, kind) => {
-    if (SUP_HAVE && SUP_HAVE[key]) { SUP.existing++; return; }
+    if (SUP_HAVE && SUP_HAVE[key]) { SUP.existing++; if (!wantRedo()) return; }
     if (kind === 'sku') SUP.bySku++; else if (kind === 'base') SUP.byBase++; else SUP.byMain++;
     SUP.items.push({ code: SUP_MASTER[key], url: r.pick.url, srcPath: r.pick.srcPath, path: key + '.jpg', kind });
   };
@@ -613,7 +643,7 @@ function renderSupInfo() {
   const ex = r.unmatched.slice(0, 6).map(escapeHtml).join('、');
   let html = `仕入れ商品 <b>${r.total.toLocaleString()}</b> 件のうち、CSVと照合できた商品 <b>${r.matched.toLocaleString()}</b> 件` +
     ` → 取り込み対象 <b>${r.items.length.toLocaleString()}</b> 枚（SKU画像 ${r.bySku.toLocaleString()} ／ メイン画像で補った ${r.byMain.toLocaleString()} ／ 商品管理番号でメイン画像を補った ${r.byBase.toLocaleString()}）` +
-    ` ／ すでに画像あり ${r.existing.toLocaleString()} 件（除外）` +
+    ` ／ すでに画像あり ${r.existing.toLocaleString()} 件${wantRedo() ? '（取り直す）' : '（除外。下の「取り直す」で含められます）'}` +
     ` ／ 画像パスなし ${r.noImage.toLocaleString()} 件` +
     ` ／ <span class="${r.unmatched.length ? 'warn' : ''}">CSVに見つからなかった商品 ${r.unmatched.length.toLocaleString()} 件${ex ? '：例 ' + ex : ''}</span>`;
   if (r.needSlug) html += `<br><span class="warn">⚠️ このCSVの画像パスには店舗名が含まれていないため、下の「店舗名（URLの一部）」に <b>elcommun</b> と入力してください（入力すると取り込み対象の枚数が出ます）</span>`;
@@ -633,11 +663,13 @@ function renderRankInfo(on) {
   if (!HAS_SKU) { box.className = 'rank-info'; box.innerHTML = ''; return; }
   const r = RANK;
   const ex = r.notInMaster.slice(0, 6).map(escapeHtml).join('、');
+  const exBad = r.badCode.slice(0, 6).map(escapeHtml).join('、');
   let html = `SKU行 <b>${r.rows}</b> 件 → 取り込み対象 <b>${r.items.length}</b> 枚` +
-    ` ／ すでに画像あり ${r.existing} 件（除外）` +
+    ` ／ すでに画像あり ${r.existing} 件${wantRedo() ? '（取り直す）' : '（除外。下の「取り直す」で含められます）'}` +
     ` ／ SKU画像パスなし ${r.noImage} 件` +
     ` ／ 同じ品番の重複 ${r.dup} 件` +
-    ` ／ <span class="${r.notInMaster.length ? 'warn' : ''}">マスタに無い品番 ${r.notInMaster.length} 件（除外）${ex ? '：例 ' + ex : ''}</span>`;
+    ` ／ マスタに無い品番 ${r.notInMaster.length} 件（新商品として含む）${ex ? '：例 ' + ex : ''}` +
+    (r.badCode.length ? ` ／ <span class="warn">品番を読み取れない行 ${r.badCode.length} 件（除外）：例 ${exBad}</span>` : '');
   if (r.noMaster) html += `<br><span class="warn">⚠️ 商品マスタ（ec-category/product-names.js）を読み込めなかったため、マスタとの照合はしていません</span>`;
   if (r.noIndex) html += `<br><span class="warn">⚠️ 既存画像の一覧（ranking/image-index.js）を読み込めなかったため、すでにある画像も対象に含まれます</span>`;
   box.className = 'rank-info show';
@@ -689,6 +721,7 @@ function rebuild() {
   HAS_SUP = computeSup(csvRows, csvSlug);
   document.getElementById('supRow').style.display = HAS_SUP ? '' : 'none';
   if (!HAS_SUP) document.getElementById('optSup').checked = false;
+  document.getElementById('redoRow').style.display = (HAS_SKU || HAS_SUP) ? '' : 'none';
   if (HAS_SKU && document.getElementById('optRank').checked && document.getElementById('optSup').checked) {
     document.getElementById(RANK_LAST === 'sup' ? 'optRank' : 'optSup').checked = false;
   }
@@ -821,9 +854,10 @@ document.getElementById('optOriginal').addEventListener('change', rebuild);
 document.getElementById('srcCabinet').addEventListener('change', rebuild);
 document.getElementById('srcBody').addEventListener('change', rebuild);
 let RANK_LAST = '';   // 最後に押した方（両方オンになったとき、もう一方を外す）
-let SUP_AUTO = false; // メーカー販売データ用の自動チェックをまだ試みてよいか（CSVごとに1回だけ）
-document.getElementById('optRank').addEventListener('change', () => { RANK_LAST = 'rank'; SUP_AUTO = false; rebuild(); });
-document.getElementById('optSup').addEventListener('change', () => { RANK_LAST = 'sup'; SUP_AUTO = false; rebuild(); });
+let MODE_AUTO = false; // ランキング用/メーカー用の自動チェックをまだ試みてよいか（CSVごとに1回だけ）
+document.getElementById('optRank').addEventListener('change', () => { RANK_LAST = 'rank'; MODE_AUTO = false; rebuild(); });
+document.getElementById('optSup').addEventListener('change', () => { RANK_LAST = 'sup'; MODE_AUTO = false; rebuild(); });
+document.getElementById('optRedo').addEventListener('change', rebuild);
 document.getElementById('slugInput').addEventListener('input', () => { document.getElementById('slugAuto').style.display = 'none'; rebuild(); });
 
 // ========== ファイル読み込み（Shift-JIS対応） ==========
@@ -1085,6 +1119,20 @@ function saveBlob(blob, name) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+
+// ========== バージョン表示・自動更新 ==========
+// 3分ごとにサーバー側の APP_VERSION と比較し、CSV未読込なら自動リロード。
+// 読み込み済み（作業中）のときはリロードせず、バッジで更新を知らせる
+document.getElementById('verBadge').textContent = 'v' + APP_VERSION;
+setInterval(async () => {
+  try {
+    const t = await (await fetch(location.pathname, { cache: 'no-store' })).text();
+    const m = t.match(/const APP_VERSION = (\d+)/);
+    if (!m || +m[1] <= APP_VERSION) return;
+    if (!RAW_TEXT) location.reload();
+    else document.getElementById('verBadge').textContent = `v${APP_VERSION}（新しい v${m[1]} があります ─ 再読み込みで更新）`;
+  } catch {}
+}, 180000);
 </script>
 </body>
 </html>
