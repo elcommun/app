@@ -366,14 +366,25 @@ function analyzeNewText(text) {
   // 商品画像列・本文中URLの両方を初期選択（不要ならチェックを外す）
   document.getElementById('srcCabinet').checked = true;
   document.getElementById('srcBody').checked = true;
+  // 新しいCSVでは「販売ランキング用」「メーカー販売データ用」の選択をいったん外す
+  document.getElementById('optRank').checked = false;
+  document.getElementById('optSup').checked = false;
+  SUP_AUTO = true;
   rebuild();
-  // メーカー販売データ用が使えるCSVなら、最初からチェックを入れておく（2026-12-01 ユーザー指示）
-  if (HAS_SUP) {
-    document.getElementById('optSup').checked = true;
-    document.getElementById('optRank').checked = false;
-    RANK_LAST = 'sup';
-    rebuild();
-  }
+  // メーカー販売データ用にチェックを入れる（2026-12-01 ユーザー指示）
+  applySupDefault();
+}
+
+// メーカー販売データ用の自動チェック。仕入れ商品と照合できた画像が1枚以上あるときだけ入れる
+// （自社商品のCSVなど照合0枚のときに入れると、取り込み対象0枚でダウンロードする物が無くなるため。2026-12-15 修正）
+// 仕入れ商品マスタの読み込みがCSVより後に終わったときは loadSupRefs からも呼ばれる
+function applySupDefault() {
+  if (!SUP_AUTO || !HAS_SUP || !SUP.items.length) return;
+  SUP_AUTO = false;
+  if (document.getElementById('optSup').checked || document.getElementById('optRank').checked) return;
+  document.getElementById('optSup').checked = true;
+  RANK_LAST = 'sup';
+  rebuild();
 }
 
 // ========== 販売ランキング用（SKU画像パス → 品番つき） ==========
@@ -461,7 +472,7 @@ async function loadSupRefs() {
     SUP_HAVE = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
   } catch (e) { SUP_HAVE = null; }
   SUP.loaded = true;
-  if (RAW_TEXT) rebuild();
+  if (RAW_TEXT) { rebuild(); applySupDefault(); }
 }
 function computeSup(rows, slug) {
   SUP = { items: [], total: SUP_MASTER ? Object.keys(SUP_MASTER).length : 0, matched: 0, bySku: 0, byMain: 0, byBase: 0, needSlug: false, noImage: 0, existing: 0, unmatched: [], loaded: SUP.loaded, noMaster: !SUP_MASTER, noIndex: !SUP_HAVE };
@@ -810,8 +821,9 @@ document.getElementById('optOriginal').addEventListener('change', rebuild);
 document.getElementById('srcCabinet').addEventListener('change', rebuild);
 document.getElementById('srcBody').addEventListener('change', rebuild);
 let RANK_LAST = '';   // 最後に押した方（両方オンになったとき、もう一方を外す）
-document.getElementById('optRank').addEventListener('change', () => { RANK_LAST = 'rank'; rebuild(); });
-document.getElementById('optSup').addEventListener('change', () => { RANK_LAST = 'sup'; rebuild(); });
+let SUP_AUTO = false; // メーカー販売データ用の自動チェックをまだ試みてよいか（CSVごとに1回だけ）
+document.getElementById('optRank').addEventListener('change', () => { RANK_LAST = 'rank'; SUP_AUTO = false; rebuild(); });
+document.getElementById('optSup').addEventListener('change', () => { RANK_LAST = 'sup'; SUP_AUTO = false; rebuild(); });
 document.getElementById('slugInput').addEventListener('input', () => { document.getElementById('slugAuto').style.display = 'none'; rebuild(); });
 
 // ========== ファイル読み込み（Shift-JIS対応） ==========
