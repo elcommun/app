@@ -187,7 +187,7 @@
   let convertedData = null;
 
   // アプリ更新時はこの日付を上げる（キャッシュで旧版を使っていないか画面上で確認できるように）
-  const APP_VERSION = 'v2026-12-16b';
+  const APP_VERSION = 'v2026-12-16c';
   document.getElementById('appVersion').textContent = APP_VERSION;
 
   const uploadZone = document.getElementById('uploadZone');
@@ -551,9 +551,11 @@
     const has = (digit) => setNumber.includes(digit);
     const isOneOrEmpty = setNumber === '' || has('1');
 
-    if (has('2') && feeCategory === '1') return 'ゆうメールF';
+    // ゆうメールはShopifyでは使わない（2026-12-16 ユーザー指示）。
+    // 楽天でゆうメール（送料無料）の商品は「ゆうパケF」、ゆうメール（160円）の商品は「ゆうパケP」（240円）で登録する
+    if (has('2') && feeCategory === '1') return 'ゆうパケF';
     if (has('5') && (feeCategory === '5' || feeCategory === '6')) return 'ゆうパケF';
-    if (has('2') && (feeCategory === '2' || feeCategory === '4')) return 'ゆうメールP';
+    if (has('2') && (feeCategory === '2' || feeCategory === '4')) return 'ゆうパケP';
     if (has('5') && (feeCategory === '2' || feeCategory === '4')) return 'ゆうパケP';
     if (isOneOrEmpty && feeCategory === '4') return '宅配便P';
     if (isOneOrEmpty && feeCategory === '6') return '宅配便F';
@@ -1493,9 +1495,8 @@
         // 配送方法セット管理番号＋送料区分1 から配送タグを判定し、Tagsの末尾に追加
         const shippingSource = validVariants[0] || first;
         const shippingTag = resolveShippingTag(shippingSource['配送方法セット管理番号'], shippingSource['送料区分1']);
-        // 配送区分に応じてVariant Gramsを設定（ゆうメール:30 / ゆうパケ:300 / 宅配便:3000）
-        const shippingGrams = shippingTag.startsWith('ゆうメール') ? '30'
-          : shippingTag.startsWith('ゆうパケ') ? '300'
+        // 配送区分に応じてVariant Gramsを設定（ゆうパケ:300 / 宅配便:3000）。ゆうメールの商品もゆうパケとして300
+        const shippingGrams = shippingTag.startsWith('ゆうパケ') ? '300'
           : shippingTag.startsWith('宅配便') ? '3000' : '';
         if (!shippingGrams) {
           gramsIssues.push(`${productName}（${handle}）：配送区分が不明のためVariant Gramsを設定できません（配送方法セット管理番号「${(shippingSource['配送方法セット管理番号'] || '').trim()}」・送料区分1「${(shippingSource['送料区分1'] || '').trim()}」）`);
