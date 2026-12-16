@@ -187,7 +187,7 @@
   let convertedData = null;
 
   // アプリ更新時はこの日付を上げる（キャッシュで旧版を使っていないか画面上で確認できるように）
-  const APP_VERSION = 'v2026-12-16';
+  const APP_VERSION = 'v2026-12-16b';
   document.getElementById('appVersion').textContent = APP_VERSION;
 
   const uploadZone = document.getElementById('uploadZone');
@@ -508,6 +508,7 @@
     "花瓶・フラワーベース",
     "小物ディスプレイ",
     "日記帳",
+    "クリスマスカード",
   ]);
   // Type名がコレクション一覧と表記違いの場合の読み替え
   const COLLECTION_ALIAS = {
@@ -1244,6 +1245,9 @@
   // 楽天カテゴリ「日記帳」（c/0000001526）に入っていれば、Collectionは「日記帳」（/collections/journal）、
   // Product Categoryは「日記帳」（os-4-9-9-3）にする（2026-12-04 ユーザー指示）
   const JOURNAL_CATEGORY_RE = /(^|\\)日記帳$/;
+  // 楽天カテゴリ「クリスマスカード」（c/0000001527）に入っていれば、Collectionは「クリスマスカード」
+  // （/collections/christmascard）にする（2026-12-16 ユーザー指示）
+  const CHRISTMAS_CARD_CATEGORY_RE = /(^|\\)クリスマスカード$/;
   const PATH_COLLECTION_PRODUCT_CATEGORY = { '日記帳': 'os-4-9-9-3' };
 
   function buildPathCollectionMap(rows) {
@@ -1258,6 +1262,10 @@
       }
       if (allPaths.some(p => JOURNAL_CATEGORY_RE.test(p))) {
         map[handle] = '日記帳';
+        return;
+      }
+      if (allPaths.some(p => CHRISTMAS_CARD_CATEGORY_RE.test(p))) {
+        map[handle] = 'クリスマスカード';
         return;
       }
       const paths = allPaths.filter(p => p.includes('カレンダー'));
