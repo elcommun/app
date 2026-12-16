@@ -245,8 +245,8 @@
           </tr>
           <tr>
             <td>「入荷予定」が <span class="badge badge-gray">SOLD OUT</span></td>
-            <td>—</td>
-            <td>出力から除外し、実行後に一覧表示</td>
+            <td><span class="num zero">0</span></td>
+            <td>0で出力し、実行後に一覧表示（一覧を見ながら商品削除してください）</td>
           </tr>
           <tr>
             <td>SKUが <span class="badge badge-gray">rft- 以外</span></td>
@@ -284,7 +284,7 @@
   <div class="card soldout-section" id="soldoutSection">
     <div class="card-header">
       <div class="step rule" style="background:var(--red);">!</div>
-      <h2>SOLD OUT 商品一覧 <span class="sub">出力からは除外しています</span></h2>
+      <h2>SOLD OUT 商品一覧 <span class="sub">在庫0で出力しています。この一覧を見ながら商品を削除してください</span></h2>
     </div>
     <div class="card-body">
       <table class="data-table">
@@ -586,9 +586,12 @@ function doAction() {
     const entry = code ? map[code] : undefined;
 
     if (entry && entry.nyuka === 'SOLD OUT') {
+      // SOLD OUT も在庫0として出力する（一覧を見ながら手動で商品削除するため）
+      outputRows.push([sku, '0']);
+      countZero++;
       countSoldOut++;
       soldOutList.push({ sku, code, name: entry.name });
-      log(`⛔ ${sku} (${code}) → SOLD OUT のため出力から除外`, 'log-warn');
+      log(`⛔ ${sku} (${code}) → SOLD OUT のため 0 に更新（要・商品削除）`, 'log-warn');
       continue;
     }
 
@@ -610,7 +613,7 @@ function doAction() {
   if (countExcluded > 0) {
     log(`ℹ️ 「rft-」以外のSKU ${countExcluded}件はRaffinart対象外のため出力から除外しました（在庫は変更されません）`, 'log-info');
   }
-  log(`✅ 処理完了：出力 ${outputRows.length}件 / 0更新 ${countZero}件 / 10更新 ${countTen}件 / SOLD OUT除外 ${countSoldOut}件`, 'log-ok');
+  log(`✅ 処理完了：出力 ${outputRows.length}件 / 0更新 ${countZero}件 / 10更新 ${countTen}件 / SOLD OUT ${countSoldOut}件（0で出力・要削除）`, 'log-ok');
   if (unmatchedList.length > 0) {
     log(`⚠️ 品番マスタに見つからず 0 に更新したSKU：${unmatchedList.length}件`, 'log-warn');
   }
@@ -639,7 +642,7 @@ function doAction() {
     <div class="stat"><div class="num">${countZero}</div><div class="label">0に更新</div></div>
     <div class="stat"><div class="num">${countTen}</div><div class="label">10に更新</div></div>
     <div class="stat"><div class="num">${unmatchedList.length}</div><div class="label">品番未マッチ</div></div>
-    <div class="stat"><div class="num">${countSoldOut}</div><div class="label">SOLD OUT除外</div></div>
+    <div class="stat"><div class="num">${countSoldOut}</div><div class="label">SOLD OUT（0で出力）</div></div>
     <div class="stat"><div class="num">${countExcluded}</div><div class="label">rft-以外（対象外）</div></div>
   `;
   document.getElementById('resultSection').classList.add('show');
