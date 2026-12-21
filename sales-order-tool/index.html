@@ -125,7 +125,7 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
 
 <header>
   <div class="logo">週次</div>
-  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v3（2026/12/15 更新）</span></h1></div>
+  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v4（2026/12/21 更新）</span></h1></div>
 </header>
 
 <div class="container">
@@ -803,8 +803,10 @@ function loadSales(input) {
         const r = rows[i]; if (!r || r.length < 3) continue;
         totalRows++;
         const rawPn = (r[idxPn] || '').trim();
-        if (!rawPn.startsWith('elco-')) continue;
-        const partCode = resolvePartCode(rawPn);
+        const isTronco = idxSName >= 0 && /TRONCO/i.test(r[idxSName] || '');
+        // TRONCOはShopifyなど「elco-」の付かない品番（例：TRDN-005）でも受注を拾う
+        if (!rawPn.startsWith('elco-') && !isTronco) continue;
+        const partCode = rawPn.startsWith('elco-') ? resolvePartCode(rawPn) : rawPn.replace(/\s+/g, '').toUpperCase();
         if (!partCode) continue;
         const qty = parseInt(r[idxQty]) || 0;
         if (qty <= 0) continue;
