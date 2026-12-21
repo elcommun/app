@@ -125,7 +125,7 @@ header span{font-size:12px;color:var(--gray-400);margin-left:4px;}
 
 <header>
   <div class="logo">週次</div>
-  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v5（2026/12/21 更新）</span></h1></div>
+  <div><h1>ECプロパー 週次発注ツール <span>販売実績版 | EL COMMUN</span><span class="ver-badge" title="更新するたびに番号が上がります">v6（2026/12/21 更新）</span></h1></div>
 </header>
 
 <div class="container">
@@ -790,6 +790,7 @@ function loadSales(input) {
       const idxQty  = findColIdx(headers, ['個数','数量']);
       const idxDate = findColIdx(headers, ['注文日時','注文日','受注日時','受注日']);
       const idxSName = findColIdx(headers, ['商品名']);
+      const idxOid   = findColIdx(headers, ['受注番号','注文番号','注文ID']);
       const troncoSet = new Set();  // 注文データの商品名に「TRONCO」を含む品番
       if (idxPn   < 0) throw new Error(`商品番号列が見つかりません。検出列: ${headers.slice(0,10).join(' / ')}`);
       if (idxQty  < 0) throw new Error(`個数列が見つかりません。検出列: ${headers.slice(0,10).join(' / ')}`);
@@ -823,7 +824,7 @@ function loadSales(input) {
         if (!minT || t < minT) minT = t;
         if (!maxT || t > maxT) maxT = t;
         if (!salesMap.has(partCode)) salesMap.set(partCode, []);
-        salesMap.get(partCode).push({ t, qty });
+        salesMap.get(partCode).push({ t, qty, oid: idxOid >= 0 ? (r[idxOid] || '').trim() : '' });
         if (idxSName >= 0 && /TRONCO/i.test(r[idxSName] || '')) troncoSet.add(partCode);
       }
 
@@ -955,7 +956,20 @@ const TR_INIT = { stock: { 'TRDN-003': 1, 'TRDN-007': 1, 'TRDN-008': 1 }, last: 
 const TR_HIST_MAX = 300;
 function trNow() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function trLog(d, e) { d.hist = [e, ...(d.hist || [])].slice(0, TR_HIST_MAX); }
-function trLoad() { try { const v = localStorage.getItem(TR_KEY); return v ? JSON.parse(v) : JSON.parse(JSON.stringify(TR_INIT)); } catch (e) { return { stock: {}, last: null }; } }
+// 取り込み済みのTRONCO受注（受注番号｜品番）。同じ受注を別のファイルで取り込み直しても二重に数えないため
+const TR_DONE0 = ['TRDN-001', 'TRDN-003', 'TRDN-007', 'TRDN-008', 'TRDN-102', 'TRDN-104'].map(pc => '212778-20261214-0918327005|' + pc);
+const TR_DONE_DAYS = 120;
+function trLoad() {
+  let d;
+  try { const v = localStorage.getItem(TR_KEY); d = v ? JSON.parse(v) : JSON.parse(JSON.stringify(TR_INIT)); } catch (e) { d = { stock: {}, last: null }; }
+  if (!d.done) {  // v6より前の保存データ：処理済みと分かっている受注を登録しておく
+    d.done = {};
+    TR_DONE0.forEach(k => d.done[k] = { r: TR_RUN0, t: Date.now() });
+    const r1 = d.last && d.last.key !== TR_RUN0 ? d.last.key : 'v5以前';
+    ['TRDN-004', 'TRDN-005'].forEach(pc => { if (d.stock[pc] || (d.hist || []).some(e => e.pc === pc)) d.done['35-1726-7824927588657|' + pc] = { r: r1, t: Date.now() }; });
+  }
+  return d;
+}
 function trSave(d) { localStorage.setItem(TR_KEY, JSON.stringify(d)); trRender(); }
 function trSet(pc, q) {
   const d = trLoad(); q = Math.max(0, parseInt(q) || 0);
@@ -1040,10 +1054,16 @@ function _doGenerateMain() {
   if (trData.last && trData.last.key === trRunKey) {
     trData.stock = { ...trData.last.before };
     trData.hist = (trData.hist || []).filter(e => e.run !== trRunKey);  // 作り直し：前回の同じ回の履歴は消して付け直す
+    for (const k in trData.done) if (trData.done[k].r === trRunKey) delete trData.done[k];
   }
+  for (const k in trData.done) if (Date.now() - trData.done[k].t > TR_DONE_DAYS * 86400000) delete trData.done[k];
   const trAt = trNow();
   const trBefore = { ...trData.stock };
-  const recentQty = pc => (salesMap.get(pc) || []).filter(r => r.t >= trCut).reduce((a, r) => a + r.qty, 0);
+  const trOrderKey = (pc, r) => r.oid ? `${r.oid}|${pc}` : `${r.t.getTime()}|${pc}|${r.qty}`;
+  const recentRecs = pc => (salesMap.get(pc) || []).filter(r => r.t >= trCut);
+  const recentQty = pc => recentRecs(pc).filter(r => !trData.done[trOrderKey(pc, r)]).reduce((a, r) => a + r.qty, 0);
+  const dupQty = pc => recentRecs(pc).filter(r => trData.done[trOrderKey(pc, r)]).reduce((a, r) => a + r.qty, 0);
+  const markDone = pc => recentRecs(pc).forEach(r => { const k = trOrderKey(pc, r); if (!trData.done[k]) trData.done[k] = { r: trRunKey, t: Date.now() }; });
 
   log('🚀 発注書生成開始...', 'log-info');
   log(`➕ elco-が付かない注文のうち自社品番 ${ownExtraRows} 行を販売数に加算（手帳・カレンダー・他社品は除外）`, 'log-info');
@@ -1085,7 +1105,15 @@ function _doGenerateMain() {
     // TRONCO：受注発注。在庫数では判定せず、直近の営業日に受注があった分だけ発注する
     if (csvData.troncoSet.has(partCode) || salesData.troncoSet.has(partCode)) {
       const sold = recentQty(partCode);
-      if (sold <= 0) continue;
+      const dup = dupQty(partCode);
+      if (sold <= 0) {
+        if (dup > 0) {
+          troncoSold.push({ partCode, hinmei, sold: 0, dup, currentStock, orderQty: 0, onlyDup: true });
+          log(`🌱 TRONCO: ${partCode}  受注${dup}個は前回までに取り込み済み → 今回は数えません`, 'log-warn');
+        }
+        continue;
+      }
+      markDone(partCode);
       const left = trData.stock[partCode] || 0;
       const fromLeft = Math.min(left, sold);
       const need = sold - fromLeft;
@@ -1094,7 +1122,7 @@ function _doGenerateMain() {
       if (newLeft > 0) trData.stock[partCode] = newLeft; else delete trData.stock[partCode];
       if (fromLeft > 0) trLog(trData, { at: trAt, pc: partCode, kind: '余り在庫から出荷', delta: -fromLeft, after: left - fromLeft, note: `受注${sold}`, run: trRunKey });
       if (qty - need > 0) trLog(trData, { at: trAt, pc: partCode, kind: 'ロットの余り', delta: qty - need, after: newLeft, note: `受注${sold}・ロット${lotNum}で${qty}個発注`, run: trRunKey });
-      troncoSold.push({ partCode, hinmei, sold, currentStock, orderQty: qty, fromLeft, newLeft });
+      troncoSold.push({ partCode, hinmei, sold, dup, currentStock, orderQty: qty, fromLeft, newLeft });
       if (qty <= 0) {
         log(`🌱 TRONCO: ${partCode}  受注${sold}個 → 余り在庫から${fromLeft}個出荷（発注なし・残り${newLeft}）`, 'log-purple');
         continue;
@@ -1205,12 +1233,13 @@ function _doGenerateMain() {
   const trEl = document.getElementById('troncoAlert');
   if (troncoSold.length) {
     const rowsHtml = troncoSold.map(t => `<tr><td>${esc(t.partCode)}</td><td>${esc(t.hinmei)}</td>` +
-      `<td style="text-align:center;font-weight:700;">${t.sold}</td><td style="text-align:center;">${t.currentStock}</td>` +
+      `<td style="text-align:center;font-weight:700;">${t.sold}${t.dup ? `<div style="font-size:11px;font-weight:400;color:#9CA3AF;">取込済${t.dup}は除外</div>` : ''}</td><td style="text-align:center;">${t.currentStock}</td>` +
       `<td style="text-align:center;font-weight:700;">${t.orderQty}</td>` +
-      `<td>${t.notInStock ? '⚠️ 在庫CSVに無いため発注書に未記載（要確認）'
+      `<td>${t.onlyDup ? '⏭ 前回までに取り込み済みの受注のため対象外（重複）'
+        : t.notInStock ? '⚠️ 在庫CSVに無いため発注書に未記載（要確認）'
         : t.orderQty <= 0 ? `📦 自社の余り在庫から出荷（${t.fromLeft}個・残り${t.newLeft}）`
         : (t.fromLeft ? `余り在庫から${t.fromLeft}個＋発注` : '発注') + (t.newLeft ? `（余り${t.newLeft}を記録）` : '')}</td></tr>`).join('');
-    trEl.innerHTML = `<div style="font-size:15px;font-weight:800;margin-bottom:8px;">🌱 TRONCOの注文が ${troncoSold.length} 品番 入っています（${fmtDate(trCut)}以降・直近${troncoDays}営業日）</div>` +
+    trEl.innerHTML = `<div style="font-size:15px;font-weight:800;margin-bottom:8px;">🌱 TRONCOの注文が ${troncoSold.filter(t => !t.onlyDup).length} 品番 入っています（${fmtDate(trCut)}以降・直近${troncoDays}営業日）</div>` +
       `<div style="overflow-x:auto;"><table class="preview-table" style="background:white;"><thead><tr><th>品番</th><th>品名</th><th>受注数</th><th>在庫CSV</th><th>発注数</th><th>対応</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
     trEl.style.display = 'block';
   } else {
