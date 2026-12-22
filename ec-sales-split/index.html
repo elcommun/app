@@ -195,7 +195,7 @@
   <div class="topbar">
     <div class="brand">
       <h1><span class="logo"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>EC販売データ振り分け</h1>
-      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v15</span></div>
+      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v16</span></div>
     </div>
     <button class="theme-btn" id="themeBtn" title="テーマ切替">
       <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -351,13 +351,14 @@ const PN_OVERRIDE = {
   'elco-pnb001-13238':'PNB-003','elco-leaf24-10133':'CLB-723',
 };
 // 商品名で品番を決める例外（店舗と商品名の両方が一致した行だけ。商品番号・SKU管理番号は見ない）
-// ・Yahoo店の2027年度ステーショナリー福袋 → LBG-2027（2026-12-22 ユーザー指示）
+// ・Yahoo店の2027年度ステーショナリー福袋 → LBG-2701（2026-12-22 ユーザー指示。商品番号は前年のページを使い回した elco-lbg2024 で届く）
 const NAME_PN_OVERRIDE = [
-  { store: /Yahoo/i, name: /2027年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2027' },
+  { store: /Yahoo/i, name: /2027年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2701' },
 ];
-// 商品データに紐付かなくても「未紐付け」の警告に出さない品番。
-// 福袋（LBG-2027 など）は、商品データでは LBG-2701 のような別の品番で登録されているため必ず紐付かない（2026-12-22）
-const NO_LINK_WARN = /^LBG-20\d\d$/;
+// 品番の読み替え（商品番号から取り出した品番を、商品データに登録されている品番に直す）
+// ・2027年度の福袋: 商品番号（elco-lbg2027）からは LBG-2027 になるが、商品データの品番は LBG-2701（ECshop 福袋2027）。2026-12-22 ユーザー指示
+const CODE_REMAP = { 'LBG-2027': 'LBG-2701' };
+const remapCode = c => (c && CODE_REMAP[c]) || c;
 function namePnOverride(store, rawName) {
   const n = String(rawName || '').normalize('NFKC').replace(/\s+/g, ' ');
   for (const o of NAME_PN_OVERRIDE) { if (o.store.test(store || '') && o.name.test(n)) return o.code; }
@@ -882,14 +883,14 @@ document.getElementById('goBtn').onclick=async()=>{
 
       const isQoo10=store&&store.includes('Qoo10');
       const pnOverride=nameOv||(pn&&PN_OVERRIDE[pn.trim()])||null;
-      const rawExtracted=pnOverride||extractProductCode(pn,store);
+      const rawExtracted=remapCode(pnOverride||extractProductCode(pn,store));
       const qoo10Override=isQoo10?(QOO10_PN_OVERRIDE[pn.trim()]||(rawExtracted&&QOO10_PN_OVERRIDE[rawExtracted]))||null:null;
       const overrideCode=pnOverride||qoo10Override;
       const extracted=qoo10Override||rawExtracted;
       const normSku=sku?normalizeCode(sku.trim()):null;
 
       let name=null,matched=false;
-      let code=extracted||normalizeCode(pn)||pn;
+      let code=extracted||remapCode(normalizeCode(pn))||pn;
       if(overrideCode){ code=overrideCode; matched=true; if(productMap.has(overrideCode))name=productMap.get(overrideCode); }
       if(!matched&&extracted&&productMap.has(extracted)){ name=productMap.get(extracted); matched=true; code=extracted; }
       if(!matched&&normSku&&productMap.has(normSku)){ name=productMap.get(normSku); matched=true; code=normSku; }
@@ -920,7 +921,7 @@ document.getElementById('goBtn').onclick=async()=>{
           '商品名':name,'商品番号':code,'税抜単価':net,'数量':qty,'小計（税抜）':net*qty,
           '店舗':store,'検索コード':searchCode,'マスター一致':matched?'○':'×',
         });
-        if(!linked&&!NO_LINK_WARN.test(code))unlinkedInfo.set(own[own.length-1],{pn:rawPn||pn,rawName});
+        if(!linked)unlinkedInfo.set(own[own.length-1],{pn:rawPn||pn,rawName});
       }else{
         let [mk,rate]=makerFor(pn);
         const makerPn=normalizeMakerPn(pn,store);
