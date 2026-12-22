@@ -195,7 +195,7 @@
   <div class="topbar">
     <div class="brand">
       <h1><span class="logo"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>EC販売データ振り分け</h1>
-      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v17</span></div>
+      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v18</span></div>
     </div>
     <button class="theme-btn" id="themeBtn" title="テーマ切替">
       <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -797,7 +797,7 @@ document.querySelectorAll('.tab').forEach(tab=>{
 /* ---------- generate ---------- */
 const OWN_FIELDS=['販売日','大分類','中分類','小分類','商品名','商品番号','税抜単価','数量','小計（税抜）','店舗','検索コード','マスター一致'];
 const MAKER_FIELDS=['店舗','出荷日','商品名','項目・選択肢','商品番号','税抜単価','数量','小計（税抜）','メーカー','掛け率'];
-let ownRows=null,makerRows=null,noMakerRows=null,emptyRows=null,unlinkedRows=[],makerFixRows=[],makerNewRows=[],srcFields=null,srcName='受注データ',srcOwnName='受注データ_自社変換';
+let ownRows=null,makerRows=null,noMakerRows=null,emptyRows=null,unlinkedRows=[],makerFixRows=[],makerNewRows=[],srcFields=null,srcOwnName='受注データ_自社変換',srcMakerName='受注データ_メーカー変換',srcConfirmName='受注データ_確認用';
 const intOf=v=>{const n=parseInt(String(v==null?'':v).replace(/[^\d-]/g,''),10);return isNaN(n)?0:n;};
 
 // tag は「EC販売データ」の直後・期間の前に入れる（例: tag='_自社変換' → 2026年EC販売データ_自社変換（12月14日〜12月22日））
@@ -990,8 +990,10 @@ document.getElementById('goBtn').onclick=async()=>{
     }
 
     ownRows=own; makerRows=maker; noMakerRows=noMaker; emptyRows=empty;
-    srcName=formatPeriodName(dates);
-    srcOwnName=formatPeriodName(dates,'_自社変換'); // 自社データのファイル名（2026-12-22 ユーザー指示）
+    // ファイル名は3つとも「EC販売データ_種類（期間）」の並びにそろえる（2026-12-22 ユーザー指示）
+    srcOwnName=formatPeriodName(dates,'_自社変換');
+    srcMakerName=formatPeriodName(dates,'_メーカー変換');
+    srcConfirmName=formatPeriodName(dates,'_確認用');
 
     // 自社データ XLSX
     if(dlUrls['dlOwnBtn'])URL.revokeObjectURL(dlUrls['dlOwnBtn']);
@@ -1015,7 +1017,7 @@ document.getElementById('goBtn').onclick=async()=>{
     const confirmEl=document.getElementById('confirmDlBtn');
     if(dlUrls['confirmDlBtn'])URL.revokeObjectURL(dlUrls['confirmDlBtn']);
     const confirmUrl=buildConfirmWbUrl();
-    if(confirmUrl){ dlUrls['confirmDlBtn']=confirmUrl; confirmEl.href=confirmUrl; confirmEl.download=`${srcName}_確認用.xlsx`; confirmEl.dataset.ready='1'; }
+    if(confirmUrl){ dlUrls['confirmDlBtn']=confirmUrl; confirmEl.href=confirmUrl; confirmEl.download=`${srcConfirmName}.xlsx`; confirmEl.dataset.ready='1'; }
     else{ dlUrls['confirmDlBtn']=null; confirmEl.removeAttribute('href'); confirmEl.dataset.ready=''; confirmEl.dataset.emptyMsg='確認が必要な行はありませんでした'; }
 
     // 統計
@@ -1093,7 +1095,7 @@ function updateMakerDownloadLink(rows){
     XLSX.utils.book_append_sheet(wb,ws,'メーカー変換');
     const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const url=URL.createObjectURL(new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    dlUrls['dlMakerBtn']=url; el.href=url; el.download=`${srcName}_メーカー変換.xlsx`; el.dataset.ready='1';
+    dlUrls['dlMakerBtn']=url; el.href=url; el.download=`${srcMakerName}.xlsx`; el.dataset.ready='1';
   }else{
     dlUrls['dlMakerBtn']=null; el.removeAttribute('href'); el.dataset.ready=''; el.dataset.emptyMsg='メーカー商品の行がありませんでした';
   }
