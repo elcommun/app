@@ -195,7 +195,7 @@
   <div class="topbar">
     <div class="brand">
       <h1><span class="logo"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>EC販売データ振り分け</h1>
-      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v16</span></div>
+      <div class="sub">受注CSVを自社商品／メーカー商品に自動判定して2ファイル生成 <span class="ver">v17</span></div>
     </div>
     <button class="theme-btn" id="themeBtn" title="テーマ切替">
       <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -797,17 +797,18 @@ document.querySelectorAll('.tab').forEach(tab=>{
 /* ---------- generate ---------- */
 const OWN_FIELDS=['販売日','大分類','中分類','小分類','商品名','商品番号','税抜単価','数量','小計（税抜）','店舗','検索コード','マスター一致'];
 const MAKER_FIELDS=['店舗','出荷日','商品名','項目・選択肢','商品番号','税抜単価','数量','小計（税抜）','メーカー','掛け率'];
-let ownRows=null,makerRows=null,noMakerRows=null,emptyRows=null,unlinkedRows=[],makerFixRows=[],makerNewRows=[],srcFields=null,srcName='受注データ';
+let ownRows=null,makerRows=null,noMakerRows=null,emptyRows=null,unlinkedRows=[],makerFixRows=[],makerNewRows=[],srcFields=null,srcName='受注データ',srcOwnName='受注データ_自社変換';
 const intOf=v=>{const n=parseInt(String(v==null?'':v).replace(/[^\d-]/g,''),10);return isNaN(n)?0:n;};
 
-function formatPeriodName(dates){
-  if(!dates.length)return '受注データ';
+// tag は「EC販売データ」の直後・期間の前に入れる（例: tag='_自社変換' → 2026年EC販売データ_自社変換（12月14日〜12月22日））
+function formatPeriodName(dates,tag=''){
+  if(!dates.length)return '受注データ'+tag;
   const sorted=[...dates].sort();
   const [y1,m1,d1]=sorted[0].split('-').map(s=>parseInt(s,10));
   const [y2,m2,d2]=sorted[sorted.length-1].split('-').map(s=>parseInt(s,10));
   return y1===y2
-    ? `${y1}年EC販売データ（${m1}月${d1}日〜${m2}月${d2}日）`
-    : `EC販売データ（${y1}年${m1}月${d1}日〜${y2}年${m2}月${d2}日）`;
+    ? `${y1}年EC販売データ${tag}（${m1}月${d1}日〜${m2}月${d2}日）`
+    : `EC販売データ${tag}（${y1}年${m1}月${d1}日〜${y2}年${m2}月${d2}日）`;
 }
 
 document.getElementById('goBtn').onclick=async()=>{
@@ -990,6 +991,7 @@ document.getElementById('goBtn').onclick=async()=>{
 
     ownRows=own; makerRows=maker; noMakerRows=noMaker; emptyRows=empty;
     srcName=formatPeriodName(dates);
+    srcOwnName=formatPeriodName(dates,'_自社変換'); // 自社データのファイル名（2026-12-22 ユーザー指示）
 
     // 自社データ XLSX
     if(dlUrls['dlOwnBtn'])URL.revokeObjectURL(dlUrls['dlOwnBtn']);
@@ -1001,7 +1003,7 @@ document.getElementById('goBtn').onclick=async()=>{
       XLSX.utils.book_append_sheet(wb,ws,'販売明細');
       const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});
       const url=URL.createObjectURL(new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-      dlUrls['dlOwnBtn']=url; ownEl.href=url; ownEl.download=`${srcName}.xlsx`; ownEl.dataset.ready='1';
+      dlUrls['dlOwnBtn']=url; ownEl.href=url; ownEl.download=`${srcOwnName}.xlsx`; ownEl.dataset.ready='1';
     }else{
       dlUrls['dlOwnBtn']=null; ownEl.removeAttribute('href'); ownEl.dataset.ready=''; ownEl.dataset.emptyMsg='自社商品の行がありませんでした';
     }
