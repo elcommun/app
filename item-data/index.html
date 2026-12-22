@@ -563,7 +563,7 @@
   </div>
   <div class="header-line"></div>
   <span class="header-tag">EL COMMUN</span>
-  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-22b</span>
+  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-22c</span>
 </header>
 
 <!-- ── Page ── -->
@@ -953,8 +953,9 @@ const PN_OVERRIDE = {
 // Qoo10 数値品番オーバーライド（「EL COMMUN Qoo10」店舗限定）
 // 商品名で品番を決める例外（店舗と商品名の両方が一致した行だけ。商品番号・SKU管理番号は見ない）
 // ・Yahoo店の2027年度ステーショナリー福袋 → LBG-2701（2026-12-22 ユーザー指示。商品番号は前年のページを使い回した elco-lbg2024 で届く）
+// ・Shopifyの2027年度ステーショナリー福袋 → LBG-2701（2026-12-22 ユーザー指示。商品番号は LBG-2027 で届く）
 const NAME_PN_OVERRIDE = [
-  { store: /Yahoo/i, name: /2027年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2701' },
+  { store: /Yahoo|Shopify/i, name: /2027年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2701' },
   // 過去の年度も同じ（2026-12-22 ユーザー指示：福袋の品番は LBG-年度2桁01）。Yahoo店は elco-lbg2024 で届くので、年度は商品名で決める
   { store: /Yahoo/i, name: /2026年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2601' },
   { store: /Yahoo/i, name: /2025年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2501' },
@@ -1292,7 +1293,8 @@ function run() {
       // PN_OVERRIDE は raw pn で照合（全店舗）
       const pnOverride = nameOv || (pn && PN_OVERRIDE[pn.trim()]) || null;
       // 商品番号列から内部品番を抽出（最も信頼できるソース）
-      const rawExtracted = remapCode(pnOverride || extractProductCode(pn, store));
+      // 商品番号がそのまま読み替え対象の品番（Shopifyの LBG-2027 など）のときも、読み替え後の品番で商品データと照合する
+      const rawExtracted = remapCode(pnOverride || extractProductCode(pn, store)) || CODE_REMAP[normalizeCode(pn)] || null;
       // Qoo10: raw pn で照合できなかった場合、抽出後コードでも照合
       // (例: elco-clb205-10109 → extracted='10109' → QOO10_PN_OVERRIDE['10109']='CLB-205')
       const qoo10Override = isQoo10
