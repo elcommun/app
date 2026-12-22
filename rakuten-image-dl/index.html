@@ -269,7 +269,7 @@
 <script src="../ranking/image-index.js"></script>
 <script src="../ec-category/product-names.js"></script>
 <script>
-const APP_VERSION = 3;
+const APP_VERSION = 4;
 setTimeout(() => { if (typeof loadSupRefs === 'function') loadSupRefs(); }, 0);
 // ========== 状態 ==========
 // IMAGES: { url, name, sel } の配列。name はZIP/保存時のファイル名（重複は連番付与済み）
@@ -619,6 +619,9 @@ function supBase(code) {
   if (mRio) return ('rio-' + mRio[1]).toLowerCase();
   const mKg = c.match(/^wh-kg-(cls[a-z]*\d+)-(\d+)$/i);
   if (mKg) return ('wh-kg-' + mKg[1] + mKg[2]).toLowerCase();
+  // Raffinart の単品ページ rft-FPC-61647 → rft-fpc61647（英字と数字の間のハイフン無し。2026-12-22 ユーザー確認）
+  const mRft = c.match(/^rft-([a-z]+)-(\d+)$/i);
+  if (mRft) return ('rft-' + mRft[1] + mRft[2]).toLowerCase();
   const mPb = c.match(/^pb-[a-z0-9]*([A-Z][A-Z0-9]*)$/);
   if (mPb) { const pb = mPb[1].slice(0, -1).toLowerCase(); if (pb) return 'pb-' + pb; }
   const m8 = c.match(/^8mw-[^-]+-/i);
