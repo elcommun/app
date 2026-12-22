@@ -87,6 +87,9 @@ def rakuten_item_no(code, vari=''):
     m = re.match(r'^wh-kg-(cls[a-z]*\d+)-(\d+)$', c, re.I)   # wh-kg-CLS22-020 → wh-kg-cls22020
     if m:
         return 'wh-kg-' + m.group(1) + m.group(2)
+    m = re.match(r'^rft-([a-z]+)-(\d+)$', c, re.I)   # Raffinart の単品ページ rft-FPC-61647 → rft-fpc61647（2026-12-22 ユーザー確認）
+    if m:
+        return 'rft-' + m.group(1) + m.group(2)
     m = re.match(r'^apj-([^-]+)', c, re.I)
     if m:
         return m.group(1)

@@ -561,7 +561,7 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メニュー">☰</button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC 販売ランキング（メーカー商品）</div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v215</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC 販売ランキング（メーカー商品）</div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v216</span></div></div>
   <div class="hd-sep"></div>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -1395,6 +1395,9 @@ function rakutenCodeBase(code){
   if(mRio) return ('rio-'+mRio[1]).toLowerCase();
   const mKg=c.match(/^wh-kg-(cls[a-z]*\d+)-(\d+)$/i);
   if(mKg) return ('wh-kg-'+mKg[1]+mKg[2]).toLowerCase();
+  // Raffinart の単品ページ rft-FPC-61647 → rft-fpc61647（英字と数字の間のハイフン無し。2026-12-22 ユーザー確認。選択肢つきのページ rft-zkh63030-ZKH-63030 → rft-zkh63030- と同じ形）
+  const mRft=c.match(/^rft-([a-z]+)-(\d+)$/i);
+  if(mRft) return ('rft-'+mRft[1]+mRft[2]).toLowerCase();
   const mPb=c.match(/^pb-[a-z0-9]*([A-Z][A-Z0-9]*)$/);
   if(mPb){
     const pbBase=mPb[1].slice(0,-1).toLowerCase();
