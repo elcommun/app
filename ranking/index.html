@@ -627,7 +627,7 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メニュー">☰</button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC事業部 販売データ<span class="hd-logo-sub">：自社商品</span></div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v409</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC事業部 販売データ<span class="hd-logo-sub">：自社商品</span></div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v410</span></div></div>
   <div class="hd-sep"></div>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -4092,6 +4092,8 @@ for(const[term,words] of Object.entries(MOTIF_TERMS))
 // 手帳の干支（2026-11-26 ユーザー指示）：登録済みの手帳画像を確かめ、「その年版の干支の動物」が描かれた品番に「干支 ◯◯」を付けた（犬は除く。2018年版（戌）は対象外）。
 // 新しい年版の手帳画像が増えたら、画像を確かめてここに足す
 const CODE_SEARCH_TAGS={
+  // 福袋：品番を LBG-年度2桁01 に変えた（2026-12-22 ユーザー指示）。前の品番でも検索に出るようにする
+  'LBG-2401':'LBG-2024','LBG-2501':'LBG-2025','LBG-2601':'LBG-2026','LBG-2701':'LBG-2027',
   // 2019年版（いのしし）9品番
   'DR-MC-017':'干支 いのしし','DR-MG-092':'干支 いのしし','DR-MG-093':'干支 いのしし','DR-MH-038':'干支 いのしし','DR-MH-039':'干支 いのしし','DR-WB-066':'干支 いのしし','DR-WB-067':'干支 いのしし','DR-WS-006':'干支 いのしし','DR-WS-007':'干支 いのしし',
   // 2020年版（ねずみ）12品番
