@@ -269,7 +269,7 @@
 <script src="../ranking/image-index.js"></script>
 <script src="../ec-category/product-names.js"></script>
 <script>
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 setTimeout(() => { if (typeof loadSupRefs === 'function') loadSupRefs(); }, 0);
 // ========== 状態 ==========
 // IMAGES: { url, name, sel } の配列。name はZIP/保存時のファイル名（重複は連番付与済み）
@@ -505,7 +505,7 @@ async function loadSupRefs() {
   if (RAW_TEXT) { rebuild(); applyModeDefault(); }
 }
 function computeSup(rows, slug) {
-  SUP = { items: [], total: SUP_MASTER ? Object.keys(SUP_MASTER).length : 0, matched: 0, bySku: 0, byMain: 0, byBase: 0, needSlug: false, noImage: 0, existing: 0, unmatched: [], loaded: SUP.loaded, noMaster: !SUP_MASTER, noIndex: !SUP_HAVE };
+  SUP = { items: [], pages: [], total: SUP_MASTER ? Object.keys(SUP_MASTER).length : 0, matched: 0, bySku: 0, byMain: 0, byBase: 0, needSlug: false, noImage: 0, existing: 0, unmatched: [], loaded: SUP.loaded, noMaster: !SUP_MASTER, noIndex: !SUP_HAVE };
   if (!rows || rows.length < 2) return false;
   const h = rows[0].map(v => (v || '').trim());
   const iSys = h.indexOf('システム連携用SKU番号');
@@ -563,6 +563,10 @@ function computeSup(rows, slug) {
   // 同じ商品が複数のページに出るときは、良い方を使う：
   //  0 = その商品の単体ページのメイン画像 ／ 1 = SKU画像 ／ 2 = 選択肢のあるページのメイン画像（SKU画像が無いときの代わり）
   const best = {}, noImg = new Set();
+  // 商品 → CSVにある実際の商品管理番号（画像を取ったページ。ZIPに一緒に入れて、取り込み時に記録する。
+  // 2026-12-22：販売データには商品管理番号が無く、商品番号から規則で作った番号が外れることがあったため、実データを貯めていく）
+  const pg = {};
+  const notePage = (key, page, rank) => { if (page && (!pg[key] || rank < pg[key].rank)) pg[key] = { page, rank }; };
   let mng = '';
   for (const row of rows.slice(1)) {
     const m = (row[iMng] || '').trim();
@@ -583,8 +587,9 @@ function computeSup(rows, slug) {
     for (const i of iImgs) { const v = (row[i] || '').trim(); if (v) { skuImg = v; break; } }
     const mainImg = mainBy[ml] || '';
     const r = (single && mainImg ? imgOf('', mainImg) : null) || imgOf(skuImg, mainImg);
-    if (!r) { if (!best[key]) noImg.add(key); continue; }
+    if (!r) { if (!best[key]) noImg.add(key); notePage(key, mng, 3); continue; }
     const rank = single && r.kind === 'main' ? 0 : r.kind === 'sku' ? 1 : 2;
+    notePage(key, mng, rank);
     if (!best[key] || rank < best[key].rank) { best[key] = { r, rank }; noImg.delete(key); }
   }
   for (const key of Object.keys(best)) { done.add(key); SUP.matched++; push(key, best[key].r, best[key].r.kind); }
@@ -596,6 +601,7 @@ function computeSup(rows, slug) {
     if (!b) continue;
     const bl = b.toLowerCase(), mainImg = mainBy[bl] || mainBy[bl.replace(/-$/, '')] || mainBy[bl.replace(/-?$/, '-')] || '';
     if (!mainImg) continue;
+    // ここは商品番号から規則で導いたページ（CSVにその商品のSKU行が無い）なので、実際の商品管理番号の記録には入れない
     done.add(key);
     SUP.matched++;
     const r = imgOf('', mainImg);
@@ -603,6 +609,7 @@ function computeSup(rows, slug) {
     push(key, r, 'base');
   }
   SUP.unmatched = Object.keys(SUP_MASTER).filter(k => !done.has(k)).map(k => SUP_MASTER[k]);
+  SUP.pages = Object.keys(pg).sort().map(k => [SUP_MASTER[k], pg[k].page]);
   return true;
 }
 // 商品番号 → 楽天の商品管理番号（supplier-ranking/index.html の rakutenCodeBase と同じ規則。変えるときは両方そろえる）
@@ -651,8 +658,16 @@ function renderSupInfo() {
     ` ／ <span class="${r.unmatched.length ? 'warn' : ''}">CSVに見つからなかった商品 ${r.unmatched.length.toLocaleString()} 件${ex ? '：例 ' + ex : ''}</span>`;
   if (r.needSlug) html += `<br><span class="warn">⚠️ このCSVの画像パスには店舗名が含まれていないため、下の「店舗名（URLの一部）」に <b>elcommun</b> と入力してください（入力すると取り込み対象の枚数が出ます）</span>`;
   if (r.noIndex) html += `<br><span class="warn">⚠️ 既存画像の一覧（supplier-ranking/image-index.js）を読み込めなかったため、すでにある画像も対象に含まれます</span>`;
+  if (r.pages && r.pages.length) html += `<br>📒 このCSVにある楽天の商品管理番号（商品URL） <b>${r.pages.length.toLocaleString()}</b> 件分の記録は、ZIPに自動で入ります（次回から「画像なし」の番号を実データで出すため）。画像を取らずに記録だけ渡すときは <a href="#" onclick="savePages();return false">記録だけ保存（.tsv）</a>`;
   box.className = 'rank-info show';
   box.innerHTML = html;
+}
+// 「商品番号 → 実際の商品管理番号」の記録だけを保存する（チャットに添付 → tools/import-image-zips.py --app supplier-ranking で取り込む）
+function savePages() {
+  if (!SUP.pages || !SUP.pages.length) return;
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  saveBlob(new Blob([SUP.pages.map(p => p.join('\t')).join('\n') + '\n'], { type: 'text/tab-separated-values' }), 'rakuten_pages_' + stamp + '.tsv');
 }
 // 選択中の「ランキング用」モード: 'ranking'（自社）/ 'supplier'（メーカー）/ ''（通常）
 function rankKind() {
@@ -1010,6 +1025,13 @@ function buildRankScript() {
     ''
   ];
   targets.forEach(im => lines.push(`run '${shq(im.path.replace(/\.jpg$/, ''))}' '${shq(im.url)}'`));
+  // メーカー販売データ用：CSVにあった「商品番号 → 実際の商品管理番号」の一覧を最初のZIPに一緒に入れる（取り込み時に記録される）
+  const pages = sup ? (SUP.pages || []).filter(p => !/[\t\r\n]/.test(p[0] + p[1])) : [];
+  if (pages.length) {
+    lines.push('wait', `cat > "$OUT/rakuten_pages.tsv" <<'__RAKUTEN_PAGES_EOF__'`);
+    pages.forEach(p => lines.push(p[0] + '\t' + p[1]));
+    lines.push('__RAKUTEN_PAGES_EOF__');
+  }
   lines.push(
     'wait',
     'rm -rf "$TMP"',
@@ -1033,6 +1055,8 @@ function buildRankScript() {
     '  P=$((P+1)); zip -q "$OUT/' + DIR + '_$P.zip" -@ < "$OUT/_part_$i"',
     'done',
     'rm -f "$OUT"/_part_* "$OUT/_this.txt"',
+    `if [ "$P" -gt 0 ] && [ -s "$OUT/rakuten_pages.tsv" ]; then zip -q -j "$OUT/${DIR}_1.zip" "$OUT/rakuten_pages.tsv"; fi`,
+    'rm -f "$OUT/rakuten_pages.tsv"',
     // 全部取れたら作業フォルダを片付ける。失敗があるときは、再実行で続きから取れるように残す
     'cd "$OUT" || exit 1',
     'if [ "$FAIL" -eq 0 ] && [ "$P" -gt 0 ]; then rm -rf "$IMG" "$OUT/failed.txt"; fi',

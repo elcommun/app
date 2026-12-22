@@ -11,6 +11,9 @@
 - 楽天の商品管理番号は supplier-ranking/index.html の rakutenCodeBase と同じ規則で求める。ただし apj- の商品は、
   apj- の後ろの最初の区切りまで（例: apj-nlf22_31-ブラック-0020248626 → nlf22_31）。色などの選択肢が無い単品
   （バリエーション名が空）は商品番号そのもの（例: sh-305119、rft-GBA-62203）
+- **番号の確かさ（2026-12-22）**: 販売データには楽天の商品管理番号が無く、上の規則は商品番号から作っているだけなので外れることがある
+  （rft-FPC-61647 の実際の番号は rft-fpc61647 だった）。supplier-ranking/rakuten-pages.json（画像ZIPに入っている実際の番号の記録）と
+  照らして、各行に [確認済み・…] / [型は確認済み] / [未確認・…] を出す。未確認の番号は、報告に必ず「未確認」と書く
 - CSV は UTF-8（BOM 付き）。Excel でそのまま開ける
 """
 import argparse, collections, csv, json, os, re, sys
@@ -118,6 +121,58 @@ def rakuten_item_no(code, vari=''):
     return re.sub(r'[^-]*$', '', c)
 
 
+class Known:
+    """楽天の実際の商品管理番号の記録（supplier-ranking/rakuten-pages.json。画像ZIPの rakuten_pages.tsv とユーザー確認から貯める）。
+    販売データには商品管理番号が無く、rakuten_item_no() は商品番号から規則で作るだけなので、記録と照らして確かさを付ける：
+      確認済み・記録あり            … その商品自身の記録がある
+      確認済み・同じページの記録あり … 規則で同じページになる別の商品（色違いなど）の記録がある（規則と違えば記録の番号を使う）
+      型は確認済み                  … 同じメーカー・同じ型（単品／選択肢つき）の記録が規則どおりだった
+      未確認・…                     … 記録が無い（初めての型）／同じ型の記録が規則と食い違っている"""
+
+    def __init__(self, d):
+        path = os.path.join(APP, 'rakuten-pages.json')
+        raw = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+        self.rec = {app_code(k).lower(): v for k, v in raw.items()}
+        vari = {app_code(p[3]).lower(): (p[2] or '') for p in d['products'].values() if p[3]}
+        self.by_rule = collections.defaultdict(list)    # 規則で作った番号 → [記録の番号…]
+        self.by_shape = collections.defaultdict(list)   # (メーカーの頭, 単品か) → [規則どおりだったか…]
+        for code, page in self.rec.items():
+            v = vari.get(code, '')
+            rule = rakuten_item_no(code, v).lower()
+            if rule:
+                self.by_rule[rule].append(page)
+            self.by_shape[self.shape(code, v)].append(rule == page)
+        self.warnings = []
+
+    @staticmethod
+    def shape(code, vari):
+        segs = re.split(r'[-_]', code.lower())
+        head = '-'.join(segs[:2]) if segs[0] == 'wh' else segs[0]    # wh- は卸の共通の頭なので、次の区切りまで（wh-kg・wh-plus…）
+        return (head, not str(vari or '').strip())
+
+    def item_no(self, code, vari):
+        key = app_code(code).lower()
+        rule = rakuten_item_no(code, vari).lower()
+        if key in self.rec:
+            if rule and rule != self.rec[key]:
+                self.warnings.append(f'{code}: 規則の番号 {rule} が記録 {self.rec[key]} と違う（記録を使った。3か所の規則を直すこと）')
+            return self.rec[key], '確認済み・記録あり'
+        sib = self.by_rule.get(rule) if rule else None
+        if sib:
+            page = collections.Counter(sib).most_common(1)[0][0]
+            if page != rule:
+                self.warnings.append(f'{code}: 規則の番号 {rule} が同じページの記録 {page} と違う（記録を使った。3か所の規則を直すこと）')
+            return page, '確認済み・同じページの記録あり'
+        if not rule:
+            return '', '管理番号を出せない'
+        ok = self.by_shape.get(self.shape(key, vari))
+        if ok and all(ok):
+            return rule, f'型は確認済み（同じ型の記録 {len(ok)}件が規則どおり）'
+        if ok:
+            return rule, f'未確認・同じ型の記録 {len(ok)}件のうち {len(ok) - sum(ok)}件が規則と違う'
+        return rule, '未確認・この型の記録が無い'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--from', dest='dfrom', required=True, help='対象期間の開始日（YYYY-MM-DD）')
@@ -127,6 +182,7 @@ def main():
 
     d = load_js_object(os.path.join(APP, 'data.js'), 'PRELOADED')
     have = load_js_object(os.path.join(APP, 'image-index.js'), 'IMG_INDEX')
+    known = Known(d)
     dto = a.dto or d.get('date_to') or '9999-12-31'
 
     qty = collections.Counter()
@@ -158,7 +214,8 @@ def main():
             row['last'] = max(row['last'], last[pid])
             continue
         # 楽天の商品管理番号は小文字だけ（RMS の絞り込みは大文字のままだと当たらない）
-        rows[code] = {'item': rakuten_item_no(code, p[2]).lower(), 'code': code, 'maker': p[0], 'name': p[1],
+        item, how = known.item_no(code, p[2])
+        rows[code] = {'item': item, 'how': how, 'code': code, 'maker': p[0], 'name': p[1],
                       'vari': p[2] or '', 'qty': q, 'last': last[pid]}
 
     items = sorted(rows.values(), key=lambda r: (-r['qty'], r['code']))
@@ -170,7 +227,9 @@ def main():
 
     print(f'期間 {a.dfrom}〜{dto}：画像なし {len(items)} 件（{sum(r["qty"] for r in items)} 個）・楽天の商品管理番号 {len(order)} 件')
     for r in items:
-        print(f'  {r["item"] or "（管理番号を出せない）"}\t{r["code"]}\t{r["maker"]}\t{r["name"]}\t{r["vari"]}\t{r["qty"]}個')
+        print(f'  {r["item"] or "（管理番号を出せない）"}\t[{r["how"]}]\t{r["code"]}\t{r["maker"]}\t{r["name"]}\t{r["vari"]}\t{r["qty"]}個')
+    for w in known.warnings:
+        print('⚠️ ' + w)
     if a.out:
         with open(a.out, 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.writer(f)
@@ -180,6 +239,11 @@ def main():
         print(f'CSV: {a.out}')
     if order:
         print('※ 報告には下の商品管理番号の行を1字も変えずにそのまま貼る。末尾の「-」も番号の一部（落とすと RMS の絞り込みに当たらず、ダウンロードできない）。商品番号（品番）を代わりに書かない')
+    unsure = [r['item'] for r in items if r['item'] and r['how'].startswith('未確認')]
+    unsure = [x for i, x in enumerate(unsure) if x not in unsure[:i]]
+    if unsure:
+        print('※ 次の番号は記録が無く、商品番号から規則で作っただけの【未確認】の番号。報告に「未確認」と必ず書く'
+              '（RMS で当たらなければ実際の番号を聞き、3か所の規則と rakuten-pages.json に足す）: ' + ','.join(unsure))
     print('商品管理番号（商品URL）（コンマ区切り）:')
     print(','.join(order))
 
