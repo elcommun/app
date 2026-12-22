@@ -20,6 +20,9 @@
 - メーカー販売データ（--app supplier-ranking）: ZIP内のファイル名は rakuten-image-dl の「メーカー販売データ用」が付けたもの
   （商品番号を小文字にし、a-z 0-9 _ - 以外の文字を ~16進コードポイント~ に置き換えた名前。例: cocochi-no1-9-no.1-9 → cocochi-no1-9-no~2e~1-9）。
   そのまま supplier-ranking/images/ に保存する（名前が規則に合わないものは取り込まない）。マスタ = supplier-ranking/data.js の商品番号
+- メーカー販売データのZIPに rakuten_pages.tsv（商品番号 → 楽天の実際の商品管理番号。楽天画像ダウンローダーがCSVから作って入れる）が
+  あれば、supplier-ranking/rakuten-pages.json に記録する（tools/list-missing-supplier-images.py が、規則で作った番号の代わりに使う）。
+  同じ中身の rakuten_pages_日時.tsv（ダウンローダーの「記録だけ保存」）を、ZIPの代わりに渡しても記録できる
 - 取り込んだあとは python3 tools/build-images.py（メーカーは --app supplier-ranking を付ける）を実行し、ranking/index.html のバージョンを上げること
 """
 import argparse, io, json, os, re, sys, zipfile
@@ -54,6 +57,33 @@ def supplier_stem_key(stem):
     return s if re.fullmatch(r'[a-z0-9_~-]+', s) else None
 
 
+PAGES_NAME = 'rakuten_pages.tsv'
+
+
+def merge_pages(text):
+    """ZIP内の rakuten_pages.tsv（商品番号<TAB>商品管理番号）を supplier-ranking/rakuten-pages.json に足す。(新規, 変更, 合計) を返す"""
+    path = os.path.join(ROOT, 'supplier-ranking', 'rakuten-pages.json')
+    rec = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    new = changed = 0
+    for line in text.splitlines():
+        parts = line.rstrip('\r\n').split('\t')
+        if len(parts) != 2:
+            continue
+        code, page = parts[0].strip(), parts[1].strip()
+        if not code or not page or not re.fullmatch(r'[a-z0-9_-]+', page):   # 楽天の商品管理番号は小文字の英数字と - _ だけ
+            continue
+        if code not in rec:
+            new += 1
+        elif rec[code] != page:
+            changed += 1
+            print(f'ℹ️ 商品管理番号の記録が変わった: {code}  {rec[code]} → {page}')
+        rec[code] = page
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(dict(sorted(rec.items())), f, ensure_ascii=False, indent=0)
+        f.write('\n')
+    return new, changed, len(rec)
+
+
 def master_keys(app='ranking'):
     if app == 'supplier-ranking':
         t = open(os.path.join(ROOT, 'supplier-ranking', 'data.js'), encoding='utf-8').read()
@@ -80,12 +110,23 @@ def main():
     added, skipped, bad, resized, unknown, badname, renamed, conflict, replaced, same = [], [], [], [], [], [], [], [], [], []
     seen = {}
     for zp in args.zips:
+        if zp.lower().endswith('.tsv'):               # 楽天画像ダウンローダーの「記録だけ保存」で作った rakuten_pages_日時.tsv
+            if args.app != 'supplier-ranking':
+                print('❌ .tsv（商品管理番号の記録）は --app supplier-ranking のときだけ取り込める:', zp)
+                return 1
+            n, c, t = merge_pages(open(zp, encoding='utf-8-sig').read())
+            print(f'商品管理番号の記録: 新規 {n}件・変更 {c}件（合計 {t}件。supplier-ranking/rakuten-pages.json）')
+            continue
         with zipfile.ZipFile(zp) as zf:
             for info in zf.infolist():
                 if info.is_dir():
                     continue
                 base = os.path.basename(info.filename)
                 if not base or base.startswith('.') or info.filename.startswith('__MACOSX'):
+                    continue
+                if base == PAGES_NAME and args.app == 'supplier-ranking':
+                    n, c, t = merge_pages(zf.read(info).decode('utf-8', 'replace'))
+                    print(f'商品管理番号の記録: 新規 {n}件・変更 {c}件（合計 {t}件。supplier-ranking/rakuten-pages.json）')
                     continue
                 if not EXT_RE.search(base):
                     badname.append(info.filename)
