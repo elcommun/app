@@ -563,7 +563,7 @@
   </div>
   <div class="header-line"></div>
   <span class="header-tag">EL COMMUN</span>
-  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-15</span>
+  <span class="header-tag" style="font-size:9px;opacity:.35;">v2026-12-22</span>
 </header>
 
 <!-- ── Page ── -->
@@ -951,6 +951,16 @@ const PN_OVERRIDE = {
 };
 
 // Qoo10 数値品番オーバーライド（「EL COMMUN Qoo10」店舗限定）
+// 商品名で品番を決める例外（店舗と商品名の両方が一致した行だけ。商品番号・SKU管理番号は見ない）
+// ・Yahoo店の2027年度ステーショナリー福袋 → LBG-2027（2026-12-22 ユーザー指示）
+const NAME_PN_OVERRIDE = [
+  { store: /Yahoo/i, name: /2027年度\s*エルコミューン\s*ステーショナリー\s*福袋/, code: 'LBG-2027' },
+];
+function namePnOverride(store, rawName) {
+  const n = String(rawName || '').normalize('NFKC').replace(/\s+/g, ' ');
+  for (const o of NAME_PN_OVERRIDE) { if (o.store.test(store || '') && o.name.test(n)) return o.code; }
+  return null;
+}
 const QOO10_PN_OVERRIDE = {
   '10109': 'CLB-205',
   '10116': 'CLB-420',
@@ -1258,6 +1268,9 @@ function run() {
       const store   = g('販売店舗');
       // Excelが数式と誤解釈して#NAME?等に化けた商品番号 → SKU管理番号で代替
       if (pn.startsWith('#') && sku) pn = sku;
+      // 商品名で品番が決まる例外（Yahoo店の福袋など）
+      const nameOv = namePnOverride(store, rawName);
+      if (nameOv) pn = nameOv;
       const qty     = parseInt(g('個数'), 10) || 0;
       const taxType = g('税込別');
       let price     = parseInt(g('商品単価'), 10) || 0;
@@ -1269,7 +1282,7 @@ function run() {
       // 0. ハードコードマップ優先（Qoo10数値コード・Amazon ASINなど自動抽出不可のコード）
       const isQoo10 = store && store.includes('Qoo10');
       // PN_OVERRIDE は raw pn で照合（全店舗）
-      const pnOverride = (pn && PN_OVERRIDE[pn.trim()]) || null;
+      const pnOverride = nameOv || (pn && PN_OVERRIDE[pn.trim()]) || null;
       // 商品番号列から内部品番を抽出（最も信頼できるソース）
       const rawExtracted = pnOverride || extractProductCode(pn, store);
       // Qoo10: raw pn で照合できなかった場合、抽出後コードでも照合
