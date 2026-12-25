@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v414</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v415</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -2282,10 +2282,12 @@ function showCategory(cat, updateSidebar=true) {
   UI.sharpen();
   UI.shelf(rankBase.slice(0,10).map(i=>({id:i.code,qty:i.qty,amount:i.amount})));
 
-  // 推移グラフ・店舗別内訳の対象を決めて描画（手帳・カレンダーは前期＝前年度版のカテゴリを見る）
+  // 推移グラフ・店舗別内訳の対象を決めて描画。前期は「前期に売れたカテゴリ全部」（KPIの前期と同じ範囲）。
+  // 今期のカテゴリだけで足すと、今期に売れていない昔の年版の手帳・カレンダーが抜けて前期が少なく出る（2026-12-25 修正）
   window._ovCat=isTop?'全商品':cat;   // 推移・店舗別の見出しでは「全商品」（TOP100に絞った合計ではない）
   window._ovCats=realCats;
-  window._ovPrevCats=catType?realCats.map(c=>getEquivYearCat(c,-1)||c):realCats;
+  window._ovPrevCats=isYearGroupCat(cat)?[getEquivYearCat(cat,-1)]:catsIn(cat,aggPrev);
+  window._ovKey=cat;
   renderTrendPanel();
   renderSplitPanel();
 }
@@ -4342,7 +4344,9 @@ function renderSplitPanel(){
   const sub=document.getElementById('split-sub');
   if(!panel||!panel.open)return;
   const W=tcMeasure(body);if(!W)return;
-  const cats=(trendScope==='all')?Object.keys(aggregated):(window._ovCats||[]);
+  // 内訳は全店舗の割合なので、選んだ店舗で売れたカテゴリ（aggregated）ではなく、全店舗で売れたカテゴリから選ぶ
+  const inAll={}; for(const m of Object.values(sSplit))for(const c in m)inAll[c]=1;
+  const cats=catsIn(trendScope==='all'?ALL_TOP_NAME:window._ovKey,inAll);
   const mi=trendMetric==='amount'?1:0;
   const rows=[];
   for(const st of storeOrder()){

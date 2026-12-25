@@ -94,7 +94,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v218</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v219</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -2830,6 +2830,12 @@ window.addEventListener('resize',()=>{
 // ── 仕入れ商品アプリ固有: パネルのデータ源 ─────────────────────────────
 function trendEarliest(){return PRELOADED.date_from||'';}
 function trendLatest(){return PRELOADED.date_to||'';}
+// いま表示している対象に入るグループを、集計 b（mPrev・sSplit）に出てくる名前から選ぶ。範囲は groupPidFilter と同じ
+function ovGroups(b){
+  const g=currentGroup, all=new Set(Object.values(b).flatMap(o=>Object.keys(o)));
+  if(g===null) return [...all];
+  return (MACRO_GROUPS.find(m=>m.name===g)?.cats||[g]).filter(c=>all.has(c));
+}
 function renderTrendPanel(){
   const body=document.getElementById('trend-body');if(!body)return;
   const panel=document.getElementById('trend-panel');
@@ -2844,7 +2850,8 @@ function renderTrendPanel(){
   const mi=trendMetric==='amount'?1:0;
   const pick=(bucket,ym,cs)=>{const mm=bucket[ym];if(!mm)return 0;let t=0;for(const c of cs){const e=mm[c];if(e)t+=e[mi];}return t;};
   const cur=xKeys.map(ym=>pick(mCur,ym,cats));
-  const prev=xKeys.map(ym=>pick(mPrev,shiftYm(ym,-1),cats));
+  // 前年は「前年に売れたグループ全部」（KPIの前年と同じ範囲）。今期のグループだけで足すと、今期に売れていない分が抜ける
+  const prev=xKeys.map(ym=>pick(mPrev,shiftYm(ym,-1),ovGroups(mPrev)));
   const prevTot=prev.reduce((a,b)=>a+b,0);
   // 期間が長いときは履歴そのものが比較になるので前年の重ね表示はしない。
   // 日別表示のときは前年同日との比較はブレが大きいので出さない
@@ -2867,7 +2874,7 @@ function renderSplitPanel(){
   const sub=document.getElementById('split-sub');
   if(!panel||!panel.open)return;
   const W=tcMeasure(body);if(!W)return;
-  const cats=window._ovCats||[];
+  const cats=ovGroups(sSplit);   // 内訳は全店舗の割合なので、選んだ店舗ではなく全店舗で売れたグループから選ぶ
   const mi=trendMetric==='amount'?1:0;
   const rows=[];
   for(const st of storeOrder()){
