@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#2B6CB0">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=2">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=3">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -94,7 +94,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v220</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v221</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -303,7 +303,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=2"></script>
+<script src="../ranking-ui/ui.js?v=3"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -974,7 +974,7 @@ function buildSelects(){
   to.value=PRELOADED.date_to;
   const storeSel=document.getElementById('f-store');
   const stores=Array.from(new Set(ALL_RECORDS.map(r=>r[1]))).sort();
-  storeSel.innerHTML='<option value="all">すべての店舗</option>'+stores.map(s=>`<option value="${x(s)}">${x(s)}</option>`).join('');
+  storeSel.innerHTML='<option value="all">すべての店舗</option>'+stores.map(s=>`<option value="${x(s)}">${x(UI.storeName(s))}</option>`).join('');
 }
 function setFullPeriod(){
   document.getElementById('f-date-from').value=PRELOADED.date_from;
@@ -2927,7 +2927,7 @@ function updateFilterNote(){
   if(!periodOff&&!storeOff){el.hidden=true;el.innerHTML='';return;}
   const f=d=>d?d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):'';
   el.hidden=false;
-  el.innerHTML=`<span>絞り込み中： ${x(f(dateFrom))}〜${x(f(dateTo))}${storeOff?' ／ 店舗 '+x(store):''}</span><button type="button" onclick="resetFilters()">1年・すべての店舗に戻す</button>`;
+  el.innerHTML=`<span>絞り込み中： ${x(f(dateFrom))}〜${x(f(dateTo))}${storeOff?' ／ 店舗 '+x(UI.storeName(store)):''}</span><button type="button" onclick="resetFilters()">1年・すべての店舗に戻す</button>`;
 }
 function resetFilters(){document.getElementById('f-store').value='all';setYearsPeriod(1);}
 function loadUiState(){ try{ return JSON.parse(localStorage.getItem(UI_STATE_KEY)||'null'); }catch(e){ return null; } }
