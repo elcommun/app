@@ -8,8 +8,8 @@
 """
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-CSS_V = 2
-STORES_OWN = [("楽天市場店", "#2a78d6"), ("Yahoo店", "#1baf7a"), ("LAIKLE 楽天市場店", "#eb6834"), ("Amazon店", "#eda100")]
+CSS_V = 3
+STORES_OWN = [("EL COMMUN 楽天市場店", "#2a78d6"), ("EL COMMUN Yahoo店", "#1baf7a"), ("LAIKLE 楽天市場店", "#eb6834"), ("EL COMMUN Amazon店", "#eda100")]
 
 
 def chart(ac, w=560, h=170, cur=(20, 96, 74, 94, 58, 43, 38, 39, 43, 58, 68, 78, 91), prev=(26, 93, 64, 90, 62, 40, 36, 33, 35, 65, 80, 83, 91), hot=None, months=None):

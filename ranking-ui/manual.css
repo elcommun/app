@@ -121,6 +121,7 @@ ol.m-key li::before{content:counter(k);flex:0 0 24px;height:24px;display:flex;al
 .m-two>ul,.m-two>ol{flex:1;min-width:210px;margin:0}
 .m-st{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center}
 .m-st i{height:8px;border-radius:2px}
+.m-st span{word-break:keep-all}.m-st strong{white-space:nowrap}
 /* スマホ */
 .m-phs{display:flex;gap:22px;justify-content:space-around;min-width:min-content}
 .m-ph{width:188px;flex:0 0 auto;text-align:center}

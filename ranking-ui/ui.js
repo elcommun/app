@@ -1,5 +1,5 @@
 /* 販売ランキング（自社 ranking・メーカー supplier-ranking）の共通の動き。
-   ・表示の部品（アイコン、半角カナ→全角の表示、増減の書き方、店舗名の短縮）
+   ・表示の部品（アイコン、半角カナ→全角の表示、増減の書き方）
    ・販売推移グラフと店舗別の棒（以前は両アプリに同じものが2つあった）
    ・売れ筋の棚／伸びている商品、画像で並べる表示、商品の詳細パネル
    数字の集計は各アプリ側（UI.app に渡す関数）で行い、ここでは描くだけにする。
@@ -36,8 +36,6 @@ const UI=(()=>{
     const d=Math.round((cur-base)/base*100), k=d>0?'up':d<0?'dn':'eq';
     cls=cls||'prev'; return `<span class="${cls} ${cls}-${k}">${d>0?'+':d<0?'−':'±'}${Math.abs(d).toLocaleString()}%</span>`;
   }
-  // 店舗名は「EL COMMUN」を省いて短くする（LAIKLE は残す）
-  const storeShort=n=>String(n).replace(/^EL COMMUN\s*/,'');
 
   // ── 今期・前期の比較グラフ（詳細パネル用。販売推移と同じ描き方） ──
   function miniChart(keys,cur,prev,w){
@@ -148,7 +146,7 @@ const UI=(()=>{
       <div class="dt-sec"><h3>月ごとの販売数</h3><p>${tcFmtKey(p.keys[0])}〜${tcFmtKey(p.keys[11])}　${p.cur.reduce((a,b)=>a+b,0).toLocaleString()}個（全店舗）</p>
         <div class="dt-chart" id="dt-chart"></div>
         <div class="tc-legend"><span class="tc-lg"><i></i>この1年</span>${p.prev?`<span class="tc-lg"><i class="pv"></i>${x(p.prev.label)} ${p.prev.points.reduce((a,b)=>a+b,0).toLocaleString()}個</span>`:''}</div></div>
-      <div class="dt-sec"><h3>店舗別の個数</h3><p>${x(p.period)}</p>${p.stores.length?`<div class="dt-st">${p.stores.map(r=>`<span>${x(storeShort(r.store))}</span><i style="width:${(r.qty/max*100).toFixed(1)}%;background:${storeColor(r.store)}"></i><span><b>${r.qty.toLocaleString()}</b>個 ${(r.qty/(tot||1)*100).toFixed(0)}%</span>`).join('')}</div>`:'<p>販売がありません</p>'}</div>
+      <div class="dt-sec"><h3>店舗別の個数</h3><p>${x(p.period)}</p>${p.stores.length?`<div class="dt-st">${p.stores.map(r=>`<span>${x(r.store)}</span><i style="width:${(r.qty/max*100).toFixed(1)}%;background:${storeColor(r.store)}"></i><span><b>${r.qty.toLocaleString()}</b>個 ${(r.qty/(tot||1)*100).toFixed(0)}%</span>`).join('')}</div>`:'<p>販売がありません</p>'}</div>
       <div class="dt-sec dt-hist"><h3>販売の記録</h3>${p.history}</div>
       ${p.url?`<div class="dt-act"><a class="pdf-mini" href="${x(p.url)}" target="rakuten_item">${ic('link')}楽天市場の商品ページを開く</a></div>`:''}`;
     sc.scrollTop=0;
@@ -201,7 +199,7 @@ const UI=(()=>{
   }
   // Esc で閉じる順番は各アプリの処理に任せる。閉じるものがあれば true
   const escClose=()=>{if(!$('dt').classList.contains('open'))return false;closeDetail();return true;};
-  return {ic,disp,delta,storeShort,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
+  return {ic,disp,delta,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
 })();
 
 // 表の小さな画像を押したとき（画像で並べているときは、行ごと詳細を開くので何もしない）
@@ -320,7 +318,7 @@ function splitHtml(rows,total,mi,selected,W){
   const segs=rows.map(r=>({label:r.store,value:mi?r.amount:r.qty,color:storeColor(r.store)}));
   return stackSvg(segs,total,W,18)+'<table class="sp-tbl"><tbody>'+rows.map(r=>{
     const v=mi?r.amount:r.qty;
-    return `<tr class="${selected===r.store?'sp-you':''}" data-store="${x(r.store)}" title="${x(r.store)}"><td class="sp-name"><i class="sp-dot" style="background:${storeColor(r.store)}"></i>${x(UI.storeShort(r.store))}</td>`
+    return `<tr class="${selected===r.store?'sp-you':''}" data-store="${x(r.store)}" title="${x(r.store)}"><td class="sp-name"><i class="sp-dot" style="background:${storeColor(r.store)}"></i>${x(r.store)}</td>`
       +`<td class="sp-num">${r.qty.toLocaleString()}個</td><td class="sp-num">¥${Math.round(r.amount).toLocaleString()}</td><td class="sp-pct">${(v/total*100).toFixed(1)}%</td></tr>`;
   }).join('')+'</tbody></table>';
 }
