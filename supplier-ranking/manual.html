@@ -3,587 +3,126 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EC事業部 販売データ：仕入れ商品｜使い方マニュアル</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif;background:#f5f4f2;color:#2d2926;line-height:1.7;font-size:15px}
-a{color:#2B6CB0;text-decoration:none}
-a:hover{text-decoration:underline}
-
-/* Header */
-.hdr{background:#2d2926;padding:0 24px;display:flex;align-items:center;gap:16px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.hdr-logo{font-size:13px;font-weight:800;letter-spacing:.08em;color:#fff}
-.hdr-title{font-size:16px;font-weight:700;color:rgba(255,255,255,.7)}
-
-/* Layout */
-.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
-
-/* TOC */
-.toc{background:#fff;border-radius:10px;border:1px solid #e8e4df;padding:24px 28px;margin-bottom:36px}
-.toc h2{font-size:14px;font-weight:700;color:#2B6CB0;margin-bottom:14px;letter-spacing:.04em}
-.toc ol{padding-left:20px}
-.toc li{margin-bottom:6px;font-size:13px}
-.toc a{color:#2d2926}
-.toc a:hover{color:#2B6CB0}
-
-/* Section */
-.section{background:#fff;border-radius:10px;border:1px solid #e8e4df;padding:28px 32px;margin-bottom:24px}
-.section-hdr{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #eaf2fb}
-.step-badge{width:32px;height:32px;background:#2B6CB0;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
-.section h2{font-size:17px;font-weight:700;color:#2d2926}
-.section h3{font-size:14px;font-weight:700;color:#2B6CB0;margin:20px 0 8px;display:flex;align-items:center;gap:6px}
-.section h3::before{content:'▶';font-size:10px}
-.section p{margin-bottom:10px;font-size:14px;color:#4a4542}
-.section ul,.section ol{padding-left:20px;margin-bottom:12px}
-.section li{font-size:14px;color:#4a4542;margin-bottom:5px}
-
-/* Tip / Note */
-.tip{background:#f2f7fd;border-left:4px solid #2B6CB0;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:13px;color:#2a3a5a}
-.tip strong{color:#2B6CB0}
-.note{background:#fff8f2;border-left:4px solid #E85D26;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:13px;color:#5a4540}
-.note strong{color:#E85D26}
-
-/* UI mock */
-.ui-mock{background:#f8f6f4;border:1px solid #e0dbd5;border-radius:8px;padding:14px 18px;margin:12px 0;font-size:13px}
-.ui-mock .chip{display:inline-block;background:#2d2926;color:#fff;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;margin-right:6px}
-.ui-mock .btn{display:inline-block;background:#2B6CB0;color:#fff;border-radius:5px;padding:4px 12px;font-size:12px;font-weight:700;margin:2px 3px;cursor:default}
-.ui-mock .btn-o{display:inline-block;background:#E85D26;color:#fff;border-radius:5px;padding:4px 12px;font-size:12px;font-weight:700;margin:2px 3px;cursor:default}
-.ui-mock .btn-s{display:inline-block;background:#fff;border:1px solid #ccc;color:#555;border-radius:5px;padding:4px 12px;font-size:12px;margin:2px 3px}
-.ui-mock .field{display:inline-block;border:1px solid #ccc;border-radius:5px;padding:3px 10px;font-size:12px;background:#fff;color:#888;margin:2px 4px}
-.ui-mock .pill{display:inline-block;border:1px solid #ccc;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;background:#fff;color:#555;margin:2px 2px}
-.ui-mock .pill.on{background:#2B6CB0;border-color:#2B6CB0;color:#fff}
-
-/* Table demo */
-.tbl-demo{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
-/* デモ表は列が多く狭い画面で本文からはみ出すため、表だけを横スクロールさせる */
-.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
-.tbl-scroll>.tbl-demo{margin:0}
-.tbl-demo th{background:#f0ece8;padding:7px 10px;text-align:center;font-weight:700;color:#5a4540;border:1px solid #e0dbd5}
-.tbl-demo th.left{text-align:left}
-.tbl-demo td{padding:7px 10px;border:1px solid #e0dbd5;color:#4a4542;vertical-align:middle}
-.tbl-demo tr:nth-child(even) td{background:#faf9f7}
-.tbl-demo .grp td{background:#f5f2ee;font-weight:700;font-size:12px;color:#5a4540}
-.rn{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
-.rn.r1{background:#2B6CB0}
-.rn.r2{background:#888}
-.rn.r3{background:#a07040}
-.ct{display:inline-block;background:#eaf2fb;color:#2B6CB0;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700}
-
-/* Step list */
-.step-list{counter-reset:step;list-style:none;padding:0}
-.step-list li{counter-increment:step;display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
-.step-list li::before{content:counter(step);min-width:26px;height:26px;background:#2B6CB0;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;margin-top:1px}
-.step-list li .txt{font-size:14px;color:#4a4542;padding-top:3px}
-.step-list li .txt strong{color:#2d2926}
-
-/* Tag */
-.tag{display:inline-block;background:#dce8f5;color:#2a5080;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;margin:0 2px}
-
-/* Kbd */
-kbd{background:#f0ece8;border:1px solid #ccc;border-radius:4px;padding:1px 6px;font-size:12px;font-family:monospace}
-
-/* Footer */
-footer{text-align:center;padding:32px;font-size:12px;color:#aaa}
-</style>
+<title>使い方｜EC事業部 販売データ（仕入れ商品）</title>
+<link rel="stylesheet" href="../fonts/hanken-grotesk.css">
+<link rel="stylesheet" href="../ranking-ui/manual.css?v=1">
+<style>:root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB}</style>
 </head>
 <body>
-
-<div class="hdr">
-  <div class="hdr-logo">EL COMMUN</div>
-  <div class="hdr-title">EC事業部 販売データ：仕入れ商品｜使い方マニュアル</div>
-</div>
-
+<header class="hdr"><b>EC事業部 販売データ　仕入れ商品</b><a href="index.html">アプリを開く</a></header>
 <div class="wrap">
-
-  <!-- はじめに -->
-  <div class="section" style="border-left:4px solid #2B6CB0">
-    <p style="font-size:15px;color:#2d2926">このマニュアルは <strong>EC事業部 販売データ：仕入れ商品</strong> アプリの使い方を説明します。仕入れメーカーごとの販売実績を、メーカー別・カテゴリ別のランキングで確認できます。</p>
-    <p style="margin-top:8px;font-size:13px;color:#888">対象ブラウザ：Chrome / Safari / Edge（最新版推奨）</p>
-  </div>
-
-  <!-- 目次 -->
-  <div class="toc">
-    <h2>目次</h2>
-    <ol>
-      <li><a href="#layout">画面の見かた</a></li>
-      <li><a href="#period">販売期間を絞り込む</a></li>
-      <li><a href="#store">店舗で絞り込む</a></li>
-      <li><a href="#group">メーカー別・カテゴリ別に見る</a></li>
-      <li><a href="#sort">並び順と順位のしくみ</a></li>
-      <li><a href="#rowclick">商品名・商品番号をクリックする</a></li>
-      <li><a href="#compare">前年比較を見る</a></li>
-      <li><a href="#heatmap">ヒートマップ表示</a></li>
-      <li><a href="#trend">販売推移グラフを見る</a></li>
-      <li><a href="#storesplit">店舗別の内訳を見る</a></li>
-      <li><a href="#search">商品を検索する</a></li>
-      <li><a href="#excel">Excelでダウンロードする</a></li>
-      <li><a href="#catalog">商品画像とカタログPDF</a></li>
-      <li><a href="#upload">販売データを追加する（データ更新）</a></li>
-      <li><a href="#sister">自社商品アプリに切り替える</a></li>
-      <li><a href="#mobile">スマホでの表示と便利機能</a></li>
-    </ol>
-  </div>
-
-  <!-- 1. 画面の見かた -->
-  <div class="section" id="layout">
-    <div class="section-hdr">
-      <div class="step-badge">1</div>
-      <h2>画面の見かた</h2>
-    </div>
-    <p>画面は大きく3つのエリアに分かれています。</p>
-    <ul>
-      <li><strong>ヘッダー（上部）</strong>：検索ボックス・「自社商品」「使い方」「データ更新」ボタン</li>
-      <li><strong>サイドバー（左）</strong>：販売期間・店舗・並び順・メーカー/カテゴリ一覧</li>
-      <li><strong>メインエリア（右）</strong>：KPIカード（個数・税抜金額・仕入金額・SKU数）と商品ランキング表</li>
-    </ul>
-    <div class="ui-mock">
-      <div style="background:#2d2926;color:#fff;display:flex;align-items:center;padding:6px 12px;gap:10px;border-radius:6px 6px 0 0;font-size:11px">
-        <span>☰</span>
-        <span style="font-weight:700">EC事業部 販売データ：仕入れ商品</span>
-        <span style="margin-left:auto;background:rgba(255,255,255,.15);border-radius:12px;padding:2px 10px">🔍 商品名・品番・メーカーで検索…</span>
-        <span style="background:#E85D26;border-radius:5px;padding:2px 8px;font-weight:700">自社商品</span>
-        <span style="background:rgba(255,255,255,.15);border-radius:5px;padding:2px 8px">📖 使い方</span>
-        <span style="background:rgba(255,255,255,.15);border-radius:5px;padding:2px 8px">⬆ データ更新</span>
-      </div>
-      <div style="display:grid;grid-template-columns:150px 1fr;border:1px solid #ccc;border-top:none;border-radius:0 0 6px 6px;overflow:hidden;font-size:10px">
-        <div style="background:#faf9f7;border-right:1px solid #e0dbd5;padding:8px 10px;color:#666">
-          販売期間 / 店舗<br>個数順・金額順<br>メーカー別・カテゴリ別<br><br>
-          <span style="color:#2B6CB0;font-weight:700">🏆 全商品 TOP100</span><br>
-          ☐ 8mw<br>☐ APJ<br>☐ MDS …
-        </div>
-        <div style="padding:8px 10px;color:#666">
-          KPIカード（個数・税抜金額など）<br>
-          ランキング表（順位・商品番号・商品名・数量・小計金額 …）
-        </div>
-      </div>
-    </div>
-    <div class="tip">
-      <strong>💡 スマートフォン・タブレットの場合</strong><br>
-      左上の <strong>☰</strong> ボタンをタップするとサイドバーが開閉します。「自社商品」ボタンはヘッダーに優先表示され、「⬆ データ更新」はサイドバーの下部に表示されます。
-    </div>
-  </div>
-
-  <!-- 3. 販売期間 -->
-  <div class="section" id="period">
-    <div class="section-hdr">
-      <div class="step-badge">2</div>
-      <h2>販売期間を絞り込む</h2>
-    </div>
-    <p>サイドバー上部の <strong>「販売期間」</strong> で、集計したい期間を指定できます。</p>
-    <h3>日付を手動で入力する</h3>
-    <div class="ui-mock">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
-        <span class="chip">開始日</span><span class="field">2025/06/30</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <span class="chip">終了日</span><span class="field">2026/06/30</span>
-      </div>
-    </div>
-    <p>日付欄をタップ/クリックするとカレンダーが表示されます。日付を選ぶと自動でランキングが更新されます。</p>
-    <h3>クイックボタンで素早く選ぶ</h3>
-    <div class="ui-mock">
-      <span class="btn">1年</span><span class="btn-s">2年</span><span class="btn-s">3年</span><span class="btn-s">全期間</span>
-      <div style="font-size:11px;color:#888;margin-top:6px">※ 押したボタンが青色になります（デフォルトは「1年」）</div>
-    </div>
-    <ul>
-      <li><span class="tag">1年</span> 最新データから過去1年間（デフォルト）</li>
-      <li><span class="tag">2年</span> 最新データから過去2年間</li>
-      <li><span class="tag">3年</span> 最新データから過去3年間</li>
-      <li><span class="tag">全期間</span> すべてのデータ（2021年〜）</li>
-    </ul>
-  </div>
-
-  <!-- 4. 店舗 -->
-  <div class="section" id="store">
-    <div class="section-hdr">
-      <div class="step-badge">3</div>
-      <h2>店舗で絞り込む</h2>
-    </div>
-    <p>サイドバーの <strong>「店舗」</strong> プルダウンから、特定の店舗だけのデータを見ることができます。</p>
-    <div class="ui-mock">
-      <select style="border:1px solid #ccc;border-radius:5px;padding:4px 10px;font-size:12px;background:#fff;width:220px">
-        <option>すべての店舗</option>
-        <option>EL COMMUN 楽天市場店</option>
-        <option>EL COMMUN Yahoo店</option>
-      </select>
-    </div>
-    <ul>
-      <li>「すべての店舗」を選ぶと全店舗の合計が表示されます</li>
-      <li>特定の店舗を選ぶとその店舗のみのランキングになります</li>
-    </ul>
-    <div class="note">
-      <strong>ℹ️ 商品番号による名寄せ</strong><br>
-      同じ商品番号の商品は店舗が違っても1つの商品として自動的にまとめられます。商品名は「EL COMMUN 楽天市場店」の最新の表記に統一されます。
-    </div>
-  </div>
-
-  <!-- 5. メーカー別・カテゴリ別 -->
-  <div class="section" id="group">
-    <div class="section-hdr">
-      <div class="step-badge">4</div>
-      <h2>メーカー別・カテゴリ別に見る</h2>
-    </div>
-    <p>サイドバーの切り替えボタンで、一覧の軸を選べます。</p>
-    <div class="ui-mock">
-      <span class="btn">メーカー別</span><span class="btn-s">カテゴリ別</span>
-    </div>
-    <h3>メーカー別モード</h3>
-    <ul>
-      <li>サイドバーに仕入れメーカーの一覧が販売数順で並びます</li>
-      <li>メーカーをクリックすると、そのメーカーの商品が<strong>カテゴリごとにグループ化され、カテゴリ内の順位付き</strong>で表示されます</li>
-      <li>見出しには正式なメーカー名と<strong>掛け率</strong>が表示されます</li>
-    </ul>
-    <h3>カテゴリ別モード</h3>
-    <ul>
-      <li>サイドバーにカテゴリの一覧が表示されます。親カテゴリ（キッチン雑貨など）の <strong>▶</strong> をクリックすると小分類（ランチョンマット・エプロンなど）が展開されます</li>
-      <li>カテゴリをクリックすると、そのカテゴリの商品ランキングが表示されます</li>
-    </ul>
-    <h3>最初の画面は「🏆 全商品 TOP100」</h3>
-    <p>アプリを開いた（リロードした）直後と、サイドバー最上部の「🏆 全商品 TOP100」を選んだときは、<strong>全商品のランキングの上位100商品</strong>が表示されます（メーカー別・カテゴリ別のどちらでも同じ表です）。上位100は、画面で選んでいる<strong>「個数順／金額順」</strong>で決まります。上の数字（個数・金額・仕入金額・SKU数）は全商品の合計です。表の右上のタブで、表内に表示する列を <strong>メーカー ⇔ カテゴリ</strong> で切り替えられます。</p>
-    <p>※ 手動でリロードしたとき（引っ張って更新を含む）は、見ていたメーカー／カテゴリではなく全商品TOP100に戻ります。アプリの新しい版への<strong>自動更新</strong>のときだけは、見ていたメーカー／カテゴリのまま更新されます。</p>
-    <p>手動でリロードしたときは、販売期間も1年・店舗も「すべての店舗」に戻ります（自動更新のときは期間だけ見ていたまま、店舗は「すべての店舗」に戻ります）。期間が1年以外、または店舗を選んでいるときは、数字の下に<strong>「🔎 絞り込み中: 期間…／店舗…」</strong>の帯が出て、<strong>「1年・すべての店舗に戻す」</strong>ボタンで元に戻せます。</p>
-    <div class="ui-mock">
-      <span class="pill on">メーカー</span><span class="pill">カテゴリ</span>
-    </div>
-    <div class="tip">
-      <strong>💡 メーカー名の略称</strong><br>
-      表の中では長いメーカー名は略称で表示されます（例：8000000works → <span class="ct">8mw</span>）。マウスを乗せると正式名称が表示されます。
-    </div>
-  </div>
-
-  <!-- 6. 並び順 -->
-  <div class="section" id="sort">
-    <div class="section-hdr">
-      <div class="step-badge">5</div>
-      <h2>並び順と順位のしくみ</h2>
-    </div>
-    <p>サイドバーのボタンで、ランキングの基準を切り替えられます。</p>
-    <div class="ui-mock">
-      <span class="btn">個数順</span><span class="btn-s">金額順</span>
-    </div>
-    <ul>
-      <li><span class="tag">個数順</span> 販売個数が多い順にランキング（デフォルト）</li>
-      <li><span class="tag">金額順</span> 売上金額が高い順にランキング</li>
-    </ul>
-    <h3>列ヘッダーで並べ替える</h3>
-    <p>表の「商品番号」「商品名」「税抜単価」「数量」「小計金額」などの列見出しをクリックすると、その列で昇順/降順に並べ替えられます。キーボード操作の場合は、Tabキーで列見出しに移動して Enter または Space でも並べ替えできます。</p>
-    <div class="note">
-      <strong>ℹ️ 「順位」は商品に固定された値です</strong><br>
-      順位はその商品の個数順（または金額順）の成績を表す固定の値で、列の並べ替えを変えても商品についたまま動きます。並べ替えても「この商品は何位か」がいつでも分かります。
-    </div>
-    <div class="tbl-scroll"><table class="tbl-demo">
-      <tr><th>順位</th><th class="left">メーカー</th><th class="left">商品番号</th><th class="left">商品名</th><th>数量</th><th>小計金額</th></tr>
-      <tr class="grp"><td colspan="6">▌ クッションカバー <span style="font-weight:400;font-size:11px;color:#888">(39種)</span></td></tr>
-      <tr>
-        <td style="text-align:center"><span class="rn r1">1</span></td>
-        <td><span class="ct">8mw</span></td>
-        <td>8mw-mm110031-110031</td>
-        <td>松尾ミユキ クッションカバー A</td>
-        <td style="text-align:center;font-weight:700">186</td>
-        <td style="text-align:right">¥465,000</td>
-      </tr>
-      <tr>
-        <td style="text-align:center"><span class="rn r2">2</span></td>
-        <td><span class="ct">8mw</span></td>
-        <td>8mw-mm110031-110035</td>
-        <td>松尾ミユキ クッションカバー A</td>
-        <td style="text-align:center;font-weight:700">102</td>
-        <td style="text-align:right">¥255,000</td>
-      </tr>
-    </table></div>
-    <p style="font-size:13px;color:#888">メーカーを選択したときや検索時は、上のようにカテゴリごとの区切り行が入り、順位はカテゴリ内での順位になります。</p>
-  </div>
-
-  <!-- 7. 商品名・商品番号クリック -->
-  <div class="section" id="rowclick">
-    <div class="section-hdr">
-      <div class="step-badge">6</div>
-      <h2>商品名・商品番号をクリックする</h2>
-    </div>
-    <h3>商品名をクリック：折り返し表示＋販売期間</h3>
-    <p>商品名の右端に小さな <strong>▾</strong> が付いています。商品名が長くて省略表示（…）になっている場合、商品名をクリックすると全文が折り返して表示されます。同時に、その商品の<strong>初回販売日〜最新販売日（販売期間）</strong>と、<strong>直近24ヶ月の月別販売数のミニグラフ</strong>が商品名の下に表示されます。もう一度クリックすると元の1行表示に戻ります。</p>
-    <div class="ui-mock">
-      <div style="font-size:13px">松尾ミユキ レクタングルトートバッグA ▴　<span style="color:#999">Milo（110021）</span></div>
-      <div style="font-size:11px;color:#888;margin-top:2px">販売期間: 2023-09-25 〜 2026-06-26</div>
-      <svg viewBox="0 0 180 30" width="180" height="30" style="display:block;margin-top:4px" aria-hidden="true"><path d="M2,28 L2,24 L17,20 L32,22 L47,14 L62,18 L77,8 L92,12 L107,4 L122,10 L137,16 L152,12 L167,20 L178,22 L178,28 Z" fill="#2B6CB0" fill-opacity=".12"/><polyline points="2,24 17,20 32,22 47,14 62,18 77,8 92,12 107,4 122,10 137,16 152,12 167,20 178,22" fill="none" stroke="#2B6CB0" stroke-width="1.5" stroke-linejoin="round"/><circle cx="107" cy="4" r="2.2" fill="#2B6CB0"/></svg>
-      <div style="font-size:10px;color:#999;margin-top:1px">直近24ヶ月 445個 ｜ 最多 2025/11 45個</div>
-    </div>
-    <p style="font-size:13px">途中に<strong>60日以上1個も売れていない期間</strong>があるときは、販売期間の下に<strong>「長期欠品」</strong>として期間を1行ずつ表示します（新しい順。11件以上あるときは新しい10件と「ほかN件」）。欠品日の記録ではなく販売データから判定しているので、<strong>最後に売れた日より後は出ません</strong>（販売終了と区別がつかないため）。売れ行きが少ない商品の自然な空きも含まれます。</p>
-    <p style="font-size:13px;color:#888">グラフの山の一番高いところに点が付き、最多月がひと目で分かります。PCではグラフの上にマウスを乗せると、その月の販売数がツールチップで表示されます。</p>
-    <p style="font-size:13px;color:#888">過去に売れていても<strong>直近24ヶ月に動きがない</strong>商品は、横ばいの線と「直近24ヶ月の販売なし」が表示されます。</p>
-    <h3>カテゴリ単位でまとめて開く</h3>
-    <p>1件ずつ開かなくても、<strong>カテゴリの区切り行をクリックすると、そのカテゴリの全商品のグラフが一度に開きます</strong>。カテゴリ内の売れ方をまとめて見比べたいときに便利です。検索結果でも一覧でも同じように使えます。</p>
-    <ul class="step-list">
-      <li><span class="txt">区切り行（例「▌ クッションカバー (32種 / 1,490個)」）をクリックします</span></li>
-      <li><span class="txt">そのカテゴリの全商品に販売期間とミニグラフが表示され、あわせて画面下に<strong>カテゴリ全体の合計</strong>（種数・個数・金額）が出ます</span></li>
-      <li><span class="txt">もう一度クリックすると、そのカテゴリのグラフは全部閉じます</span></li>
-      <li><span class="txt">別の区切り行をクリックすると、<strong>前のカテゴリは自動的に閉じて</strong>新しいカテゴリだけが開きます</span></li>
-      <li><span class="txt">先に1件だけ個別に開いていた行は、カテゴリ操作に巻き込まれません</span></li>
-    </ul>
-    <h3>商品番号をクリック：楽天ページを開く</h3>
-    <p>商品番号（品番）はリンクになっており、クリックすると対応する楽天市場の商品ページが開きます。同じタブが使い回されるため、続けて別の商品番号をクリックしてもタブが増え続けることはありません。</p>
-  </div>
-
-  <!-- 8. 前年比較 -->
-  <div class="section" id="compare">
-    <div class="section-hdr">
-      <div class="step-badge">7</div>
-      <h2>前年比較を見る</h2>
-    </div>
-    <p>サイドバーの <strong>「前年比較」</strong> をオンにすると、表に「前年同期」「前年比」の列が追加されます。</p>
-    <ul>
-      <li><strong>前年同期</strong>：選択中の期間の1年前・同じ期間の販売数（例：2026年1月1日〜9月28日 → 2025年1月1日〜9月28日）</li>
-      <li><strong>前年比</strong>：増減率（<span style="color:#2a8a3e">+20%</span>＝増加 ／ <span style="color:#c0392b">-15%</span>＝減少 ／ <span style="color:#2B6CB0">NEW</span>＝前年に販売がなかった商品）</li>
-    </ul>
-    <div class="tip">
-      <strong>💡 「2年」「3年」「全期間」のとき</strong><br>
-      1年を超える期間では、期間の<strong>最終日から1年ごと</strong>に区切って比べます。最終日が 2026年9月28日 なら、<strong>今期</strong> 2025年9月29日〜2026年9月28日 と <strong>前年</strong> 2024年9月29日〜2025年9月28日 の比較です。「数量」は選択した期間全体の合計のまま、前年比だけ直近1年で計算します（KPIカードに「前年比は直近1年」と表示されます）。
-    </div>
-    <div class="tip">
-      <strong>💡 KPIの前年比（昨対）</strong><br>
-      KPIカードの<strong>個数</strong>と<strong>税抜金額</strong>には、前年比較のオン／オフに関係なく常に昨対（前年同期比）が <span style="color:#2a8a3e;font-weight:700">▲12%</span> / <span style="color:#c0392b;font-weight:700">▼8%</span> のように表示されます。全商品 TOP100 の画面では「個数（全商品）」「税抜金額（全商品）」と表示されます。<br>
-      KPIカードの前年比は、前年にそのメーカー（カテゴリ）で売れた<strong>全商品の合計</strong>と比べます（今期に売れていない商品も含みます）。
-    </div>
-    <div class="tip">
-      <strong>💡 Excelにも反映されます</strong><br>
-      前年比較がオンの状態でExcelをダウンロードすると、各シートの集計行に前年同期の実績と増減率が追記されます。
-    </div>
-  </div>
-
-  <!-- 9. ヒートマップ -->
-  <div class="section" id="heatmap">
-    <div class="section-hdr">
-      <div class="step-badge">8</div>
-      <h2>ヒートマップ表示</h2>
-    </div>
-    <p>サイドバーの <strong>「ヒートマップ」</strong> をオンにすると、販売数に応じて「数量」セルの背景が青の濃淡で塗られ、売れ筋がひと目で分かります。</p>
-  </div>
-
-  <!-- 販売推移グラフ -->
-  <div class="section" id="trend">
-    <div class="section-hdr">
-      <div class="step-badge">9</div>
-      <h2>販売推移グラフを見る</h2>
-    </div>
-    <p>KPI（数字のカード）のすぐ下に <strong>「📈 販売推移」</strong> のパネルがあります。いま表示しているメーカー／カテゴリの<strong>月ごとの動き</strong>が折れ線グラフで表示されます。見出しをクリックすると開閉できます。</p>
-    <ul>
-      <li><strong>個数 ／ 金額</strong> のボタンで、グラフに表示する値を切り替えられます</li>
-      <li>灰色の<strong>破線は前年同期</strong>です。実線（今期）と見比べると、伸びているか落ちているかがひと目で分かります</li>
-      <li>グラフの上にマウスを乗せる（スマホは指で触れる）と、その月の数字と前年同期比が吹き出しで出ます</li>
-      <li><strong>グラフの月をタップすると、その月だけに期間が絞り込まれます。</strong>「12月だけ詳しく見たい」というときに便利です</li>
-      <li>期間が<strong>約2か月以内のときは、月ごとではなく日ごとの推移</strong>に切り替わります。月をタップして1か月に絞ると、そのままその月の日別グラフになります（見出しに「（日別）」「（月別）」と出ます）</li>
-      <li>月ごとの表示に戻すときは、パネル内の <strong>「← 期間を戻す」</strong> ボタンを押します。タップで絞り込む<strong>直前の期間</strong>にそのまま戻ります（サイドバーの「1年」「2年」などを押しても戻せます）</li>
-    </ul>
-    <div class="note">
-      <strong>ℹ️ 期間が長いときは前年同期の線が出ません</strong><br>
-      販売期間を「2年」「3年」「全期間」にすると、グラフ自体が何年分も並ぶので前年同期の重ね表示は省略され、代わりに<strong>1月の位置に薄い縦線</strong>が入って年の区切りが分かるようになります。
-    </div>
-    <div class="tip">
-      <strong>💡 グラフの合計は上のKPIと必ず一致します</strong><br>
-      グラフはKPIとまったく同じ集計から作っているので、「グラフの合計と上の数字が違う」ということは起きません。
-    </div>
-  </div>
-
-  <!-- 店舗別の内訳 -->
-  <div class="section" id="storesplit">
-    <div class="section-hdr">
-      <div class="step-badge">10</div>
-      <h2>店舗別の内訳を見る</h2>
-    </div>
-    <p><strong>「🏬 店舗別の内訳」</strong> のパネルを開くと、いま表示しているメーカー／カテゴリが<strong>どの店舗でどれだけ売れているか</strong>を、横棒と一覧で確認できます。</p>
-    <ul>
-      <li>横棒は店舗ごとの<strong>構成比</strong>です。色と一覧の色は対応しています</li>
-      <li><strong>売れている店舗から順に</strong>上から並びます（「個数」「金額」の切替に連動して並び順も変わります）</li>
-      <li>一覧には<strong>個数・税抜金額・構成比</strong>が並びます</li>
-      <li><strong>行や棒をタップすると、その店舗だけに絞り込めます。</strong>もう一度タップで全店舗に戻ります</li>
-      <li>店舗で絞り込んでいるときも、内訳は<strong>全店舗の割合のまま</strong>表示され、選択中の店舗が色付きで示されます（全体の中での位置が分かるようにするため）</li>
-      <li>内訳の対象は<strong>いま表示しているメーカー／カテゴリ</strong>です。パネルの見出し右に「8000000works ／ 6店舗」のように対象名が出ます</li>
-    </ul>
-    <div class="tip">
-      <strong>💡 店舗の色は2つのアプリで共通です</strong><br>
-      「自社商品」と「仕入れ商品」で同じ店舗は同じ色になります。並び順は売れている順に変わりますが、<strong>色は店舗ごとに決まっている</strong>ので入れ替わりません。
-    </div>
-  </div>
-
-  <!-- 検索 -->
-  <div class="section" id="search">
-    <div class="section-hdr">
-      <div class="step-badge">11</div>
-      <h2>商品を検索する</h2>
-    </div>
-    <p>ヘッダーの検索ボックスに文字を入力すると、リアルタイムで結果が絞り込まれます。</p>
-    <div class="ui-mock">
-      <span style="display:inline-block;background:#2d2926;color:rgba(255,255,255,.8);border-radius:14px;padding:5px 14px;font-size:12px">🔍 商品名・品番・メーカーで検索…</span>
-    </div>
-    <ul>
-      <li><strong>商品名・商品番号・メーカー名・項目（色/デザイン名）</strong>のどれでも検索できます</li>
-      <li>結果はカテゴリごとにグループ化され、カテゴリ内の順位付きで表示されます</li>
-      <li>結果画面右上のタブで表示列（メーカー ⇔ カテゴリ）を切り替えられます</li>
-      <li>検索ボックスの <strong>×</strong> を押すと元の画面に戻ります</li>
-      <li>検索ボックスを<strong>タップ（クリック）</strong>すると、文字を入れる前に<strong>「よく使う検索ワード」</strong>（松尾ミユキ・ナタリーレテ）と<strong>「最近の検索」</strong>（最大5件）がボタンで出ます。押すとその言葉ですぐに検索できます。文字を入れ始める・外をタップする・<kbd>Esc</kbd> で閉じます（下メニューのときは検索ボックスの上に開きます）</li>
-    </ul>
-    <div class="note">
-      <strong>ℹ️ 非表示の検索ワード</strong><br>
-      商品名から取り除いた販促文言・注意書き（「受注生産」「オーダーメイド」など）は、非表示の検索ワードとして商品に紐づいています。表には表示されませんが、検索すればヒットします。
-    </div>
-  </div>
-
-  <!-- 11. Excel -->
-  <div class="section" id="excel">
-    <div class="section-hdr">
-      <div class="step-badge">12</div>
-      <h2>Excelでダウンロードする</h2>
-    </div>
-    <p>サイドバーのメーカー（またはカテゴリ）名の左にある<strong>チェックボックス</strong>にチェックを入れ、サイドバー最下部のボタンを押すとExcelファイルがダウンロードされます。</p>
-    <ul class="step-list">
-      <li><span class="txt">出力したい<strong>メーカーまたはカテゴリ</strong>にチェックを入れます（複数選択可。親カテゴリにチェックすると配下の小分類がまとめて選ばれます）</span></li>
-      <li><span class="txt"><span style="display:inline-block;background:#2B6CB0;color:#fff;border-radius:5px;padding:2px 10px;font-size:12px;font-weight:700">📥 選択してExcelダウンロード</span> を押します</span></li>
-    </ul>
-    <h3>出力されるExcelの内容</h3>
-    <ul>
-      <li>チェックした<strong>メーカー×カテゴリごとに1シート</strong>作られます（例：「8mw_クッションカバー」）。カテゴリ別モードでチェックした場合はカテゴリごとに1シートです</li>
-      <li>各シートは<strong>個数（金額）ランキング順</strong>の表で、上位3位が金・銀・銅色で強調されます</li>
-      <li>集計行に販売数と合計金額（前年比較オン時は前年実績も）が入ります</li>
-      <li>見出し行には<strong>オートフィルタ</strong>が設定済みで、開いてすぐ並べ替え・絞り込みができます</li>
-      <li>商品番号・商品名の列幅は内容に合わせて自動調整されます</li>
-    </ul>
-  </div>
-
-  <!-- 商品画像・カタログPDF -->
-  <div class="section" id="catalog">
-    <div class="section-hdr">
-      <div class="step-badge">★</div>
-      <h2>商品画像とカタログPDF</h2>
-    </div>
-    <p>商品画像が登録されている商品は、一覧の商品名の横に<strong>小さな画像</strong>が出ます。<strong>パソコンでは画像にマウスを乗せると拡大プレビュー</strong>が出て、クリックするとさらに大きく表示されます。<strong>スマホでは画像を押したまま下にスライド</strong>すると、拡大プレビューが出ます（指を離すと消えます）。画像つきの<strong>カタログ形式のPDF</strong>も出力できます（自社商品アプリと同じ形式です）。</p>
-    <h3>出し方（3か所）</h3>
-    <ul class="step-list">
-      <li><span class="txt"><strong>選んだメーカー（カテゴリ）</strong>：サイドバーのチェックボックスにチェックを入れ、サイドバー下部の <strong>「🖼️ 選択してカタログPDF」</strong> を押します</span></li>
-      <li><span class="txt"><strong>今開いているメーカー（カテゴリ）</strong>：見出しの横の <strong>「🖼️ カタログPDF」</strong> を押します（親カテゴリを開いているときは中の小分類すべて）</span></li>
-      <li><span class="txt"><strong>検索結果</strong>：検索結果の見出しの横の <strong>「🖼️ 検索結果をカタログPDF」</strong> を押します（画面の検索結果と同じ商品が出ます）</span></li>
-    </ul>
-    <p><strong>スマホ（縦持ち）でも</strong>同じボタンから開けます。カタログのページ（A4横）は画面の幅に収まるよう縮小して表示されます（拡大したいときは指でピンチ）。</p>
-    <p>プレビューが開いたら、右上の <strong>「PDF保存（印刷）」</strong> を押し、印刷ダイアログで <strong>「PDFとして保存」</strong>（用紙サイズ A4・「背景のグラフィック」オン）を選びます。画像の読み込み中は印刷ボタンが押せません（最大20秒）。</p>
-    <p>カテゴリ別で小分類を<strong>1つだけ</strong>選んだときは、見出しが<strong>その小分類名</strong>になります（親カテゴリを開いたときは、親カテゴリ名の見出しの下に小分類ごとの小見出しが付きます）。</p>
-    <h3>カタログの形</h3>
-    <ul>
-      <li><strong>メーカー別表示</strong>のときはメーカーごと、<strong>カテゴリ別表示</strong>のときは親カテゴリごとに新しいページから始まり、中は小見出し（カテゴリ／小分類）で区切られます</li>
-      <li>カードは、小見出し（カテゴリ／小分類）ごとに<strong>商品番号順</strong>に並びます（自社商品の手帳・カレンダーと同じ形式）。カードの左上のバッジは、画面で選んでいる<strong>「個数順／金額順」</strong>の小見出し内の順位です（1〜3位は金・銀・銅色）。カードには画像・商品名・項目（色など）・商品番号・単価・個数・金額が入ります</li>
-      <li>小見出しのすぐ下（カードの前）に、<strong>その小見出しの売上ランキング表（TOP10。個数順／金額順は画面の選択どおり）</strong>が入ります（2種以上の小見出しすべてに付きます。1種だけの小見出しは表が付きません）。検索結果のカタログも同じ形式です</li>
-      <li>画像がまだ登録されていない商品は、枠の中に薄く「画像なし」と出ます</li>
-      <li>期間と店舗は、画面で選んでいるものがそのまま使われます</li>
-    </ul>
-    <div class="note">
-      <strong>画像の追加について</strong><br>
-      画像は楽天の商品データ（CSV）から取り込みます（管理者向けの手順は <code>CLAUDE.md</code> を参照）。取り込まれていない商品は「画像なし」のままです。
-    </div>
-  </div>
-
-  <!-- 12. データ更新 -->
-  <div class="section" id="upload">
-    <div class="section-hdr">
-      <div class="step-badge">13</div>
-      <h2>販売データを追加する（データ更新）</h2>
-    </div>
-    <p>ヘッダー右上の <strong>「⬆ データ更新」</strong> から、新しい販売データのExcelファイル（.xlsx / .csv）を取り込めます。</p>
-    <p style="font-size:12px;color:#888">※ スマートフォン・タブレットでは、ヘッダーに「自社商品」ボタンが優先表示されるため、「⬆ データ更新」ボタンはサイドバー（☰）の下部に移動します。</p>
-    <ul class="step-list">
-      <li><span class="txt">「⬆ データ更新」を押してアップロード画面を開きます</span></li>
-      <li><span class="txt">ファイルを<strong>ドラッグ＆ドロップ</strong>するか、クリックして選択します</span></li>
-      <li><span class="txt">取り込みが完了すると件数が表示され、ランキングに反映されます</span></li>
-    </ul>
-    <p style="font-size:12px;color:#888">※ アップロード画面は <strong>Esc</strong> キーでも閉じられます。Excel読み込み用のライブラリは初めてアップロード画面を開いたときに取得するため、通信環境によっては最初の1回だけ取り込み開始まで数秒かかることがあります。</p>
-    <h3>必要な列（1行目に見出し）</h3>
-    <p>店舗／出荷日／商品名／項目・選択肢／商品番号／税抜単価／数量／小計（税抜）／メーカー／掛け率</p>
-    <div class="tip">
-      <strong>💡 取り込み時に自動で整形されます</strong><br>
-      商品名の販促文言・注意書きの除去（除去した文言は検索ワードとして保持）、商品番号の表記統一、同一商品番号の名寄せ、カテゴリの自動分類、交換品（＜交換＞）の除外などのルールが毎回自動で適用されます。
-    </div>
-    <div class="tip">
-      <strong>💡 ファイル形式は .xlsx がおすすめです</strong><br>
-      .csvの場合、Shift-JIS形式によっては文字化けすることがあります。可能であれば .xlsx で取り込むか、.csvならUTF-8形式で保存してください。
-    </div>
-    <div class="note">
-      <strong>ℹ️ 追加したデータはこの端末にのみ保存されます</strong><br>
-      アップロードしたデータはお使いのブラウザ内に保存されます。別の端末には反映されません。
-    </div>
-  </div>
-
-  <!-- 13. 自社商品 -->
-  <div class="section" id="sister">
-    <div class="section-hdr">
-      <div class="step-badge">14</div>
-      <h2>自社商品アプリに切り替える</h2>
-    </div>
-    <p>ヘッダーのオレンジ色の <strong>「自社商品」</strong> ボタンを押すと、自社商品（手帳・カレンダー・ステーショナリー等）の販売データアプリ <strong>「EC事業部 販売データ：自社商品」</strong> に移動します。</p>
-    <div class="ui-mock">
-      <span class="btn-o">自社商品</span>
-      <div style="font-size:11px;color:#888;margin-top:6px">※ スマートフォンでもヘッダーに優先表示されます（かわりに「⬆ データ更新」がサイドバー（☰）の下部に移動します）</div>
-    </div>
-  </div>
-
-  <!-- 14. スマホ・便利機能 -->
-  <div class="section" id="mobile">
-    <div class="section-hdr">
-      <div class="step-badge">15</div>
-      <h2>スマホでの表示と便利機能</h2>
-    </div>
-    <h3>スマホではカード表示になります</h3>
-    <p>スマホを縦持ちにすると、商品一覧が1商品＝1枚の<strong>カード表示</strong>に切り替わります（パソコン・タブレットは表のまま）。商品名を太字で大きく、項目（色・デザイン名）は小さく灰色で表示し、メーカー（またはカテゴリ）チップ・商品番号（その隣に<strong>単価</strong>）・数量・小計金額・売上比バーをまとめて確認できます。<strong>横持ち</strong>にすると、パソコンに近い<strong>表のまま</strong>（個数・前期・合計金額・欠品日などの列も全部）で、左のメニューは常に出さず、<strong>画面の左端から右へスワイプ</strong>（または☰）したときだけ出ます。</p>
-    <ul class="step-list">
-      <li><span class="txt">前年比較をONにすると、各カードの右下に <strong>前年 187 ＋38%</strong>（前年に販売がなければ <strong>NEW</strong>）と前年同期の個数と増減率が表示されます</span></li>
-      <li><span class="txt">表の見出しが無いため、一覧の上に <strong>並び替えチップ</strong>（個数／金額／単価／品番／メーカー）が表示されます。タップで並び替え、もう一度タップで昇順・降順が切り替わります。検索結果では「メーカー」のかわりに「商品名」のチップになります</span></li>
-      <li><span class="txt">ヘッダーの <strong>📖（使い方）</strong> はアイコンだけの表示になります。検索ボックスはタップすると横幅いっぱいに広がります</span></li>
-      <li><span class="txt">☰ または画面端からのスワイプでメーカー／カテゴリ一覧（サイドバー）を開けます（☰ をもう一度押すか、<strong>しまう向きにスワイプ</strong>すると閉じます。メニューバーが上のときは右→左、下のときは左→右に、メニューの上でも暗い背景の上でも30pxほど横になぞれば閉じます）。メニューバーが上のときは<strong>左端から右へ</strong>、下のときは<strong>右端から左へ</strong>スワイプします。下のときはサイドバーも<strong>右から</strong>出て、チェックボックスが右端・▶ が左端に並ぶので、右手の親指でそのまま操作できます。Esc キーでも閉じられます</span></li>
-      <li><span class="txt">ヘッダー右端の <strong>↓</strong> ボタンを押すと、検索ボックス・☰ などの<strong>メニューバーが画面の下に移動</strong>します。このとき <strong>☰ が右端、検索ボックスがそのすぐ左</strong>に並ぶので、右手の親指だけで操作できます。<strong>↑</strong> で上に戻せます。位置は端末に記憶されます</span></li>
-      <li><span class="txt">スマホ・タブレットでは、一覧をスクロールしてもブラウザのアドレスバー／タブバーが出たり消えたりしないよう、<strong>ページ全体ではなく一覧部分だけがスクロール</strong>します（画面の高さが変わりません）</span></li>
-    </ul>
-    <h3>選択した行の合計を確認する</h3>
-    <ul class="step-list">
-      <li><span class="txt">PCで表の行を上から下へ<strong>ドラッグして選択</strong>すると、画面下に「選択中 N種 ／ 個数 ／ 金額」の合計が表示されます</span></li>
-      <li><span class="txt">カテゴリの<strong>区切り行（例「クッションカバー (39種)」）をクリック</strong>すると、そのカテゴリ全体の合計が同じように表示されます。もう一度クリックで消えます</span></li>
-      <li><span class="txt">このとき<strong>そのカテゴリ全商品の販売推移グラフも同時に開きます</strong>。くわしくは <a href="#rowclick">商品名・商品番号をクリックする</a> を参照してください</span></li>
-    </ul>
-    <h3>表示状態は自動で記憶されます</h3>
-    <p>販売期間・店舗・個数順／金額順・メーカー別／カテゴリ別・並び順・前年比較／ヒートマップのON/OFF・表示中のメーカー（カテゴリ）に加え、<strong>「販売推移」「店舗別の内訳」パネルの開閉と個数／金額の選択</strong>も端末に記憶され、ページを再読込しても（アプリの自動更新後も）同じ画面に戻ります。</p>
-    <div class="note">
-      <strong>ℹ️ 期間の記憶について</strong><br>
-      「1年」「2年」「3年」「全期間」のクイックボタンで選んだ期間は、販売データが追加されると<strong>最新日付を基準に自動で伸びます</strong>。日付を手入力した場合はその期間のまま復元されます。
-    </div>
-    <h3>画面を下に引っ張って最新の状態に更新する</h3>
-    <p>スマホ（画面幅600px以下）では、一覧の<strong>一番上で画面を下に引っ張り、そのまま1.1秒待ってから離す</strong>と、最新の状態に更新されます（誤って触れたときに更新されないよう、1秒待つ決まりです）。</p>
-    <ul class="step-list">
-      <li><span class="txt">一番上までスクロールした状態で、画面を下に引っ張ります（「↓ 引っ張って更新」と表示されます）</span></li>
-      <li><span class="txt">引っ張ったまま待ちます。表示が「そのまま… あと◯秒」から、1.1秒たつと「↑ 離して更新」に変わります（バーの背景が左から色づいていきます）</span></li>
-      <li><span class="txt">「離して更新」に変わったら、指を離します。それより前に離すと更新されません</span></li>
-      <li><span class="txt">「更新中…」のあとに画面が読み直されます。期間・店舗・カテゴリなどの表示状態は、そのまま残ります</span></li>
-    </ul>
-    <div class="note">
-      <strong>ℹ️ 引っ張って更新が働かない場合</strong><br>
-      ・一番上までスクロールしていないとき（途中からは通常のスクロールになります）<br>
-      ・商品の小さな画像、販売推移などのグラフ、入力欄の上から引っ張ったとき<br>
-      ・サイドメニューを開いているとき、検索に入力しているとき<br>
-      ・オフラインのとき（「オフラインです」と表示され、更新しません）
-    </div>
-    <h3>読み込み中の表示</h3>
-    <p>データ量が大きいため、開いた直後は「データを読み込んでいます…」が表示されます。数秒で一覧に切り替わります。</p>
-    <h3>ホーム画面に追加すると全画面で使えます</h3>
-    <p>ブラウザのアドレスバー／タブバーを完全になくすには、アプリを<strong>ホーム画面に追加</strong>してそこから開きます。ブラウザのバーが消え、全画面で表示されます。</p>
-    <ul class="step-list">
-      <li><span class="txt"><strong>iPhone（Safari）</strong>：画面下の共有ボタン（□↑）→「ホーム画面に追加」</span></li>
-      <li><span class="txt"><strong>Android（Chrome）</strong>：右上の ⋮ →「ホーム画面に追加」または「アプリをインストール」</span></li>
-    </ul>
-    <div class="note">
-      <strong>ℹ️ ホーム画面版の注意点</strong><br>
-      ・表示状態やメニューバーの位置などの記憶は、ブラウザ版とホーム画面版で別々に保存されます<br>
-      ・ヘッダーのボタンでのアプリ間の行き来はそのままアプリ内で開きます。📖 使い方は別画面で開き、「完了」で戻れます<br>
-      ・以前にホーム画面へ追加済みの場合は、一度削除してから追加し直してください（全画面設定の反映のため）
-    </div>
-  </div>
-
+<nav class="toc" aria-label="目次"><a href="#look">画面の見かた</a><a href="#period">期間と店舗をしぼる</a><a href="#category">メーカー・カテゴリを選ぶ</a><a href="#shelf">商品の棚を見る</a><a href="#list">ランキングを見る</a><a href="#detail">商品の詳しい画面</a><a href="#compare">前年と比べる</a><a href="#trend">販売推移と店舗別の内訳</a><a href="#search">検索する</a><a href="#excel">Excelに書き出す</a><a href="#catalog">カタログPDFを作る</a><a href="#update">販売データを追加する</a><a href="#mobile">スマホ・タブレットで使う</a><a href="#faq">困ったとき</a></nav>
+<main>
+<h1>使い方</h1>
+<p class="lead">仕入れ商品の販売数と金額を、メーカー別・カテゴリ別に見るアプリです。</p>
+<section>
+<h2 id="look">画面の見かた</h2>
+<figure><img src="manual/top.webp" alt="アプリを開いた画面。全商品の TOP100 が出ます" loading="lazy"><figcaption>アプリを開いた画面。全商品の TOP100 が出ます</figcaption></figure>
+<dl><dt>上の帯</dt><dd>自社商品と仕入れ商品の切り替え、いま見ている期間、検索、使い方、データ更新</dd>
+<dt>左のメニュー</dt><dd>メーカーまたはカテゴリを選ぶところ。選んだ期間全体の合計と、Excel・カタログPDFのボタンもここにあります</dd>
+<dt>絞り込みの帯</dt><dd>期間、店舗、個数順／金額順、前年比較、ヒートマップ</dd>
+<dt>数字</dt><dd>個数、税抜金額、仕入金額（概算）、SKU 数。個数と金額の横の「+8%」「−4%」は、前年と比べた増減です</dd>
+<dt>商品の棚</dt><dd>売れ筋の上位10点</dd>
+<dt>販売推移・店舗別の内訳</dt><dd>月ごとの動きと、どの店舗で売れているか</dd>
+<dt>ランキング</dt><dd>商品の一覧。表と画像を切り替えられます</dd></dl>
+<h3>最初の画面は「全商品 TOP100」</h3>
+<p>全商品の上位100点です。金額順にしているときは金額の上位100点になります。上の数字は全商品の合計です。左のメニューのいちばん上を押すと、いつでもここに戻れます。</p>
+<p>自分で読み直したときは、全商品 TOP100・1年・すべての店舗に戻ります。アプリが新しい版に自動で切り替わったときは、見ていたメーカー（カテゴリ）と期間のままです。</p>
+</section>
+<section>
+<h2 id="period">期間と店舗をしぼる</h2>
+<p>「1ヶ月」「半年」「1年」「2年」「3年」「全期間」は、最新の販売日からさかのぼった期間です。日付の欄で、好きな期間も指定できます。店舗はプルダウンから選びます。</p>
+<p>1年以外の期間や店舗を選んでいる間は、数字の上に「絞り込み中」の帯が出ます。「1年・すべての店舗に戻す」を押すと元に戻ります。数字が少ないと感じたら、まずこの帯を見てください。</p>
+</section>
+<section>
+<h2 id="category">メーカー・カテゴリを選ぶ</h2>
+<p>左のメニューの上で「メーカー別」「カテゴリ別」を切り替えます。横の線の長さは、売れた数の多さです。</p>
+<ul><li><b>メーカー別</b>：メーカーを押すと、そのメーカーの商品がカテゴリごとに並びます。見出しの横に掛け率が出ます</li><li><b>カテゴリ別</b>：右端の矢印を押すと、中の小さなカテゴリが開きます</li></ul>
+<p>全商品 TOP100 では、表の右上で「メーカー」の列と「カテゴリ」の列を切り替えられます。表の中の長いメーカー名は略称です（8000000works は 8mw）。カーソルを合わせると正式な名前が出ます。</p>
+<div class="note"><p>同じ商品番号の商品は、店舗が違っても1つにまとめています。商品名は楽天市場店の新しい表記にそろえています。</p></div>
+</section>
+<section>
+<h2 id="shelf">商品の棚を見る</h2>
+<p>いま見ているメーカー（カテゴリ）の上位10点が、画像で並びます。順位が上の商品ほど大きく見えます。商品を押すと詳しい画面が開きます。</p>
+<ul><li><b>売れ筋</b>：選んだ期間の個数（金額順のときは金額）が多い順</li><li><b>伸びている</b>：直近28日の個数が、その前の28日より増えた商品を、増えた数の多い順に出します。上の期間ボタンに関わらず、いつも最新の28日を見ます（店舗の選択には従います）</li></ul>
+</section>
+<section>
+<h2 id="list">ランキングを見る</h2>
+<figure><img src="manual/table.webp" alt="メーカーを選んだ表。前年比較を入れたところ" loading="lazy"><figcaption>メーカーを選んだ表。前年比較を入れたところ</figcaption></figure>
+<p>「個数順／金額順」で順位の基準が変わります。表の見出し（商品番号、税抜単価、個数、合計金額など）を押すと、その列で並べ替えます。もう一度押すと逆順になります。並べ替えても、順位は個数（金額）の順位のままです。</p>
+<p>「売上比」の棒は、金額が全体の何%かと、その多さを表します。列の幅は、見出しの右端を引っ張ると変えられます。右端を2回押すと元に戻ります。</p>
+<h3>画像で並べる</h3>
+<figure><img src="manual/grid.webp" alt="「画像」に切り替えたところ" loading="lazy"><figcaption>「画像」に切り替えたところ</figcaption></figure>
+<p>右上の「表／画像」で切り替えます。順位・個数・金額は表と同じです。どちらで見ていたかは、次に開いたときも残ります。</p>
+<h3>画像を大きく見る</h3>
+<p>表の画像にカーソルを合わせると横に大きく出ます。押すと画面いっぱいに広がり、もう一度押すと閉じます。スマホでは、画像を押したまま下になぞると大きく出ます。</p>
+<h3>まとめて合計する</h3>
+<p>表の行を上から下へドラッグすると、選んだ商品の種数・個数・金額の合計が画面の下に出ます。カテゴリの見出しを押すと、その中の合計と、全商品の24か月の小さなグラフがまとめて出ます。もう一度押すと閉じます。</p>
+</section>
+<section>
+<h2 id="detail">商品の詳しい画面</h2>
+<figure><img src="manual/detail.webp" alt="商品名や棚の商品を押すと、右側に開きます" loading="lazy"><figcaption>商品名や棚の商品を押すと、右側に開きます</figcaption></figure>
+<ul><li>選んだ期間の個数と金額、税抜単価</li><li>月ごとの販売数（直近12か月・全店舗）。灰色の棒は1年前です</li><li>店舗別の個数</li><li>最初と最後に売れた日、60日以上売れていない期間（長期欠品）</li><li>楽天市場の商品ページへのリンク（表の商品番号からも開けます）</li></ul>
+<p>右上の矢印か、キーボードの <kbd>←</kbd> <kbd>→</kbd> で前後の商品に移れます。<kbd>Esc</kbd> か、外側を押すと閉じます。</p>
+<div class="note"><p>長期欠品は、販売データで売れていない日が続いた期間から出しています。もともとあまり売れない商品の自然な空きも含まれます。最後に売れた日より後は、販売終了と区別がつかないので出しません。</p></div>
+</section>
+<section>
+<h2 id="compare">前年と比べる</h2>
+<p>「前年比較」を入れると、表に「前年」の個数と増減が出ます。前年に売れていなかった商品は「NEW」です。数字の横の増減は、いつも出ています。</p>
+<dl><dt>1年以内の期間</dt><dd>1年前の同じ期間と比べます</dd><dt>1年を超える期間</dt><dd>最後の日から1年ずつ区切り、直近1年を、その前の1年と比べます。数字の下に「前年比は直近1年」と出ます</dd></dl>
+<p>上の数字の増減は、前年にそのメーカー（カテゴリ）で売れた全商品の合計と比べたものです。いまは売れていない商品の分も含みます。</p>
+<h3>ヒートマップ</h3><p>「ヒートマップ」を入れると、多く売れた商品ほど個数のマスが濃くなります。</p>
+</section>
+<section>
+<h2 id="trend">販売推移と店舗別の内訳</h2>
+<p>色の付いた棒が今期、後ろの灰色の棒が前年です。灰色が見えている月は、前年に届いていません。カーソルを合わせる（スマホは触れる）と、その月の数字と増減が出ます。</p>
+<ul><li>月の棒を押すと、その月だけに絞り込み、日ごとのグラフになります。「期間を戻す」で元に戻ります</li><li>期間が約2か月以内のときは、日ごとに出ます</li><li>「2年」「3年」「全期間」では、前年の灰色の棒は出ません</li></ul>
+<p>「店舗別の内訳」は、売れている店舗から順に並びます。店舗を押すとその店舗だけに絞り込み、もう一度押すと戻ります。店舗で絞り込んでいる間も、内訳は全店舗の割合のままです。店舗の色は、自社商品と仕入れ商品で同じです。</p>
+<p>どちらも、見出しを押すとたためます。</p>
+</section>
+<section>
+<h2 id="search">検索する</h2>
+<p>上の検索欄に入れると、すぐに結果が出ます。キーボードの <kbd>/</kbd> を押すと、検索欄に移れます。</p>
+<ul><li>商品名・色やデザインの名前・商品番号・メーカー名で探せます</li><li>日本語と英語、ひらがな・カタカナ・漢字はまとめて探します（「猫」で cat やネコも出ます）</li><li>スペースで区切ると、すべての言葉を含む商品だけになります</li><li>言葉の前に「-」を付けると、その言葉を含む商品を除きます（例：<b>猫 -ポーチ</b>）</li><li>「干支」と入れると、干支の動物の商品が出ます</li></ul>
+<p>結果はカテゴリごとに分かれ、順位はそのカテゴリの中の順位です。探すのは、選んだ期間に売れた商品です。見つからないときは「全期間」にしてみてください。</p>
+<p>検索欄を押すと、「よく使う検索ワード」と「最近の検索」が出ます。</p><div class="note"><p>商品名から省いた「受注生産」「オーダーメイド」などの言葉でも、検索すると出ます。</p></div>
+</section>
+<section>
+<h2 id="excel">Excelに書き出す</h2>
+<ol><li>左のメニューで、書き出したいメーカーやカテゴリにチェックを入れます</li><li>左下の「Excel」を押します</li></ol>
+<p>メーカー別のときはメーカーとカテゴリごと、カテゴリ別のときはカテゴリごとに、シートが分かれます。上位3点には色が付き、並べ替えと絞り込みもすぐ使えます。「前年比較」を入れてから書き出すと、前年の数字も入ります。</p>
+</section>
+<section>
+<h2 id="catalog">カタログPDFを作る</h2>
+<p>商品画像付きのカタログを、A4横のPDFにできます。出し方は3つあります。</p>
+<ul><li><b>チェックしたもの</b>：左のメニューでチェックを入れて、左下の「カタログPDF」</li><li><b>いま見ているメーカー（カテゴリ）</b>：表の右上の「カタログPDF」</li><li><b>検索結果</b>：結果の右上の「検索結果をカタログPDF」</li></ul>
+<p>確認の画面が出たら「PDF保存（印刷）」を押し、「PDFとして保存」を選びます。用紙は A4、「背景のグラフィック」はオンにしてください。画像を読み込んでいる間は、ボタンを押せません。</p>
+<p>カードは商品番号順に並び、左上の数字は見出しの中での順位です。見出しごとに TOP10 の表が付きます。期間と店舗は、画面で選んでいるものが使われます。</p>
+</section>
+<section>
+<h2 id="update">販売データを追加する</h2>
+<ol><li>「データ更新」を押します</li><li>ファイル（.xlsx か .csv）を入れます</li><li>件数が出たら完了です。ランキングにすぐ反映されます</li></ol>
+<p>1行目の見出しは「店舗／出荷日／商品名／項目・選択肢／商品番号／税抜単価／数量／小計（税抜）／メーカー／掛け率」です。文字化けを避けるため、.xlsx をおすすめします。商品名の整理、商品番号の統一、カテゴリ分けは自動で行います。</p>
+<div class="note"><p>ここで追加したデータは、その端末の中だけに保存されます。ほかの人の画面には出ません。</p></div>
+</section>
+<section>
+<h2 id="mobile">スマホ・タブレットで使う</h2>
+<div class="ph"><figure><img src="manual/ph1.webp" alt="開いた画面" loading="lazy"><figcaption>開いた画面</figcaption></figure><figure><img src="manual/ph2.webp" alt="商品は1件ずつカードで出ます" loading="lazy"><figcaption>商品は1件ずつカードで出ます</figcaption></figure><figure><img src="manual/ph3.webp" alt="☰ で左のメニュー" loading="lazy"><figcaption>☰ で左のメニュー</figcaption></figure><figure><img src="manual/ph4.webp" alt="商品の詳しい画面" loading="lazy"><figcaption>商品の詳しい画面</figcaption></figure></div>
+<ul><li>縦に持つとカード、横に持つと表で出ます。並べ替えは、一覧の上のボタンで行います</li><li>日付・前年比較・ヒートマップは、店舗の横の <b>しぼり込みの印</b> を押すと出ます</li><li>左のメニューは、☰ か、画面の左端・右端から内側へなぞると開きます。外側を押すと閉じます</li><li>右上の印を押すと、メニューの帯が画面の下に移ります。片手で使うときに便利です。もう一度押すと上に戻ります</li><li>使い方とデータ更新は、左のメニューの下にあります</li></ul>
+<h3>最新の状態にする</h3>
+<p>スマホでは、一番上で画面を下に引っ張り、「離して更新」に変わったら（約1秒）指を離します。画像やグラフの上から引っ張ったときは動きません。</p>
+<h3>ホーム画面に追加する</h3>
+<p>ホーム画面から開くと、画面いっぱいに使えます。iPhone は Safari の共有ボタンから「ホーム画面に追加」、Android は Chrome の右上のメニューから「ホーム画面に追加」を選びます。</p>
+</section>
+<section>
+<h2 id="faq">困ったとき</h2>
+<dl><dt>数字が少ない</dt><dd>「絞り込み中」の帯が出ていないか見てください。「1年・すべての店舗に戻す」で元に戻ります</dd>
+<dt>検索しても出ない</dt><dd>選んだ期間に売れた商品だけが出ます。「全期間」にしてみてください</dd>
+<dt>前年が「-」になる</dt><dd>1年前の同じ期間にも、いまの期間にも比べる販売がない商品です</dd>
+<dt>画像が出ない商品がある</dt><dd>まだ画像が登録されていない商品です</dd>
+<dt>前と違う画面になった</dt><dd>並び順、前年比較、表／画像などの選び方は、端末ごとに覚えています。ブラウザとホーム画面では別々です</dd></dl>
+</section>
+</main>
 </div>
-
-<footer>EL COMMUN ／ EC事業部 販売データ：仕入れ商品 使い方マニュアル</footer>
-
 </body>
 </html>
