@@ -37,6 +37,10 @@ const UI=(()=>{
     cls=cls||'prev'; return `<span class="${cls} ${cls}-${k}">${d>0?'+':d<0?'−':'±'}${Math.abs(d).toLocaleString()}%</span>`;
   }
 
+  // 画面に出す店舗名。販売データの Shopify・Qoo10 には「店」が無いので、表示のときだけ付けてほかの店舗とそろえる（データと集計は元の名前のまま）
+  const STORE_NAME={'EL COMMUN Shopify':'EL COMMUN Shopify店','EL COMMUN Qoo10':'EL COMMUN Qoo10店'};
+  const storeName=n=>STORE_NAME[n]||n;
+
   // ── 今期・前期の比較グラフ（詳細パネル用。販売推移と同じ描き方） ──
   function miniChart(keys,cur,prev,w){
     const series=[{key:'cur',label:'この1年',points:cur}];
@@ -146,7 +150,7 @@ const UI=(()=>{
       <div class="dt-sec"><h3>月ごとの販売数</h3><p>${tcFmtKey(p.keys[0])}〜${tcFmtKey(p.keys[11])}　${p.cur.reduce((a,b)=>a+b,0).toLocaleString()}個（全店舗）</p>
         <div class="dt-chart" id="dt-chart"></div>
         <div class="tc-legend"><span class="tc-lg"><i></i>この1年</span>${p.prev?`<span class="tc-lg"><i class="pv"></i>${x(p.prev.label)} ${p.prev.points.reduce((a,b)=>a+b,0).toLocaleString()}個</span>`:''}</div></div>
-      <div class="dt-sec"><h3>店舗別の個数</h3><p>${x(p.period)}</p>${p.stores.length?`<div class="dt-st">${p.stores.map(r=>`<span>${x(r.store)}</span><i style="width:${(r.qty/max*100).toFixed(1)}%;background:${storeColor(r.store)}"></i><span><b>${r.qty.toLocaleString()}</b>個 ${(r.qty/(tot||1)*100).toFixed(0)}%</span>`).join('')}</div>`:'<p>販売がありません</p>'}</div>
+      <div class="dt-sec"><h3>店舗別の個数</h3><p>${x(p.period)}</p>${p.stores.length?`<div class="dt-st">${p.stores.map(r=>`<span>${x(storeName(r.store))}</span><i style="width:${(r.qty/max*100).toFixed(1)}%;background:${storeColor(r.store)}"></i><span><b>${r.qty.toLocaleString()}</b>個 ${(r.qty/(tot||1)*100).toFixed(0)}%</span>`).join('')}</div>`:'<p>販売がありません</p>'}</div>
       <div class="dt-sec dt-hist"><h3>販売の記録</h3>${p.history}</div>
       ${p.url?`<div class="dt-act"><a class="pdf-mini" href="${x(p.url)}" target="rakuten_item">${ic('link')}楽天市場の商品ページを開く</a></div>`:''}`;
     sc.scrollTop=0;
@@ -199,7 +203,7 @@ const UI=(()=>{
   }
   // Esc で閉じる順番は各アプリの処理に任せる。閉じるものがあれば true
   const escClose=()=>{if(!$('dt').classList.contains('open'))return false;closeDetail();return true;};
-  return {ic,disp,delta,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
+  return {ic,disp,delta,storeName,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
 })();
 
 // 表の小さな画像を押したとき（画像で並べているときは、行ごと詳細を開くので何もしない）
@@ -297,7 +301,7 @@ function stackSvg(segs,total,W,H){
   let x0=0,out='';
   segs.forEach(s=>{
     const w=Math.max(2,avail*(s.value/total));
-    out+=`<rect class="sp-seg" data-store="${x(s.label)}" x="${Math.round(x0)}" y="0" width="${Math.round(w)}" height="${H}" rx="2" fill="${s.color}"><title>${x(s.label+' '+(s.value/total*100).toFixed(1)+'%')}</title></rect>`;
+    out+=`<rect class="sp-seg" data-store="${x(s.label)}" x="${Math.round(x0)}" y="0" width="${Math.round(w)}" height="${H}" rx="2" fill="${s.color}"><title>${x(UI.storeName(s.label)+' '+(s.value/total*100).toFixed(1)+'%')}</title></rect>`;
     x0+=w+G;
   });
   return `<svg class="sp-bar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="店舗別の構成比">${out}</svg>`;
@@ -318,7 +322,7 @@ function splitHtml(rows,total,mi,selected,W){
   const segs=rows.map(r=>({label:r.store,value:mi?r.amount:r.qty,color:storeColor(r.store)}));
   return stackSvg(segs,total,W,18)+'<table class="sp-tbl"><tbody>'+rows.map(r=>{
     const v=mi?r.amount:r.qty;
-    return `<tr class="${selected===r.store?'sp-you':''}" data-store="${x(r.store)}" title="${x(r.store)}"><td class="sp-name"><i class="sp-dot" style="background:${storeColor(r.store)}"></i>${x(r.store)}</td>`
+    return `<tr class="${selected===r.store?'sp-you':''}" data-store="${x(r.store)}" title="${x(UI.storeName(r.store))}"><td class="sp-name"><i class="sp-dot" style="background:${storeColor(r.store)}"></i>${x(UI.storeName(r.store))}</td>`
       +`<td class="sp-num">${r.qty.toLocaleString()}個</td><td class="sp-num">¥${Math.round(r.amount).toLocaleString()}</td><td class="sp-pct">${(v/total*100).toFixed(1)}%</td></tr>`;
   }).join('')+'</tbody></table>';
 }
