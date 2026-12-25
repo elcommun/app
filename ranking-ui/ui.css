@@ -190,7 +190,7 @@ select.fsel{width:164px;padding-right:6px}
 
 /* ── 販売推移／店舗別の内訳 ── */
 .panels{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px;margin-bottom:30px}
-@media(min-width:1160px){.panels:has(#split-panel[open]):has(#trend-panel[open]){grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}}
+@media(min-width:1280px){.panels:has(#split-panel[open]):has(#trend-panel[open]){grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}}
 .tc-panel,.sp-panel{border-top:1px solid var(--border);min-width:0}
 .tc-head{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;-webkit-user-select:none;user-select:none}
 .tc-head::-webkit-details-marker{display:none}
@@ -231,8 +231,9 @@ details[open]>.tc-head::before{transform:rotate(45deg) translate(-2px,-2px)}
 .sp-tbl tr{cursor:pointer}
 .sp-tbl tr:hover td{background:var(--hover)}
 .sp-tbl tr.sp-you td{background:var(--ac-soft);font-weight:650}
-.sp-tbl td.sp-name{padding-left:2px;width:99%;max-width:0;overflow:hidden;text-overflow:ellipsis}
-.sp-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+/* 店舗名は省略しない。入りきらないときは「EL COMMUN」のあとで折り返す */
+.sp-tbl td.sp-name{position:relative;padding-left:20px;width:99%;white-space:normal;word-break:keep-all;line-height:1.45}
+.sp-dot{position:absolute;left:2px;top:11px;width:10px;height:10px;border-radius:2px}
 .sp-num{text-align:right}
 .sp-pct{text-align:right;color:var(--ink3)}
 
@@ -384,7 +385,8 @@ details[open]>.tc-head::before{transform:rotate(45deg) translate(-2px,-2px)}
 .dt-chart{position:relative;margin-top:8px}
 .dt-st{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:8px 12px;align-items:center;margin-top:10px;font-size:13px}
 .dt-st i{display:block;height:8px;border-radius:2px;min-width:2px}
-.dt-st span:nth-child(3n){text-align:right}
+.dt-st span:nth-child(3n){text-align:right;white-space:nowrap}
+.dt-st span:nth-child(3n+1){word-break:keep-all;line-height:1.45}
 .dt-hist{font-size:13px;line-height:1.8}
 .dt-hist .sp-out{margin-top:8px}
 .dt-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
