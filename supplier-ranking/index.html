@@ -12,479 +12,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#2B6CB0">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<link rel="stylesheet" href="../fonts/hanken-grotesk.css">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=1">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --ink:#2d2926;--ink2:#44403c;--ink3:#78716c;--ink4:#a8a29e;
-  --paper:#faf8f4;--paper2:#f5f1ea;--white:#fff;--border:#e7e2da;--border2:#f0ece5;
-  --accent:#2B6CB0;--accent-lt:#eaf2fb;
-  --green:#3a6b52;--green-lt:#edf5f0;
-  --red:#b85c3c;--red-lt:#fdf2ee;
-  --line:#e0dbd5;
-  --up:var(--green);--down:var(--red);--danger:#c0392b;--th-bg:#f0ece8;--th-ink:#5a4540;--hover:#fdf9f4;
-  --r1:var(--accent);--r2:#888;--r3:#a07040;--accent-hi:#8ec6f5;
-  --radius:10px;--radius-sm:6px;--shadow-sm:0 2px 12px rgba(28,25,23,.04);--shadow-md:0 6px 24px rgba(0,0,0,.35);
-  --sb:220px;--hh:56px;
-  /* 店舗別内訳の配色（色覚多様性を考慮した検証済みパレット。2アプリで同じ店舗＝同じ色） */
-  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#4a3aa7;
-}
-html{scroll-behavior:smooth}
-body{font-family:'Hiragino Kaku Gothic Pro','Meiryo',sans-serif;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.6;min-height:100vh}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hdr :focus-visible{outline-color:#fff}
-/* Header */
-.hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);background:#2d2926;display:flex;align-items:center;padding:0 18px;gap:12px;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.hd-logo{font-size:15px;font-weight:700;color:#fff;letter-spacing:.04em;white-space:nowrap;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
-.hd-title-box{min-width:0}
-.hd-sub{font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.1em;text-transform:uppercase}
-.hd-sep{width:1px;height:18px;background:rgba(255,255,255,.12);flex-shrink:0}
-.hd-date{font-size:11px;color:rgba(255,255,255,.45);white-space:nowrap}
-.hd-date b{color:rgba(255,255,255,.85);font-weight:600}
-.hd-spacer{flex:1}
-.search-wrap{position:relative}
-.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.35);font-size:12px;pointer-events:none}
-#hd-search{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;color:#fff;padding:6px 28px 6px 30px;font-size:12px;width:230px;outline:none;font-family:inherit;transition:border-color .2s,background .2s}
-/* PCの広い画面では検索窓を広げ、窓内の案内（-語 で除外）が全部見えるようにする（2026-12-01 ユーザー指示） */
-@media(min-width:1200px){#hd-search{width:360px}}
-#hd-search::placeholder{color:rgba(255,255,255,.3)}
-#hd-search:focus{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
-#hd-search-clear{display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:18px;height:18px;line-height:16px;text-align:center;padding:0;border:none;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
-#hd-search-clear:hover{background:rgba(255,255,255,.45)}
-.search-wrap.has-text #hd-search-clear{display:block}
-/* 検索窓をタップしたときの候補（よく使う検索ワード・最近の検索）。自社商品アプリと同じ作り */
-.hd-suggest{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:5;min-width:270px;max-width:min(92vw,360px);box-sizing:border-box;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px 12px}
-.hd-suggest.show{display:block}
-.hd-suggest .hs-t{font-size:10px;font-weight:700;color:var(--ink4);letter-spacing:.06em;margin:0 0 6px}
-.hd-suggest .hs-t.hs-t2{margin-top:10px}
-.hd-suggest .hs-chips{display:flex;flex-wrap:wrap;gap:6px}
-.hd-suggest .hs-chip{font:inherit;font-size:13px;line-height:1.2;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hd-suggest .hs-chip:hover,.hd-suggest .hs-chip:active{border-color:var(--accent);color:var(--accent);background:var(--accent-lt)}
-.hd-suggest .hs-recent{background:#fff}
-@media(max-width:600px){
-  .search-wrap .hd-suggest{position:fixed;left:10px;right:10px;top:calc(var(--hh) + 6px);bottom:auto;min-width:0;max-width:none}
-  body.hd-bottom .search-wrap .hd-suggest{top:auto;bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px) + 6px)}
-}
-.hd-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;white-space:nowrap}
-.hd-btn:hover{background:rgba(255,255,255,.2);color:#fff}
-a.hd-link{text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;background:#E85D26;border-color:#E85D26;color:#fff}
-a.hd-link:hover{background:#d14e1b;border-color:#d14e1b;color:#fff}
-a.hd-manual{text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0}
-/* Modal */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:none;align-items:center;justify-content:center}
-.modal-bg.show{display:flex}
-.modal{background:var(--white);border-radius:14px;padding:32px 36px;max-width:480px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto}
-.modal-title{font-size:17px;font-weight:700;margin-bottom:5px}
-.modal-desc{font-size:12px;color:var(--ink3);margin-bottom:20px;line-height:1.65}
-.dz{border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:12px}
-.dz:hover,.dz.over{border-color:var(--accent);background:var(--accent-lt)}
-.dz.done{border-color:var(--green);background:var(--green-lt);border-style:solid}
-.dz-icon{font-size:22px;margin-bottom:4px}
-.dz-lbl{font-size:12px;font-weight:600}
-.dz-hint{font-size:10px;color:var(--ink4);margin-top:3px}
-.dz-files{margin-top:6px;font-size:11px;color:var(--green);text-align:left}
-input[type=file]{display:none}
-.mn{font-size:12px;padding:9px 12px;border-radius:6px;margin-bottom:12px;display:none}
-.mn.show{display:block}
-.mn.ok{background:var(--green-lt);color:#2d5540;border:1px solid #b4d4c4}
-.mn.err{background:var(--red-lt);color:#8a3820;border:1px solid #e0beb0}
-.modal-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-.modal-reset{font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;padding:4px 8px;text-decoration:underline;margin-right:auto}
-.modal-reset:hover{opacity:.7}
-.btn-cancel{background:transparent;border:1.5px solid var(--border);color:var(--ink3);padding:8px 18px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;transition:border-color .15s}
-.btn-cancel:hover{border-color:var(--ink3);color:var(--ink)}
-.modal-sec{border-top:1px solid var(--border);margin:14px 0 6px;padding-top:10px;font-size:11px;color:var(--ink3);line-height:1.8}
-.modal-sec code{background:var(--paper2);padding:1px 4px;border-radius:3px;font-size:10px}
-/* Layout */
-.layout{display:flex;padding-top:var(--hh)}
-.sb{width:var(--sb);flex-shrink:0;position:fixed;top:var(--hh);bottom:0;left:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column}
-.sb-resize{width:5px;cursor:col-resize;position:fixed;top:var(--hh);bottom:0;left:var(--sb);z-index:170;transition:background .15s}
-.sb-resize:hover,.sb-resize.dragging{background:var(--accent);opacity:.45}
-@media(max-width:900px) and (orientation:portrait){.sb-resize{display:none}}
-.sb::-webkit-scrollbar{width:4px}
-.sb::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
-.sb-hd{padding:12px 12px 10px;border-bottom:1px solid var(--border2)}
-.sb-total{font-size:11px;color:var(--ink3);line-height:1.6}
-.sb-total b{color:var(--ink2);font-weight:700}
-.sb-flt{padding:10px 12px;border-bottom:1px solid var(--border2);display:flex;flex-direction:column;gap:0}
-.sb-flt-sec{padding:10px 0;border-bottom:1px solid var(--border2)}
-.sb-flt-sec:last-child{border-bottom:none}
-.sb-flt-lbl{font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:8px;letter-spacing:.02em}
-.sb-flt-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
-.sb-chip{display:inline-block;background:#2d2926;color:#fff;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:.03em;flex-shrink:0}
-.fsel{width:100%;height:29px;padding:0 7px;border:1px solid var(--border);border-radius:5px;font-size:11px;color:var(--ink);background:var(--white);outline:none;font-family:inherit;transition:border-color .15s}
-.fsel:focus{border-color:var(--accent)}
-.qbtn{flex:1;padding:3px 2px;white-space:nowrap;font-size:10px;background:var(--white);border:1px solid var(--border);border-radius:4px;color:var(--ink3);cursor:pointer;line-height:1.4;font-family:inherit;transition:background .15s,color .15s,border-color .15s}
-.qbtn:hover{border-color:var(--accent);color:var(--accent)}
-.qbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.sb-tog{padding:7px 11px;border-bottom:1px solid var(--border2);display:flex;gap:4px}
-.sb-tbtn{flex:1;padding:5px 4px;border:1px solid var(--border);border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;background:var(--white);color:var(--ink3);transition:all .15s;text-align:center}
-.sb-tbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-/* 排他的な選択（個数順｜金額順、メーカー別｜カテゴリ別）はセグメントコントロールとして結合表示 */
-.sb-tog.seg{gap:0}
-.sb-tog.seg .sb-tbtn{border-radius:0;border-right-width:0}
-.sb-tog.seg .sb-tbtn:first-child{border-radius:5px 0 0 5px}
-.sb-tog.seg .sb-tbtn:last-child{border-radius:0 5px 5px 0;border-right-width:1px}
-/* 独立したON/OFF（前年比較・ヒートマップ）はチェック印付き */
-#tog-cmp.on::before,#tog-heat.on::before{content:'✓ '}
-.sb-list{flex:1;padding:5px 0}
-.sbi{display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;transition:background .1s;border-left:3px solid transparent;position:relative}
-.sbi:hover{background:var(--accent-lt)}
-.sbi.active{background:var(--accent-lt);border-left-color:var(--accent)}
-.sbi-name{flex:1;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbi.active .sbi-name{color:var(--ink);font-weight:600}
-.sbi-badge{font-size:10px;font-weight:700;color:var(--ink4);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
-.sbi.active .sbi-badge{color:var(--accent)}
-.sbi-bar{position:absolute;bottom:0;left:17px;right:14px;height:2px;background:var(--border2);border-radius:1px}
-.sbi-bar-fill{height:100%;background:var(--accent);border-radius:1px;opacity:.5;transition:width .3s}
-.sbi-all{border-bottom:1px solid var(--border2);margin-bottom:2px;padding-bottom:9px}
-.sbi-chev{font-size:9px;color:var(--ink4);padding:0 2px;flex-shrink:0}
-.sbi-sub{padding-left:26px;font-size:11px}
-.sbi-sub .sbi-bar{left:31px}
-.sbi-chk{margin:0 4px 0 0;cursor:pointer;flex-shrink:0;accent-color:var(--accent)}
-.sb-export{padding:8px;border-top:1px solid var(--border2)}
-.sb-update-mobile{display:none;padding:8px;border-top:1px solid var(--border2)}
-.btn-block{display:block;width:100%;text-align:center;padding:7px 8px;border:none;border-radius:var(--radius-sm);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .2s}
-.btn-block:disabled{opacity:.4;cursor:default}
-.btn-export{background:var(--accent)}
-.btn-ghost{background:var(--white);color:var(--ink2);border:1px solid var(--border)}
-/* Main */
-.main{margin-left:var(--sb);flex:1;padding:22px 26px 60px;min-width:0}
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
-.flt-note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-10px 0 14px;padding:7px 10px;font-size:12px;line-height:1.5;color:#3a2a20;background:#fff3ea;border-left:3px solid #E85D26;border-radius:6px}
-.flt-note[hidden]{display:none}
-.flt-note button{font:inherit;font-weight:700;color:#E85D26;background:#fff;border:1px solid #E85D26;border-radius:999px;padding:2px 10px;cursor:pointer}
-.kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden}
-.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);opacity:.28}
-.kpi-v{font-size:19px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:4px;letter-spacing:-.02em}
-.kpi-l{font-size:10px;font-weight:700;color:var(--ink4);letter-spacing:.08em;text-transform:uppercase}
-.kpi-cmp-note{font-weight:500;letter-spacing:0;margin-left:3px}
-.cat-hd{display:flex;align-items:baseline;gap:11px;margin-bottom:14px;flex-wrap:wrap}
-.cat-name{font-size:21px;font-weight:700}
-.cat-rate{font-size:11px;color:var(--ink3);background:var(--paper2);border-radius:5px;padding:2px 8px}
-.cat-stats{display:flex;gap:13px;flex-wrap:wrap}
-.cs{font-size:12px;color:var(--ink3)}
-.cs b{color:var(--ink2);font-weight:700}
-.sort-lbl{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
-.col-tog{display:flex;gap:4px}
-.col-tbtn{padding:4px 10px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:var(--white);color:var(--ink3);transition:all .15s}
-.col-tbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.tw{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:clip;box-shadow:var(--shadow-sm)}
-/* 表が枠より本当に広い場合（比較ON時の中間幅など）だけ横スクロールにする（fillRemainingWidth が付与） */
-.tw.tw-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-/* 横スクロール枠は縦方向の固定基準にもなるため、列見出しはヘッダーの高さ分ではなく枠の上端に置く（PC幅で見出しが1行目に重なっていた） */
-.tw.tw-scroll .tbl thead{top:0}
-.tbl{width:auto;border-collapse:collapse;table-layout:fixed}
-.tbl td{overflow:hidden}
-.tbl thead{position:sticky;top:var(--hh);z-index:10;box-shadow:0 1px 0 var(--line)}
-.tbl th{position:relative;background:var(--th-bg);color:var(--th-ink);padding:10px 13px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th-sort{cursor:pointer;user-select:none}.th-sort:hover{color:#2d2926}.sort-ind{margin-left:3px;font-size:9px;opacity:.7}
-.tbl th:last-child{border-right:none}
-.col-rsz{position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2;touch-action:none}
-.col-rsz:hover,.col-rsz.on{background:var(--accent);opacity:.45}
-.tbl td{padding:8px 13px;border-bottom:1px solid var(--border2);vertical-align:middle}
-.tbl tr:last-child td{border-bottom:none}
-.tbl tr:hover td{background:var(--hover)}
-.tbl tr[data-qty]:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-.num{text-align:right;font-variant-numeric:tabular-nums;font-family:'SF Mono','Menlo',monospace;white-space:nowrap}
-.cc{font-size:11px;color:var(--ink3);font-family:'SF Mono','Menlo',monospace;white-space:nowrap}
-.m-price{display:none}   /* スマホ（≤600px）のカードでだけ、単価の列の代わりに品番の隣へ出す */
-.code-link{color:var(--accent);text-decoration:none}
-.code-link:hover{text-decoration:underline}
-.rank-col{text-align:center}
-.tag-col{text-align:center}
-td.tag-col{text-align:left}
-.hide-tag .tag-col{display:none}
-.cat-col{text-align:center;display:none}
-td.cat-col{text-align:left}
-.show-catcol .cat-col{display:table-cell}
-.nc .nc-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
-.nc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-width:0;max-width:100%}
-.nc .nm.nm-expand{white-space:normal;overflow:visible;text-overflow:clip;flex-basis:100%}
-.nc .var{color:var(--ink3);white-space:nowrap}
-.nc .sale-period{flex-basis:100%;color:var(--ink4);font-size:11px}
-.sale-period .spark{display:block;margin-top:4px;max-width:100%;height:auto}
-.sale-period .sp-out{margin-top:4px;color:#a0522d;line-height:1.5}
-.sale-period .sp-out-h{font-weight:700}
-.sale-period .sp-out .nw{white-space:nowrap}
-.spark-cap{font-size:10px;color:var(--ink4);margin-top:1px}
-.nc .nm::after{content:' ▾';font-size:9px;color:var(--ink4)}
-.nc .nm.nm-expand::after{content:' ▴'}
-/* スマホ用並び替えチップ（≤600pxのカード表示でのみ表示） */
-.m-sort{display:none;gap:6px;margin:0 0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-.m-chip{flex:0 0 auto;padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--white);font-size:11px;font-weight:600;color:var(--ink3);font-family:inherit;cursor:pointer;white-space:nowrap}
-.m-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.m-ind{margin-left:2px;font-size:9px}
-.cmp-col{display:none}
-.show-cmp .cmp-col{display:table-cell}
-@media(max-width:1180px){.rate-col{display:none}}
-@media(max-width:980px){.amt-col{display:none}}
-.cmp-up{color:var(--green)}
-.cmp-down{color:var(--red)}
-.cmp-new{color:var(--accent);font-size:11px}
-.rn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-.r1{background:var(--r1);color:#fff}
-.r2{background:var(--r2);color:#fff}
-.r3{background:var(--r3);color:#fff}
-.ro{color:var(--ink4);font-size:11px}
-.bb{height:6px;background:var(--border2);border-radius:3px;overflow:hidden;width:84px}
-.bf{height:100%;background:var(--accent);border-radius:3px;opacity:.65}
-.ct{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--accent-lt);color:var(--accent);margin-right:5px;white-space:nowrap}
-.empty{text-align:center;padding:70px 20px;color:var(--ink4)}
-.empty-icon{font-size:32px;margin-bottom:8px}
-.fmt-hdr td{background:var(--paper2);font-weight:600;font-size:11px;color:var(--ink3);padding:5px 10px;letter-spacing:.03em;border-bottom:1px solid var(--border2)}
-/* グループ見出しクリックでそのグループの合計をピル表示（クリック可能を示すホバー・選択中スタイル） */
-.fmt-hdr{cursor:pointer}
-.fmt-hdr:hover td{background:var(--accent-lt)}
-.fmt-hdr.fh-active td{background:var(--accent-lt);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(43,108,176,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* 起動時の読み込み中オーバーレイ（初回描画後に削除） */
-#boot{position:fixed;inset:0;z-index:700;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink3);font-size:13px}
-#boot .boot-logo{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.02em}
-#boot .spinner{width:22px;height:22px;border-width:3px;margin:0 8px 0 0}
-/* Responsive */
-.hd-menu{display:none;background:none;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer;padding:2px 8px;line-height:1;flex-shrink:0;margin-right:2px}
-.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:155}
-.sb-overlay.open{display:block}
-/* 行選択サマリーのピル（表の行をドラッグ選択すると種数・個数・金額の合計を表示） */
-#sel-sum{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(6px) scale(var(--ss-scale,1));transform-origin:50% 100%;background:#2d2926;color:#fff;border-radius:999px;padding:9px 20px;font-size:13px;z-index:500;box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s,transform .15s}
-#sel-sum.show{display:block;opacity:1;transform:translateX(-50%) translateY(0) scale(var(--ss-scale,1))}
-#sel-sum b{color:var(--accent-hi);font-weight:700;font-variant-numeric:tabular-nums}
-#sel-sum .ss-sep{opacity:.35;margin:0 9px}
-#sel-sum .ss-l1,#sel-sum .ss-l2{white-space:nowrap}
-/* スマホ縦などの狭い画面では「カテゴリ名・種数」と「個数・金額」の2行に折り返し、
-   文字はなるべく大きく（はみ出す場合のみ--ss-scaleでさらに縮小） */
-@media(max-width:600px){
-  #sel-sum{font-size:14px;padding:8px 18px;bottom:14px;border-radius:16px;text-align:center;line-height:1.55}
-  #sel-sum .ss-l1,#sel-sum .ss-l2{display:block}
-  #sel-sum .ss-sep-mid{display:none}
-}
-@media(max-width:768px){
-  :root{--hh:52px}
-  .sb-resize{display:none}
-  .hd-menu{display:block}
-  .hd-title-box{display:none}
-  .sb{width:min(320px,88vw);transform:translateX(-100%);transition:transform .25s ease;z-index:160;box-shadow:4px 0 24px rgba(0,0,0,.18)}
-  .sb.open{transform:translateX(0)}
-  .main{margin-left:0;padding:16px 14px 60px}
-  .kpi-row{grid-template-columns:repeat(2,1fr)}
-  .nc{max-width:160px}
-  .bb{width:56px}
-  #hd-search{width:130px}
-  .hd-btn{padding:5px 9px;font-size:10px}
-  #hd-update-btn{display:none}
-  .sb-update-mobile{display:block}
-}
-/* 販売期間（左上）は自社商品と同じく iPad mini（744〜768px）でも出し、スマホ（≤600px）と幅の狭い横持ちだけ省く */
-@media(max-width:600px){.hd-date{display:none}}
-@media(max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-width:740px){.hd-date{display:none}}
-@media(max-width:480px){
-  /* ヘッダーの余白・仕切りを詰めて ☰・検索・ボタン類・↓↑ を1行に収める */
-  .hdr{padding:0 10px;gap:8px}
-  .hd-sep,.hd-spacer{display:none}
-  .search-wrap{flex:0 1 auto;min-width:0}
-  .search-wrap #hd-search{max-width:100%}
-  #hd-search{width:100px;font-size:16px}
-  .search-wrap:focus-within{flex:1 1 auto;min-width:0}
-  .search-wrap:focus-within #hd-search{width:100%}
-  .hd-btn-ic{padding:5px 7px;font-size:13px}
-  .hd-btn-ic .lbl{display:none}
-  .kpi-row{gap:7px}
-  .cat-name{font-size:17px}
-}
-/* ── スマホ（≤600px）: 表の行をカード型に変形（<table>構造・data属性・並び替え・ピル選択はそのまま）
-   列の対応: #rank-tbl 1順位(.rank-col) 2カテゴリ(.cat-col) 3メーカー(.tag-col) 4品番(.cc) 5商品名(.nc) 6単価(.price-col) 7数量(.qty-col)
-             8前年数(.cmp-prev) 9前年比(.cmp-pct) 10売上比(.rate-col) 11小計(.amt-col)
-             #search-tbl 1順位 2メーカー(.mk-col) 3品番 4商品名 5単価 6数量 7小計 */
-@media(max-width:600px){
-  .m-sort{display:flex}
-  .sort-lbl{display:none}
-  .tbl{width:auto!important;table-layout:auto}
-  .tbl,.tbl tbody{display:block;font-size:12px}
-  .tbl thead{display:none}
-  .tbl tr{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto auto;grid-template-areas:"rk name name qty qty" "rk tag code amt amt" "rk bar bar prev pct";column-gap:8px;row-gap:3px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--border2)}
-  .tbl tr:last-child{border-bottom:none}
-  .tbl tr:hover td{background:transparent}
-  .tbl td{display:block;padding:0!important;border:0;width:auto!important;min-width:auto!important;max-width:none!important;overflow:visible;text-align:left}
-  .tbl td.rank-col{grid-area:rk}
-  .rn{width:24px;height:24px;font-size:11px}
-  .tbl td.nc{grid-area:name;min-width:0!important}
-  .nc .nc-row{flex-direction:column;align-items:stretch;gap:0}
-  .nc .nm{white-space:normal;overflow:visible;text-overflow:clip;font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;max-width:none}
-  .nc .var{font-size:10px;color:var(--ink4);white-space:normal;line-height:1.3}
-  .nc .sale-period{margin-top:2px}
-  #rank-tbl td.tag-col,#rank-tbl td.cat-col,#search-tbl td.mk-col{grid-area:tag;display:block}
-  #rank-tbl.hide-tag td.tag-col{display:none}
-  #rank-tbl td.cat-col{display:none}
-  #rank-tbl.show-catcol td.cat-col{display:block}
-  .ct{margin-right:0}
-  .tbl td.cc{grid-area:code;font-size:10px;color:var(--ink4);white-space:normal;overflow-wrap:anywhere}
-  .tbl td.qty-col{grid-area:qty;justify-self:end;font-size:15px;font-weight:700;color:var(--ink);padding:0 4px!important;border-radius:4px;text-align:right}
-  .tbl td.qty-col::after{content:'個';font-size:10px;font-weight:400;color:var(--ink3);margin-left:1px}
-  .tbl td.price-col{display:none}
-  /* 単価の列は隠したまま、品番の隣に「単価 ¥…」を出す（長いときは単価だけ次の行へ折り返す） */
-  .tbl td.cc .m-price{display:inline-block;margin-left:8px;color:var(--ink3);font-family:inherit;white-space:nowrap}
-  #rank-tbl td.amt-col,#search-tbl td.amt-col{grid-area:amt;display:block;justify-self:end;font-size:11px;color:var(--ink3);text-align:right}
-  #rank-tbl td.rate-col{grid-area:bar;display:flex;align-items:center;gap:6px}
-  .rate-col .bb{flex:1 1 auto;width:auto}
-  .rate-col>div:last-child{margin-top:0!important;font-size:10px;color:var(--ink4);white-space:nowrap}
-  /* 比較モード: 「前年 187」「+38%」/「NEW」を右下に */
-  .tbl td.cmp-col{display:none}
-  .show-cmp td.cmp-prev{display:block;grid-area:prev;justify-self:end;font-size:10px;color:var(--ink3);white-space:nowrap}
-  .show-cmp td.cmp-prev::before{content:'前年 ';color:var(--ink4)}
-  .show-cmp td.cmp-pct{display:block;grid-area:pct;justify-self:end;font-size:10px;font-weight:600;white-space:nowrap}
-  .tbl tr.fmt-hdr{display:block;padding:6px 10px}
-  .tbl tr.fmt-hdr td{display:block}
-  .tbl tr:has(td[colspan]){display:block}
-  .tbl td[colspan]{display:block}
-}
-/* ── メニューバー（ヘッダー）の上下切替: スマホ・タブレット（≤1024px またはタッチ端末）でのみ ↓/↑ ボタンを表示し、
-   body.hd-bottom のとき検索・☰ などのメニューバーを画面下に固定して片手で操作しやすくする ── */
-.hd-pos{display:none}
-@media(max-width:1024px),(hover:none) and (pointer:coarse){
-  .hd-pos{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:rgba(255,255,255,.85);font-size:15px;font-weight:700;line-height:1;padding:4px 8px;cursor:pointer;flex-shrink:0;font-family:inherit;margin-left:2px}
-  .hd-pos:hover{background:rgba(255,255,255,.2);color:#fff}
-  body.hd-bottom .hdr{top:auto;bottom:0;height:calc(var(--hh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -2px 8px rgba(0,0,0,.18)}
-  body.hd-bottom .layout{padding-top:0;padding-bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px))}
-  body.hd-bottom .sb,body.hd-bottom .sb-resize{top:0;bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px))}
-  body.hd-bottom .tbl thead{top:0}
-  body.hd-bottom #sel-sum{bottom:calc(var(--hh) + 20px + env(safe-area-inset-bottom,0px))}
-  /* 下モード: 右手の親指で操作しやすいよう ☰ を右端、検索をそのすぐ左に並べる（DOM順は変えず flex order で並べ替え） */
-  body.hd-bottom .hd-spacer{order:8}
-  body.hd-bottom .search-wrap{order:9;margin-left:auto}
-  body.hd-bottom .hd-suggest{top:auto;bottom:calc(100% + 8px)}
-  body.hd-bottom .hd-menu{order:10;margin:0 -2px 0 0;padding:6px 10px}
-}
-/* ── スマホ・タブレット: ページ全体ではなく .main だけをスクロールさせ、ブラウザのアドレスバー／タブバーの出入りで
-   画面の高さが変わるのを防ぐ。印刷には適用しない（screen 限定）。viewport-fit=cover 用のセーフエリア余白もここで指定 ── */
-@media screen and (max-width:1024px), screen and (hover:none) and (pointer:coarse){
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body{min-height:0}
-  .layout{height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-  .main{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
-  /* sticky な列見出しがスクローラーの上端に密着するよう、.main の上余白は padding ではなく ::before の空要素で取る（Chrome は padding 分だけ内側に固定してしまう） */
-  .main{padding-top:0}
-  .main::before{content:'';display:block;height:22px}
-  body.hd-bottom .main{padding-bottom:60px}
-  .tbl thead{top:0}
-  .sb{left:env(safe-area-inset-left,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-  body.hd-bottom .sb{padding-bottom:0}
-  #sel-sum{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-  .hdr{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-}
-@media screen and (max-width:768px){.main::before{height:16px}}
-@media screen and (max-width:600px){#sel-sum{bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
-@media screen and (max-width:480px){.hdr{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}}
-/* ── 販売推移グラフ／店舗別内訳パネル（仕入れ商品アプリと共通のクラス名） ── */
-#ov-block{margin-bottom:14px}
-.tc-panel,.sp-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-top:10px;overflow:hidden}
-.tc-head{list-style:none;cursor:pointer;padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2);-webkit-user-select:none;user-select:none}
-.tc-head::-webkit-details-marker{display:none}
-.tc-head::before{content:'\25B6';font-size:9px;color:var(--ink4);transition:transform .15s}
-details[open]>.tc-head::before{transform:rotate(90deg)}
-.tc-head:hover{background:var(--hover)}
-.tc-title{flex-shrink:0}
-.tc-sub{font-size:11px;font-weight:400;color:var(--ink4);margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc-ctl{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 8px}
-.tc-seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
-.tc-sbtn{background:var(--white);border:0;border-right:1px solid var(--border);color:var(--ink3);font-family:inherit;font-size:11px;padding:4px 10px;cursor:pointer;line-height:1.5}
-.tc-sbtn:last-child{border-right:0}
-.tc-sbtn.on{background:var(--accent);color:#fff;font-weight:700}
-.tc-back{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--ink2);font-family:inherit;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;line-height:1.5}
-.tc-back:hover{background:var(--hover);border-color:var(--accent);color:var(--accent)}
-.tc-body,.sp-body{position:relative;padding:0 14px 12px;overflow:hidden}
-.tc-svg{display:block;-webkit-user-select:none;user-select:none;touch-action:pan-x pan-y}
-.tc-gl{stroke:var(--border2);stroke-width:1}
-.tc-yb{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
-.tc-ylab,.tc-xlab{fill:var(--ink4);font-size:10px;font-family:inherit}
-.tc-cursor{stroke:var(--ink4);stroke-width:1}
-.tc-hit{cursor:pointer}
-.tc-tip{position:absolute;top:2px;background:#2d2926;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;line-height:1.5;pointer-events:none;z-index:20;white-space:nowrap;box-shadow:var(--shadow-md)}
-.tc-tip-d{font-weight:700;opacity:.7;font-size:10px}
-.tc-tip-r b{font-weight:600;opacity:.8;margin-right:3px}
-.tc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:10px;color:var(--ink4);margin-top:4px}
-.tc-lg{display:inline-flex;align-items:center;gap:4px}
-.tc-lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.tc-lg-dash{width:14px;height:0;border-top:1.5px dashed var(--ink4);display:inline-block}
-.tc-note{margin-left:auto}
-.tc-empty{font-size:11px;color:var(--ink4);padding:8px 0}
-.sp-bar{display:block;margin-bottom:8px}
-.sp-seg{cursor:pointer}
-.sp-tbl{width:100%;border-collapse:collapse;font-size:11px}
-.sp-tbl td{padding:4px;border-bottom:1px solid var(--border2);white-space:nowrap}
-.sp-tbl tr{cursor:pointer}
-.sp-tbl tr:hover td{background:var(--hover)}
-.sp-tbl tr.sp-you td{background:var(--accent-lt);font-weight:700}
-.sp-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.sp-name{width:auto;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.sp-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
-.sp-pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3);width:50px}
-.kpi-d{font-size:11px;font-weight:700;margin-left:5px;vertical-align:2px}
-.kpi-d-up{color:var(--up)}
-.kpi-d-dn{color:var(--down)}
-@media(max-width:600px){
-  .tc-head{padding:8px 12px}
-  .tc-ctl{padding:0 12px 8px;gap:6px}
-  .tc-sbtn{padding:4px 8px;font-size:10px}
-  .tc-body,.sp-body{padding:0 12px 10px}
-  .tc-note{display:none}
-  .kpi-d{font-size:10px;margin-left:3px}
-  .sp-name{max-width:110px}
-}
-@media print{.tc-hit,.tc-cursor,.tc-tip,.tc-ctl,.tc-note{display:none!important}}
-/* ── 下メニュー時（body.hd-bottom）のスマホ: サイドバーを右から出し、行の中身も左右反転（チェック=右端、▶=左端）。
-   ドロワー表示になる幅（≤768px）のみ。タブレットで左に常設表示のときは反転しない ── */
-/* ── スマホ横持ち（高さ500px以下の横向きタッチ端末）: 表はPCに近いまま（カード化しない）。左のサイドメニューだけ常設せず、
-   画面の左端から右へ・右端から左へのスワイプ（または☰）で出す。JS の isDrawerMode()/isPhoneLandscape() と同じ条件 ── */
-@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  :root{--hh:52px}
-  .sb-resize{display:none}
-  .hd-menu{display:block}
-  .hd-title-box{display:none}
-  .sb{width:min(320px,88vw);transform:translateX(-100%);transition:transform .25s ease;z-index:160;box-shadow:4px 0 24px rgba(0,0,0,.18)}
-  .sb.open{transform:translateX(0)}
-  .main{margin-left:0;padding:16px 14px 60px}
-}
-@media (max-width:768px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  body.hd-bottom .sb{left:auto;right:env(safe-area-inset-right,0px);border-right:0;border-left:1px solid var(--border);transform:translateX(100%);box-shadow:-4px 0 24px rgba(0,0,0,.18)}
-  body.hd-bottom .sb.open{transform:translateX(0)}
-  body.hd-bottom .sbi{flex-direction:row-reverse;border-left:0;border-right:3px solid transparent}
-  body.hd-bottom .sbi.active{border-right-color:var(--accent)}
-  body.hd-bottom .sbi-name{text-align:right}
-  body.hd-bottom .sbi-badge{text-align:left}
-  body.hd-bottom .sbi-bar{left:14px;right:17px}
-  body.hd-bottom .sbi-chk{margin:0 0 0 4px}
-  /* row-reverse では order 最大が左端。▶→◀ に反転（▼はそのまま） */
-  body.hd-bottom .sbi-chev{order:9;transform:scaleX(-1)}
-  body.hd-bottom .sbi-sub{padding-left:14px;padding-right:26px}
-  body.hd-bottom .sbi-sub .sbi-bar{left:14px;right:31px}
-}
-/* ── スマホ: 引っ張って更新の表示 ── */
-#ptr{position:fixed;left:50%;top:0;z-index:9000;transform:translate(-50%,-12px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;background:#fff;color:#444;border:1px solid #e4dfd6;border-radius:999px;padding:7px 15px;font-size:12px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2);white-space:nowrap}
-#ptr .ptr-ic{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;font-style:normal;transition:transform .15s}
-#ptr .ptr-ic::before{content:'↓';font-size:14px;font-weight:700;color:#E85D26}
-#ptr.ready .ptr-ic{transform:rotate(180deg)}
-#ptr.busy .ptr-ic{border:2px solid #E85D26;border-top-color:transparent;border-radius:50%;animation:ptrspin .7s linear infinite}
-#ptr.busy .ptr-ic::before{content:''}
-@keyframes ptrspin{to{transform:rotate(360deg)}}
-#ptr{background:linear-gradient(90deg,#ffe3d6 var(--p,0%),#fff var(--p,0%))}
-@media print{#ptr{display:none!important}}
-/* ── 商品画像・カタログPDF（自社商品アプリ ranking と同じ画像カード形式。クラス名は表の .cat-col 等と区別するため cg- で始める）── */
-/* 仕入れ商品の画像はほぼ正方形なので枠も正方形（自社商品の手帳・カレンダー用の縦長3:4枠とは別） */
-.prod-thumb{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:3px;cursor:zoom-in;display:block;box-shadow:0 1px 3px rgba(0,0,0,.2);flex:0 0 auto}
-.nc-flex{display:flex;gap:8px;align-items:center}
-.nc-body{min-width:0;flex:1 1 auto}
-@media(max-width:600px){.prod-thumb{width:52px;height:52px;align-self:flex-start}.nc-flex{align-items:flex-start}}
-#img-prev-wrap{display:none;position:fixed;pointer-events:none;z-index:9998;box-sizing:border-box;padding:10px;border-radius:12px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.45)}
-#img-prev{display:block;width:100%;height:100%;border-radius:4px;object-fit:contain}
-#img-prev-arrow{position:absolute;top:50%;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;transform:translateY(-50%)}
-#img-prev-wrap.side-left #img-prev-arrow{left:-9px;border-right:10px solid #fff}
-#img-prev-wrap.side-right #img-prev-arrow{right:-9px;border-left:10px solid #fff}
-#img-lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out}
-#img-lb.open{display:flex}
-#img-lb-img{max-width:90vw;max-height:90vh;min-width:min(70vw,500px);object-fit:contain;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.5);cursor:zoom-out}
-.pdf-mini{font-size:11px;font-weight:600;color:#E85D26;background:#fff;border:1px solid #E85D26;border-radius:5px;padding:2px 9px;cursor:pointer;white-space:nowrap;align-self:center}
-.pdf-mini:hover{background:#fff3ec}
+/* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
+:root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
+#catalog-modal{font-family:'Hiragino Kaku Gothic Pro','Meiryo',sans-serif;font-size:13px;line-height:1.6;font-variant-numeric:normal;color:#2d2926;-webkit-font-smoothing:auto}
 /* スマホ（≤600px）: カタログは画面幅に縮小して表示。ツールバーは詰める */
 @media(max-width:600px){.cg-scroll{padding:8px}.cg-toolbar{padding:6px 10px;gap:6px}.cg-tb-r{gap:6px;flex-wrap:wrap}.cg-tb-r .cg-tb-note:not(#cg-load){display:none}.cg-tb-print,.cg-tb-close{padding:6px 10px;font-size:12px}}
 #catalog-modal{display:none;position:fixed;inset:0;z-index:10000;background:#cdd2d8;flex-direction:column}
@@ -560,23 +93,217 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
 <body>
 
 <header class="hdr">
-  <button class="hd-menu" id="hd-menu" aria-label="メニュー">☰</button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" style="cursor:pointer">EC 販売ランキング（メーカー商品）</div><div class="hd-sub">EL COMMUN <span style="font-size:9px;opacity:.5">v217</span></div></div>
-  <div class="hd-sep"></div>
+  <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v218</span></div></div>
+  <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
   <div class="search-wrap">
-    <span class="si">🔍</span>
-    <input type="text" id="hd-search" placeholder="商品名・品番・メーカーで検索…（-語 で除外）" title="スペース区切りで複数の語（すべて含む商品）。先頭に - を付けた語はその語を含む商品を除きます（例: 猫 -ポーチ）" autocomplete="off">
+    <span class="si"><i data-ic="search"></i></span>
+    <input type="text" id="hd-search" placeholder="商品名・品番・メーカーで検索…（-語 で除外）" title="スペース区切りで複数の語（すべて含む商品）。先頭に - を付けた語はその語を含む商品を除きます（例: 猫 -ポーチ）。/ キーでここに移動します" autocomplete="off">
     <button type="button" id="hd-search-clear" aria-label="検索をクリア" title="検索をクリア">×</button>
     <div id="hd-suggest" class="hd-suggest" role="listbox" aria-label="検索の候補"></div>
   </div>
-  <a class="hd-btn hd-link" href="https://elcommun.github.io/app/ranking/" title="EC事業部 販売データ：自社商品">自社商品</a>
-  <a class="hd-btn hd-manual hd-btn-ic" href="manual.html" target="_blank" title="使い方マニュアル" aria-label="使い方">📖<span class="lbl"> 使い方</span></a>
-  <button class="hd-btn" id="hd-update-btn" onclick="openModal()">⬆ データ更新</button>
+  <a href="manual.html" target="_blank" class="hd-btn" aria-label="使い方" title="使い方"><i data-ic="book"></i><span class="lbl">使い方</span></a>
+  <button class="hd-btn" id="hd-update-btn" onclick="openModal()" aria-label="データ更新" title="データ更新"><i data-ic="upload"></i><span class="lbl">データ更新</span></button>
   <button type="button" class="hd-pos" id="hd-pos" aria-label="メニューバーを下に移動" title="メニューバーを下に移動">↓</button>
 </header>
-<div id="boot" aria-live="polite"><div class="boot-logo">EC 販売ランキング（メーカー商品）</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
+
+<!-- データ更新 -->
+<div class="modal-bg" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="販売データを追加">
+    <div class="modal-title">販売データを追加</div>
+    <div class="modal-desc">
+      「ec-maker-only」アプリで変換した<b>メーカー変換CSV</b>（店舗/出荷日/商品名/項目・選択肢/商品番号/税抜単価/数量/小計（税抜）/メーカー/掛け率の10列）を入れると、今のデータに追加されます。
+    </div>
+    <div class="dz" id="dz" onclick="document.getElementById('file-input').click()">
+      <div class="dz-lbl">ここにファイルを入れる（クリックでも選べます）</div>
+      <div class="dz-hint">.csv ／ .xlsx（Shift-JIS対応）</div>
+      <div class="dz-files" id="dz-files"></div>
+    </div>
+    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" multiple>
+    <div class="mn" id="mn"></div>
+    <div class="modal-sec">
+      今読み込んでいるデータ： <b id="modal-summary"></b><br>
+      追加したデータは、下のボタンで消せます（もともと入っているデータは消えません）。
+    </div>
+    <div class="modal-btns">
+      <button class="modal-reset" onclick="resetUploads()">追加データを削除</button>
+      <button class="btn-cancel" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="img-prev-wrap"><div id="img-prev-arrow"></div><img id="img-prev" src="" alt=""></div>
+<div id="img-lb" onclick="closeLightbox()"><img id="img-lb-img" src="" alt=""></div>
+<div id="sel-sum" aria-live="polite"></div>
+<div id="catalog-modal" role="dialog" aria-modal="true" aria-label="カタログプレビュー">
+  <div class="cg-toolbar">
+    <div class="cg-tb-l"><b>カタログプレビュー</b><span id="catalog-period" class="cg-tb-period"></span></div>
+    <div class="cg-tb-r">
+      <span class="cg-tb-note" id="cg-load"></span>
+      <span class="cg-tb-note">※背景色を出すにはプリンタ設定で「背景のグラフィック」をONにしてください</span>
+      <button class="cg-tb-print" onclick="printCatalog()">PDF保存（印刷）</button>
+      <button class="cg-tb-close" onclick="closeCatalog()">閉じる</button>
+    </div>
+  </div>
+  <div class="cg-scroll"><div id="catalog-print"></div></div>
+</div>
+<div class="sb-overlay" id="sb-overlay"></div>
+<div class="sb-resize" id="sb-resize"></div>
+<div class="layout">
+  <aside class="sb" aria-label="メーカーとカテゴリ">
+    <div class="sb-hd">
+      <div class="sb-total" id="sb-total"></div>
+    </div>
+    <div class="sb-tog"><div class="seg" role="group" aria-label="メニューの分け方">
+      <button class="sb-tbtn on" id="tog-mode-maker" onclick="setGroupMode('maker')">メーカー別</button>
+      <button class="sb-tbtn" id="tog-mode-category" onclick="setGroupMode('category')">カテゴリ別</button>
+    </div></div>
+    <div class="sb-list" id="sb-list"></div>
+    <div class="sb-foot" id="sb-export">
+      <div class="sb-foot-t" id="sb-foot-t">チェックしたものを書き出す</div>
+      <div class="sb-foot-r">
+        <button id="export-btn" class="btn-block" onclick="downloadCheckedGroups()" disabled><i data-ic="download"></i>Excel</button>
+        <button id="catalog-btn" class="btn-block" onclick="openCatalog()" disabled><i data-ic="catalog"></i>カタログPDF</button>
+      </div>
+      <div class="sb-links">
+        <a class="btn-block btn-ghost" href="manual.html" target="_blank" style="text-decoration:none"><i data-ic="book"></i>使い方</a>
+        <button class="btn-block btn-ghost" onclick="openModal()"><i data-ic="upload"></i>データ更新</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="fbar" id="fbar">
+      <div class="seg fb-per" role="group" aria-label="販売期間">
+        <button id="qbtn-m1" onclick="setMonthsPeriod(1)" class="qbtn">1ヶ月</button>
+        <button id="qbtn-h" onclick="setHalfYearPeriod()" class="qbtn">半年</button>
+        <button id="qbtn-1" onclick="setYearsPeriod(1)" class="qbtn">1年</button>
+        <button id="qbtn-2" onclick="setYearsPeriod(2)" class="qbtn">2年</button>
+        <button id="qbtn-3" onclick="setYearsPeriod(3)" class="qbtn">3年</button>
+        <button id="qbtn-all" onclick="setFullPeriod()" class="qbtn">全期間</button>
+      </div>
+      <div class="fb-dates">
+        <input type="date" class="fsel" id="f-date-from" aria-label="開始日" onchange="setQBtnActive(null);applyFilter()">〜<input type="date" class="fsel" id="f-date-to" aria-label="終了日" onchange="setQBtnActive(null);applyFilter()">
+      </div>
+      <select class="fsel fb-store" id="f-store" aria-label="店舗" onchange="applyFilter()">
+        <option value="all">すべての店舗</option>
+      </select>
+      <div class="seg fb-metric" role="group" aria-label="順位の基準">
+        <button class="sb-tbtn on" id="tog-qty" onclick="setRankMetric('qty')">個数順</button>
+        <button class="sb-tbtn" id="tog-amt" onclick="setRankMetric('amount')">金額順</button>
+      </div>
+      <button type="button" class="fb-more" id="fb-more" aria-expanded="false" aria-label="日付・前年比較・ヒートマップ"><i data-ic="filter"></i></button>
+      <button type="button" class="fb-sw" id="tog-cmp" onclick="toggleComparison()">前年比較</button>
+      <button type="button" class="fb-sw" id="tog-heat" onclick="toggleHeatmap()">ヒートマップ</button>
+    </div>
+    <div class="flt-note" id="flt-note" hidden></div>
+    <div id="ov-block">
+      <div class="pg-hd">
+        <h1 class="cat-name" id="cat-name"></h1><span class="cat-rate" id="cat-rate"></span>
+        <div class="cat-stats" id="cat-stats"></div>
+      </div>
+      <div class="kpi-row" id="kpi-row"></div>
+      <section class="shelf" aria-labelledby="shelf-t">
+        <div class="sec-hd">
+          <h2 class="sec-t" id="shelf-t">商品の棚</h2>
+          <div class="seg" id="shelf-tog" role="group" aria-label="棚に並べる商品">
+            <button type="button" data-m="top" class="on">売れ筋</button><button type="button" data-m="up">伸びている</button>
+          </div>
+          <span class="sec-n" id="shelf-note"></span>
+        </div>
+        <div class="shelf-sc"><div class="shelf-in" id="shelf-in"></div><div class="shelf-empty" id="shelf-empty" hidden></div></div>
+      </section>
+      <div class="panels">
+        <details class="tc-panel" id="trend-panel" open>
+          <summary class="tc-head"><span class="tc-title">販売推移</span><span class="tc-sub" id="trend-sub"></span></summary>
+          <div class="tc-ctl">
+            <div class="seg" role="group" aria-label="表示する値">
+              <button type="button" class="tc-sbtn on" data-m="qty" onclick="setTrendMetric('qty')">個数</button>
+              <button type="button" class="tc-sbtn" data-m="amount" onclick="setTrendMetric('amount')">金額</button>
+            </div>
+            <button type="button" class="tc-back" id="trend-back" hidden onclick="trendBackToPeriod()">期間を戻す</button>
+          </div>
+          <div class="tc-body" id="trend-body"></div>
+        </details>
+        <details class="sp-panel" id="split-panel" open>
+          <summary class="tc-head"><span class="tc-title">店舗別の内訳</span><span class="tc-sub" id="split-sub"></span></summary>
+          <div class="sp-body" id="split-body"></div>
+        </details>
+      </div>
+    </div>
+    <div id="cat-view">
+      <div class="tbl-hd">
+        <h2 class="sort-lbl" id="sort-lbl">個数ランキング</h2>
+        <span class="sp"></span>
+        <div class="seg vw-tog" role="group" aria-label="並べ方"><button type="button" data-v="list"><i data-ic="list"></i>表</button><button type="button" data-v="grid"><i data-ic="grid"></i>画像</button></div>
+        <div class="col-tog" id="col-tog" role="group" aria-label="表に出す列" style="display:none">
+          <button class="col-tbtn" id="col-tog-maker" onclick="setListCol('maker')">メーカー</button>
+          <button class="col-tbtn" id="col-tog-category" onclick="setListCol('category')">カテゴリ</button>
+        </div>
+        <button class="pdf-mini" id="grp-pdf" onclick="openGroupCatalog()" title="今開いているメーカー（カテゴリ）をカタログPDFにします" style="display:none"><i data-ic="catalog"></i><span>カタログPDF</span></button>
+      </div>
+      <div class="m-sort" id="m-sort" aria-label="並び替え">
+        <button class="m-chip on" data-k="qty" onclick="setSort('qty')">個数<span class="m-ind">▼</span></button>
+        <button class="m-chip" data-k="amount" onclick="setSort('amount')">金額<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="price" onclick="setSort('price')">単価<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="code" onclick="setSort('code')">品番<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="maker" onclick="setSort('maker')">メーカー<span class="m-ind"></span></button>
+      </div>
+      <div class="tw"><table class="tbl fix show-img" id="rank-tbl">
+        <thead><tr>
+          <th class="th-sort rank-col" tabindex="0" role="button" onclick="sortByRank()" style="width:62px">順位<span class="sort-ind" data-sind="rank"></span></th>
+          <th class="img-col img-cell" style="width:68px"><span class="vh">商品画像</span></th>
+          <th class="th-sort name-col" tabindex="0" role="button" onclick="setSort('name')">商品名<span class="sort-ind" data-sind="name"></span></th>
+          <th class="th-sort cat-col opt" tabindex="0" role="button" onclick="setSort('category')" style="width:150px">カテゴリ<span class="sort-ind" data-sind="category"></span></th>
+          <th class="th-sort tag-col" tabindex="0" role="button" onclick="setSort('maker')" style="width:92px">メーカー<span class="sort-ind" data-sind="maker"></span></th>
+          <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:146px">商品番号<span class="sort-ind" data-sind="code"></span></th>
+          <th class="th-sort r price-col" tabindex="0" role="button" onclick="setSort('price')" style="width:82px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
+          <th class="th-sort r qty-col" tabindex="0" role="button" onclick="setSort('qty')" style="width:76px">個数<span class="sort-ind" data-sind="qty"></span></th>
+          <th class="r cmp-col" id="th-prev" style="width:84px" title="前年同期">前年</th>
+          <th class="th-sort r amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:108px">合計金額<span class="sort-ind" data-sind="amount"></span></th>
+          <th class="rate-col" style="width:108px">売上比</th>
+        </tr></thead>
+        <tbody id="rank-tbody"></tbody>
+      </table></div>
+      <div class="list-note" id="rank-note"></div>
+    </div>
+    <div id="search-view" style="display:none">
+      <div class="pg-hd"><h1 class="cat-name" id="search-title"></h1></div>
+      <div class="tbl-hd" style="margin-top:14px">
+        <h2 class="sort-lbl">カテゴリごとの順位</h2>
+        <span class="sp"></span>
+        <div class="seg vw-tog" role="group" aria-label="並べ方"><button type="button" data-v="list"><i data-ic="list"></i>表</button><button type="button" data-v="grid"><i data-ic="grid"></i>画像</button></div>
+        <button class="pdf-mini" id="search-pdf" onclick="openSearchCatalog()" title="この検索結果をカタログPDFにします"><i data-ic="catalog"></i><span><span class="lng">検索結果を</span>カタログPDF</span></button>
+      </div>
+      <div class="m-sort" id="m-sort-s" aria-label="並び替え">
+        <button class="m-chip on" data-k="qty" onclick="setSort('qty')">個数<span class="m-ind">▼</span></button>
+        <button class="m-chip" data-k="amount" onclick="setSort('amount')">金額<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="price" onclick="setSort('price')">単価<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="code" onclick="setSort('code')">品番<span class="m-ind"></span></button>
+        <button class="m-chip" data-k="name" onclick="setSort('name')">商品名<span class="m-ind"></span></button>
+      </div>
+      <div class="tw"><table class="tbl fix show-img" id="search-tbl">
+        <thead><tr>
+          <th class="th-sort rank-col" tabindex="0" role="button" onclick="sortByRank()" style="width:62px">順位<span class="sort-ind" data-sind="rank"></span></th>
+          <th class="img-col img-cell" style="width:68px"><span class="vh">商品画像</span></th>
+          <th class="th-sort name-col" tabindex="0" role="button" onclick="setSort('name')">商品名<span class="sort-ind" data-sind="name"></span></th>
+          <th class="th-sort tag-col" tabindex="0" role="button" onclick="setSort('maker')" style="width:92px">メーカー<span class="sort-ind" data-sind="maker"></span></th>
+          <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:146px">商品番号<span class="sort-ind" data-sind="code"></span></th>
+          <th class="th-sort r price-col" tabindex="0" role="button" onclick="setSort('price')" style="width:82px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
+          <th class="th-sort r qty-col" tabindex="0" role="button" onclick="setSort('qty')" style="width:76px">個数<span class="sort-ind" data-sind="qty"></span></th>
+          <th class="r s-cmp-col" style="width:84px">前年</th>
+          <th class="th-sort r amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:108px">合計金額<span class="sort-ind" data-sind="amount"></span></th>
+        </tr></thead>
+        <tbody id="search-tbody"></tbody>
+      </table></div>
+      <div class="list-note" id="search-note"></div>
+    </div>
+  </main>
+</div>
+<div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
+<script src="../ranking-ui/ui.js?v=1"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -601,193 +328,6 @@ details[open]>.tc-head::before{transform:rotate(90deg)}
   });
 })();
 </script>
-
-<div class="modal-bg" id="modal">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="販売データを追加">
-    <div class="modal-title">販売データを追加</div>
-    <div class="modal-desc">
-      「ec-maker-only」アプリで変換した<b>メーカー変換CSV</b>（店舗/出荷日/商品名/項目・選択肢/商品番号/税抜単価/数量/小計（税抜）/メーカー/掛け率の10列）をアップロードすると、既存データに追加でマージされます。
-    </div>
-    <div class="dz" id="dz" onclick="document.getElementById('file-input').click()">
-      <div class="dz-icon">📄</div>
-      <div class="dz-lbl">クリックまたはドラッグ＆ドロップ</div>
-      <div class="dz-hint">.csv / .xlsx（Shift-JIS対応）</div>
-      <div class="dz-files" id="dz-files"></div>
-    </div>
-    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" multiple>
-    <div class="mn" id="mn"></div>
-    <div class="modal-sec">
-      現在の読込データ: <b id="modal-summary"></b><br>
-      追加したデータをリセットしたい場合は下のボタンから削除できます（初期サンプルデータは消えません）。
-    </div>
-    <div class="modal-btns">
-      <button class="modal-reset" onclick="resetUploads()">追加データを削除</button>
-      <button class="btn-cancel" onclick="closeModal()">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<div class="sb-overlay" id="sb-overlay"></div>
-<div id="sel-sum" aria-live="polite"></div>
-<div class="sb-resize" id="sb-resize"></div>
-<div class="layout">
-  <aside class="sb">
-    <div class="sb-hd">
-      <div class="sb-total" id="sb-total"></div>
-    </div>
-    <div class="sb-flt">
-      <div class="sb-flt-sec">
-        <div class="sb-flt-lbl">販売期間</div>
-        <div class="sb-flt-row">
-          <span class="sb-chip">開始日</span>
-          <input type="date" class="fsel" id="f-date-from" onchange="setQBtnActive(null);applyFilter()">
-        </div>
-        <div class="sb-flt-row">
-          <span class="sb-chip">終了日</span>
-          <input type="date" class="fsel" id="f-date-to" onchange="setQBtnActive(null);applyFilter()">
-        </div>
-        <div style="display:flex;gap:4px;margin-top:6px">
-          <button id="qbtn-m1" onclick="setMonthsPeriod(1)" class="qbtn">1ヶ月</button>
-          <button id="qbtn-h" onclick="setHalfYearPeriod()" class="qbtn">半年</button>
-          <button id="qbtn-1" onclick="setYearsPeriod(1)" class="qbtn">1年</button>
-          <button id="qbtn-2" onclick="setYearsPeriod(2)" class="qbtn">2年</button>
-          <button id="qbtn-3" onclick="setYearsPeriod(3)" class="qbtn">3年</button>
-          <button id="qbtn-all" onclick="setFullPeriod()" class="qbtn">全期間</button>
-        </div>
-      </div>
-      <div class="sb-flt-sec">
-        <div class="sb-flt-lbl">店舗</div>
-        <select class="fsel" id="f-store" onchange="applyFilter()">
-          <option value="all">すべての店舗</option>
-        </select>
-      </div>
-    </div>
-    <div class="sb-tog seg">
-      <button class="sb-tbtn on" id="tog-qty" onclick="setRankMetric('qty')">個数順</button>
-      <button class="sb-tbtn" id="tog-amt" onclick="setRankMetric('amount')">金額順</button>
-    </div>
-    <div class="sb-tog seg">
-      <button class="sb-tbtn on" id="tog-mode-maker" onclick="setGroupMode('maker')">メーカー別</button>
-      <button class="sb-tbtn" id="tog-mode-category" onclick="setGroupMode('category')">カテゴリ別</button>
-    </div>
-    <div class="sb-tog">
-      <button class="sb-tbtn" id="tog-cmp" onclick="toggleComparison()">前年比較</button>
-      <button class="sb-tbtn" id="tog-heat" onclick="toggleHeatmap()">ヒートマップ</button>
-    </div>
-    <div class="sb-list" id="sb-list"></div>
-    <div class="sb-update-mobile"><button class="btn-block btn-ghost" onclick="openModal()">⬆ データ更新</button></div>
-    <div class="sb-export">
-      <button id="export-btn" class="btn-block btn-export" onclick="downloadCheckedGroups()" disabled>📥 選択してExcelダウンロード</button>
-      <button id="catalog-btn" class="btn-block btn-export" style="margin-top:6px" onclick="openCatalog()" disabled>🖼️ 選択してカタログPDF</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div id="ov-block">
-    <div class="kpi-row" id="kpi-row"></div>
-    <div class="flt-note" id="flt-note" hidden></div>
-    <details class="tc-panel" id="trend-panel" open>
-      <summary class="tc-head"><span class="tc-title">📈 販売推移</span><span class="tc-sub" id="trend-sub"></span></summary>
-      <div class="tc-ctl">
-        <div class="tc-seg" role="group" aria-label="表示する値">
-          <button type="button" class="tc-sbtn on" data-m="qty" onclick="setTrendMetric('qty')">個数</button>
-          <button type="button" class="tc-sbtn" data-m="amount" onclick="setTrendMetric('amount')">金額</button>
-        </div>
-        <button type="button" class="tc-back" id="trend-back" hidden onclick="trendBackToPeriod()">← 期間を戻す</button>
-      </div>
-      <div class="tc-body" id="trend-body"></div>
-    </details>
-    <details class="sp-panel" id="split-panel">
-      <summary class="tc-head"><span class="tc-title">🏬 店舗別の内訳</span><span class="tc-sub" id="split-sub"></span></summary>
-      <div class="sp-body" id="split-body"></div>
-    </details>
-    </div>
-    <div id="cat-view">
-      <div class="cat-hd">
-        <div class="cat-name" id="cat-name"></div>
-        <div class="cat-rate" id="cat-rate"></div>
-        <div class="cat-stats" id="cat-stats"></div>
-        <button class="pdf-mini" id="grp-pdf" onclick="openGroupCatalog()" title="今開いているメーカー（カテゴリ）をカタログPDFにします" style="display:none">🖼️ カタログPDF</button>
-        <div class="col-tog" id="col-tog" style="display:none">
-          <button class="col-tbtn" id="col-tog-maker" onclick="setListCol('maker')">メーカー</button>
-          <button class="col-tbtn" id="col-tog-category" onclick="setListCol('category')">カテゴリ</button>
-        </div>
-        <div class="sort-lbl" id="sort-lbl">個数ランキング</div>
-      </div>
-      <div class="m-sort" id="m-sort" aria-label="並び替え">
-        <button class="m-chip on" data-k="qty" onclick="setSort('qty')">数量<span class="m-ind">▼</span></button>
-        <button class="m-chip" data-k="amount" onclick="setSort('amount')">金額<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="price" onclick="setSort('price')">単価<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="code" onclick="setSort('code')">品番<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="maker" onclick="setSort('maker')">メーカー<span class="m-ind"></span></button>
-      </div>
-      <div class="tw"><table class="tbl" id="rank-tbl">
-        <thead><tr>
-          <th class="th-sort rank-col" tabindex="0" role="button" onclick="sortByRank()" style="width:64px">順位<span class="sort-ind" data-sind="rank"></span></th>
-          <th class="th-sort cat-col" tabindex="0" role="button" onclick="setSort('category')" style="width:165px">カテゴリ<span class="sort-ind" data-sind="category"></span></th>
-          <th class="th-sort tag-col" tabindex="0" role="button" onclick="setSort('maker')" style="width:88px">メーカー<span class="sort-ind" data-sind="maker"></span></th>
-          <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:156px">商品番号<span class="sort-ind" data-sind="code"></span></th>
-          <th class="th-sort name-col" tabindex="0" role="button" onclick="setSort('name')">商品名<span class="sort-ind" data-sind="name"></span></th>
-          <th class="th-sort" tabindex="0" role="button" onclick="setSort('price')" style="width:80px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
-          <th class="th-sort" tabindex="0" role="button" onclick="setSort('qty')" style="width:70px">数量<span class="sort-ind" data-sind="qty"></span></th>
-          <th class="cmp-col" id="th-prev" style="width:70px" title="前年同期">前年数</th>
-          <th class="cmp-col" style="width:70px">前年比</th>
-          <th class="rate-col" style="width:90px">売上比</th>
-          <th class="th-sort amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:100px">小計金額<span class="sort-ind" data-sind="amount"></span></th>
-        </tr></thead>
-        <tbody id="rank-tbody"></tbody>
-      </table></div>
-      <div id="rank-note" style="font-size:11px;color:var(--ink4);margin-top:8px"></div>
-    </div>
-    <div id="search-view" style="display:none">
-      <div class="cat-hd">
-        <div class="cat-name">検索結果</div>
-        <div class="cat-stats" id="search-stats"></div>
-        <button class="pdf-mini" id="search-pdf" onclick="openSearchCatalog()" title="この検索結果をカタログPDFにします" style="display:none">🖼️ 検索結果をカタログPDF</button>
-        <div class="col-tog" id="search-col-tog">
-          <button class="col-tbtn" id="search-col-tog-maker" onclick="setSearchListCol('maker')">メーカー</button>
-          <button class="col-tbtn" id="search-col-tog-category" onclick="setSearchListCol('category')">カテゴリ</button>
-        </div>
-      </div>
-      <div class="m-sort" id="m-sort-s" aria-label="並び替え">
-        <button class="m-chip on" data-k="qty" onclick="setSort('qty')">数量<span class="m-ind">▼</span></button>
-        <button class="m-chip" data-k="amount" onclick="setSort('amount')">金額<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="price" onclick="setSort('price')">単価<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="code" onclick="setSort('code')">品番<span class="m-ind"></span></button>
-        <button class="m-chip" data-k="name" onclick="setSort('name')">商品名<span class="m-ind"></span></button>
-      </div>
-      <div class="tw"><table class="tbl" id="search-tbl">
-        <thead><tr>
-          <th class="th-sort rank-col" tabindex="0" role="button" onclick="sortByRank()" style="width:64px">順位<span class="sort-ind" data-sind="rank"></span></th>
-          <th class="th-sort tag-col" tabindex="0" role="button" onclick="setSort('maker')" style="width:80px">メーカー<span class="sort-ind" data-sind="maker"></span></th>
-          <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:156px">商品番号<span class="sort-ind" data-sind="code"></span></th>
-          <th class="th-sort name-col" tabindex="0" role="button" onclick="setSort('name')">商品名<span class="sort-ind" data-sind="name"></span></th>
-          <th class="th-sort" tabindex="0" role="button" onclick="setSort('price')" style="width:80px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
-          <th class="th-sort" tabindex="0" role="button" onclick="setSort('qty')" style="width:70px">数量<span class="sort-ind" data-sind="qty"></span></th>
-          <th class="th-sort amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:100px">小計金額<span class="sort-ind" data-sind="amount"></span></th>
-        </tr></thead>
-        <tbody id="search-tbody"></tbody>
-      </table></div>
-      <div id="search-note" style="font-size:11px;color:var(--ink4);margin-top:8px"></div>
-    </div>
-  </main>
-</div>
-
-<div id="img-prev-wrap"><div id="img-prev-arrow"></div><img id="img-prev" src="" alt=""></div>
-<div id="img-lb" onclick="closeLightbox()"><img id="img-lb-img" src="" alt=""></div>
-<div id="catalog-modal" role="dialog" aria-modal="true" aria-label="カタログプレビュー">
-  <div class="cg-toolbar">
-    <div class="cg-tb-l"><b>📖 カタログプレビュー</b><span id="catalog-period" class="cg-tb-period"></span></div>
-    <div class="cg-tb-r">
-      <span class="cg-tb-note" id="cg-load"></span>
-      <span class="cg-tb-note">※背景色を出すにはプリンタ設定で「背景のグラフィック」をONにしてください</span>
-      <button class="cg-tb-print" onclick="printCatalog()">🖨️ PDF保存（印刷）</button>
-      <button class="cg-tb-close" onclick="closeCatalog()">✕ 閉じる</button>
-    </div>
-  </div>
-  <div class="cg-scroll"><div id="catalog-print"></div></div>
-</div>
-
 <script>
   var _ver=((document.querySelector('.hd-sub span')||{}).textContent||'0').replace(/\D/g,'');
   document.write('<script src="data.js?v='+_ver+'"><\/script>');
@@ -1339,7 +879,6 @@ function setGroupMode(mode){
   groupMode=mode;
   currentGroup=null;
   listCol=mode;
-  searchListCol=mode;
   exportChecks.clear();
   applyGroupModeUi();
   clearSearch();
@@ -1354,16 +893,6 @@ function setListCol(col){
 function syncColTogButtons(){
   document.getElementById('col-tog-maker').classList.toggle('on', listCol==='maker');
   document.getElementById('col-tog-category').classList.toggle('on', listCol==='category');
-}
-let searchListCol='maker'; // 'maker' | 'category' — 検索結果表でメーカー列表示/カテゴリ別グループ表示のどちらを使うか
-function setSearchListCol(col){
-  searchListCol=col;
-  syncSearchColTogButtons();
-  renderSearch();
-}
-function syncSearchColTogButtons(){
-  document.getElementById('search-col-tog-maker').classList.toggle('on', searchListCol==='maker');
-  document.getElementById('search-col-tog-category').classList.toggle('on', searchListCol==='category');
 }
 const MAKER_ABBR={'8000000works':'8mw'};
 function makerHtml(name){
@@ -1540,7 +1069,6 @@ function applyFilter(){
 }
 // サイドバー最上部に、選択期間全体の合計（個数・金額・SKU数・メーカー/カテゴリ数）を表示する
 function updateSidebarTotal(dF,dT){
-  const fmtDate=d=>{const p=d.split('-');return p[0]+'年'+parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日';};
   const skus=new Set(Object.values(AGG).flatMap(g=>Object.keys(g.items))).size;
   let cntLabel, cnt;
   if(groupMode==='category'){
@@ -1551,10 +1079,7 @@ function updateSidebarTotal(dF,dT){
     cnt = Object.keys(AGG).length;
     cntLabel='メーカー';
   }
-  document.getElementById('sb-total').innerHTML =
-    `<b>${fmtDate(dF)}〜${fmtDate(dT)}</b><br>`+
-    `${ALL_TOTAL.qty.toLocaleString()}個 / ¥${Math.round(ALL_TOTAL.amount).toLocaleString()}<br>`+
-    `SKU ${skus.toLocaleString()}種 / ${cnt}${cntLabel}`;
+  document.getElementById('sb-total').innerHTML=`<b>${ALL_TOTAL.qty.toLocaleString()}個</b>　<b>¥${Math.round(ALL_TOTAL.amount).toLocaleString()}</b><br>${skus.toLocaleString()}種 ／ ${cnt}${cntLabel}`;
 }
 function updateHeaderDate(dF,dT){
   // 自社商品（ranking）と同じ表記：2025年11月05日 〜 2026年11月04日（終了日を太字）
@@ -1601,13 +1126,13 @@ function buildPrevAgg(dF,dT,store,mOut){
 function toggleComparison(){
   comparisonMode=!comparisonMode;
   document.getElementById('tog-cmp').classList.toggle('on', comparisonMode);
-  document.getElementById('rank-tbl').classList.toggle('show-cmp', comparisonMode);
+  document.querySelectorAll('.tbl').forEach(t=>t.classList.toggle('show-cmp', comparisonMode));
   applyFilter();
 }
 function toggleHeatmap(){
   heatmapMode=!heatmapMode;
   document.getElementById('tog-heat').classList.toggle('on', heatmapMode);
-  if(currentGroup) showGroup(currentGroup); else showAllGroups();
+  if(searchQuery) renderSearch(); else if(currentGroup) showGroup(currentGroup); else showAllGroups();
   saveUiState();
 }
 
@@ -1716,16 +1241,22 @@ function updateExportBtns(){
   if(eb) eb.disabled=!exportChecks.size;
   const cb=document.getElementById('catalog-btn');
   if(cb) cb.disabled=!exportChecks.size;
+  const ft=document.getElementById('sb-foot-t');
+  if(ft) ft.textContent=exportChecks.size?`${exportChecks.size}${groupMode==='category'?'カテゴリ':'メーカー'}を選択中`:'チェックしたものを書き出す';
 }
 function renderSidebar(){
   const list=document.getElementById('sb-list');
   const metric = rankMetric;
-  const allLabel = '🏆 全商品 TOP'+ALL_TOP_N;
-  const allBadge = metric==='amount' ? '¥'+Math.round(ALL_TOTAL.amount).toLocaleString() : ALL_TOTAL.qty.toLocaleString()+'個';
-  let html = `<div class="sbi sbi-all${currentGroup===null?' active':''}" onclick="selectGroup(null)">
-      <span class="sbi-name">${allLabel}</span>
-      <span class="sbi-badge">${allBadge}</span>
-    </div>`;
+  const badgeOf=v=>metric==='amount'?'¥'+Math.round(v/10000).toLocaleString()+'万':v.toLocaleString();
+  // 1行分。chk: 0=なし 1=チェック 2=中の一部にチェック／tog: 開閉（無い行は開閉なし）
+  function row({g,name,title,val,max,level,par,top,chk=0,tog,open}){
+    const box=top?'<span class="sbi-chk-sp"></span>':`<input type="checkbox" class="sbi-chk${chk===2?' part':''}" ${chk?'checked':''} aria-label="${x(name)}を書き出す" onclick="event.stopPropagation();toggleCheck('${esc(g)}')">`;
+    return `<div class="sbi${level?' sbi-l1':''}${par?' sbi-par':''}${top?' sbi-top':''}${currentGroup===g?' active':''}" onclick="selectGroup(${g===null?'null':`'${esc(g)}'`})"${title?` title="${x(title)}"`:''}>
+      ${box}<span class="sbi-name">${x(name)}</span><span class="sbi-badge">${badgeOf(val)}</span>`
+      +(tog?`<span class="sbi-chev${open?' on':''}" role="button" aria-label="${x(name)}の中を${open?'閉じる':'開く'}" onclick="event.stopPropagation();toggleMacro('${esc(g)}')">${UI.ic('chev')}</span>`:'')
+      +(top?'':`<div class="sbi-bar"><div class="sbi-bar-fill" style="width:${Math.round(val/max*100)}%"></div></div>`)+'</div>';
+  }
+  let html=row({g:null,name:'全商品 TOP'+ALL_TOP_N,val:ALL_TOTAL[metric],top:1,par:1});
 
   if(groupMode==='category'){
     const macroMatchAny=c=>MACRO_GROUPS.some(m=>m.cats.includes(c));
@@ -1734,66 +1265,18 @@ function renderSidebar(){
       ...MACRO_GROUPS.filter(mg=>mg.cats.some(c=>AGG[c])).map(mg=>({name:mg.name, isMacro:true, val:groupTotal(mg.name)[metric]})),
       ...orphanCats.map(c=>({name:c, isMacro:false, val:AGG[c][metric]})),
     ];
-    const maxVal=Math.max(1, ...entries.map(e=>e.val));
+    const max=Math.max(1, ...entries.map(e=>e.val));
     entries.sort((a,b)=>b.val-a.val);
-    html += entries.map(e=>{
-      const pct=Math.round(e.val/maxVal*100);
-      const badge = metric==='amount' ? '¥'+Math.round(e.val).toLocaleString() : e.val.toLocaleString()+'個';
-      const active=currentGroup===e.name;
-      if(!e.isMacro){
-        const chkd=exportChecks.has(e.name)?'checked':'';
-        return `<div class="sbi${active?' active':''}" onclick="selectGroup('${esc(e.name)}')">
-          <input type="checkbox" class="sbi-chk" ${chkd} onclick="event.stopPropagation();toggleCheck('${esc(e.name)}')">
-          <span class="sbi-name">${x(e.name)}</span>
-          <span class="sbi-badge">${badge}</span>
-          <div class="sbi-bar"><div class="sbi-bar-fill" style="width:${pct}%"></div></div>
-        </div>`;
-      }
-      const expanded=expandedMacros.has(e.name);
-      const chevron=expanded?'▼':'▶';
-      const mgChkd=hasCheckedLeaf(e.name)?'checked':'';
-      let h=`<div class="sbi${active?' active':''}" onclick="selectGroup('${esc(e.name)}')">
-        <input type="checkbox" class="sbi-chk" ${mgChkd} onclick="event.stopPropagation();toggleCheck('${esc(e.name)}')">
-        <span class="sbi-chev" onclick="event.stopPropagation();toggleMacro('${esc(e.name)}')">${chevron}</span>
-        <span class="sbi-name">${x(e.name)}</span>
-        <span class="sbi-badge">${badge}</span>
-        <div class="sbi-bar"><div class="sbi-bar-fill" style="width:${pct}%"></div></div>
-      </div>`;
-      if(expanded){
-        const subCats=getGroupCats(e.name).sort((a,b)=>AGG[b][metric]-AGG[a][metric]);
-        h += subCats.map(c=>{
-          const v=AGG[c][metric];
-          const subBadge = metric==='amount' ? '¥'+Math.round(v).toLocaleString() : v.toLocaleString()+'個';
-          const subPct=Math.round(v/maxVal*100);
-          const subActive=currentGroup===c;
-          const subChkd=exportChecks.has(c)?'checked':'';
-          return `<div class="sbi sbi-sub${subActive?' active':''}" onclick="selectGroup('${esc(c)}')">
-            <input type="checkbox" class="sbi-chk" ${subChkd} onclick="event.stopPropagation();toggleCheck('${esc(c)}')">
-            <span class="sbi-name">${x(c)}</span>
-            <span class="sbi-badge">${subBadge}</span>
-            <div class="sbi-bar"><div class="sbi-bar-fill" style="width:${subPct}%"></div></div>
-          </div>`;
-        }).join('');
-      }
-      return h;
-    }).join('');
+    for(const e of entries){
+      if(!e.isMacro){html+=row({g:e.name,name:e.name,val:e.val,max,chk:exportChecks.has(e.name)?1:0});continue;}
+      const cats=getGroupCats(e.name), open=expandedMacros.has(e.name);
+      html+=row({g:e.name,name:e.name,val:e.val,max,par:1,tog:1,open,chk:cats.every(c=>exportChecks.has(c))?1:hasCheckedLeaf(e.name)?2:0});
+      if(open)for(const c of cats.sort((a,b)=>AGG[b][metric]-AGG[a][metric]))html+=row({g:c,name:c,val:AGG[c][metric],max,level:1,chk:exportChecks.has(c)?1:0});
+    }
   } else {
-    const groupNames=Object.keys(AGG);
-    const maxVal=Math.max(1, ...groupNames.map(g=>AGG[g][metric]));
-    groupNames.sort((a,b)=>AGG[b][metric]-AGG[a][metric]);
-    html += groupNames.map(g=>{
-      const v=AGG[g][metric];
-      const badge = metric==='amount' ? '¥'+Math.round(v).toLocaleString() : v.toLocaleString()+'個';
-      const pct = Math.round(v/maxVal*100);
-      const active = currentGroup===g;
-      const chkd=exportChecks.has(g)?'checked':'';
-      return `<div class="sbi${active?' active':''}" onclick="selectGroup('${esc(g)}')">
-        <input type="checkbox" class="sbi-chk" ${chkd} onclick="event.stopPropagation();toggleCheck('${esc(g)}')">
-        <span class="sbi-name">${makerHtml(g)}</span>
-        <span class="sbi-badge">${badge}</span>
-        <div class="sbi-bar"><div class="sbi-bar-fill" style="width:${pct}%"></div></div>
-      </div>`;
-    }).join('');
+    const names=Object.keys(AGG).sort((a,b)=>AGG[b][metric]-AGG[a][metric]);
+    const max=Math.max(1, ...names.map(g=>AGG[g][metric]));
+    for(const g of names)html+=row({g,name:g,title:g,val:AGG[g][metric],max,chk:exportChecks.has(g)?1:0});
   }
   list.innerHTML=html;
   updateExportBtns();
@@ -2009,11 +1492,7 @@ async function buildExportBlob(){
 
 // ── KPIカード ─────────────────────────────────────────────
 // 個数・税抜金額のカードには、前年比較のON/OFFに関係なく常に昨対（前年同期比）のバッジを付ける
-function kpiDelta(cur,base){
-  if(!base)return '';
-  const d=Math.round((cur-base)/base*100);
-  return `<span class="kpi-d ${d>=0?'kpi-d-up':'kpi-d-dn'}">${d>=0?'▲':'▼'}${Math.abs(d)}%</span>`;
-}
+const kpiDelta=(cur,base)=>UI.delta(cur,base,'kpi-d');
 // 前年比の合計: 前年は「その期間にそのグループで売れた全商品」の合計（今期に売れていない商品も含める）。
 // 今期側は 1年以内なら表示中の rows の合計、1年超なら直近1年（CUR1_AGG）の合計。inG(pid) でグループを絞る（null=全体）
 function cmpTotals(rows,inG){
@@ -2038,11 +1517,12 @@ function renderKPI(qty,amount,cost,skuCount,prev,isAll){
   const on=!!prev;
   const sfx=isAll?'（全商品）':'';
   document.getElementById('kpi-row').innerHTML = `
-    <div class="kpi"${on?` title="${cmpTitle()}"`:''}><div class="kpi-v">${qty.toLocaleString()} 個${on?kpiDelta(prev.curQty,prev.qty):''}</div><div class="kpi-l">個数${sfx}${on&&CUR1_AGG?'<span class="kpi-cmp-note">（前年比は直近1年）</span>':''}</div></div>
+    <div class="kpi"${on?` title="${cmpTitle()}"`:''}><div class="kpi-v">${qty.toLocaleString()}<small>個</small>${on?kpiDelta(prev.curQty,prev.qty):''}</div><div class="kpi-l">個数${sfx}${on&&CUR1_AGG?'<span class="kpi-cmp-note">（前年比は直近1年）</span>':''}</div></div>
     <div class="kpi"${on?` title="${cmpTitle()}"`:''}><div class="kpi-v">¥${Math.round(amount).toLocaleString()}${on?kpiDelta(prev.curAmount,prev.amount):''}</div><div class="kpi-l">税抜金額${sfx}${on&&CUR1_AGG?'<span class="kpi-cmp-note">（前年比は直近1年）</span>':''}</div></div>
     <div class="kpi"><div class="kpi-v">${cost!=null?'¥'+Math.round(cost).toLocaleString():'—'}</div><div class="kpi-l">仕入金額（概算）</div></div>
-    <div class="kpi"><div class="kpi-v">${skuCount.toLocaleString()}</div><div class="kpi-l">SKU数</div></div>
-  `;  updateFilterNote();
+    <div class="kpi"><div class="kpi-v">${skuCount.toLocaleString()}<small>種</small></div><div class="kpi-l">SKU 数${sfx}</div></div>
+  `;
+  updateFilterNote();
 }
 
 // ── メーカー別ランキング表示 ──────────────────────────────
@@ -2099,7 +1579,7 @@ function showAllGroups(){
   // 表は全商品の上位100（個数順／金額順は rankMetric）に絞ってから、今の並び替えで表示する
   const rows=allRows.filter(r=>ranks[r.pid]<=ALL_TOP_N);
   sortItems(rows);
-  document.getElementById('cat-name').textContent = '🏆 全商品 TOP'+ALL_TOP_N;
+  document.getElementById('cat-name').textContent = '全商品 TOP'+ALL_TOP_N;
   document.getElementById('cat-rate').textContent='';
   const cntLabel = groupMode==='category' ? 'カテゴリ数' : 'メーカー数';
   let cnt;
@@ -2114,8 +1594,9 @@ function showAllGroups(){
   syncColTogButtons();
   renderRankTable(rows, ALL_TOTAL.amount, listCol==='maker', listCol==='category', ranks);
   if(rows.length) document.getElementById('rank-note').textContent=`全商品のTOP${ALL_TOP_N}を表示中（全${allRows.length.toLocaleString()}件）`;
+  drawShelfOf(allRows,ranks);
   refreshVisibleTableWidth();
-  renderOverview(groupMode==='category'?'全カテゴリ':'全メーカー', Object.keys(AGG));
+  renderOverview('全商品', Object.keys(AGG));
 }
 function showGroup(g){
   document.getElementById('grp-pdf').style.display='';
@@ -2129,8 +1610,9 @@ function showGroup(g){
     document.getElementById('cat-name').textContent = g;
     document.getElementById('cat-rate').textContent='';
     document.getElementById('cat-stats').innerHTML='';
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty"><div class="empty-icon">📭</div>この期間の販売データはありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     renderKPI(0,0,0,0,null);
+    UI.shelf([]);
     renderOverview(g,[]);
     return;
   }
@@ -2146,10 +1628,15 @@ function showGroup(g){
     sortItems(rows);
     renderRankTable(rows, agg.amount, groupMode==='category', groupMode==='maker', ranks);
   }
+  drawShelfOf(rows,computeRanks(rows));
   refreshVisibleTableWidth();
   renderOverview(g, getGroupCats(g)||[g]);
 }
 const ROW_LIMIT=300;
+// 売れ筋の棚に、順位の高い10点を渡す
+function drawShelfOf(rows,ranks){
+  UI.shelf(rows.filter(r=>ranks[r.pid]<=10).sort((a,b)=>ranks[a.pid]-ranks[b.pid]).map(r=>({id:r.pid,qty:r.qty,amount:r.amount})));
+}
 // 商品ごとの販売履歴（初回/最終販売日・月別販売数）を全期間データから集計し、商品IDごとにキャッシュ
 function productHistory(pid){
   if(PROD_HISTORY.has(pid)) return PROD_HISTORY.get(pid);
@@ -2170,7 +1657,7 @@ function productHistory(pid){
 function getSalePeriodText(pid){
   const {minD,maxD}=productHistory(pid);
   if(!minD) return '販売実績なし';
-  return minD===maxD ? `販売期間: ${minD}` : `販売期間: ${minD} 〜 ${maxD}`;
+  return minD===maxD ? `販売があった日 ${minD}` : `最初に売れた日 ${minD}　最後に売れた日 ${maxD}`;
 }
 // 長期欠品の期間: 販売日と販売日の間で、売れていない日が OUTAGE_MIN_DAYS 日以上続いた期間（途中の空きだけ。最後に売れた日より後は販売終了と区別がつかないので出さない）
 const OUTAGE_MIN_DAYS=60, OUTAGE_SHOW_MAX=10;
@@ -2241,43 +1728,31 @@ function heatBg(val,maxVal){
   const ratio=Math.min(1,val/maxVal);
   return `background:rgba(43,108,176,${(ratio*0.55).toFixed(2)})`;
 }
-function mainRowHtml(r, rank, totalAmount, maxAmt, maxQty, showMakerTag){
-  const rankHtml = rank<=3 ? `<span class="rn r${rank}">${rank}</span>` : `<span class="ro">${rank}</span>`;
-  const pct=(r.amount/(totalAmount||1)*100);
-  const barPct=Math.round(r.amount/maxAmt*100);
-  const qtyStyle=heatmapMode?` style="${heatBg(r.qty,maxQty)}"`:'';
-  const prev=PREV_AGG[r.pid];
-  const prevQty=prev?prev.qty:0;
+function mainRowHtml(r, rank, totalAmount, maxAmt, maxQty, showMakerTag, search){
+  const barPct=Math.round(r.amount/maxAmt*100), pct=(r.amount/(totalAmount||1)*100);
+  const prevQty=PREV_AGG[r.pid]?PREV_AGG[r.pid].qty:0;
   // 1年を超える期間では、今期＝直近1年の数量と前年を比べる（直近1年に販売が無ければ NEW にしない）
   const curQty=CUR1_AGG?(CUR1_AGG[r.pid]?.qty||0):r.qty;
-  let cmpHtml;
-  if(!prevQty){
-    cmpHtml=`<td class="num cmp-col cmp-prev">—</td><td class="num cmp-col cmp-pct">${curQty?'<span class="cmp-new">NEW</span>':'—'}</td>`;
-  } else {
-    const diffPct=((curQty-prevQty)/prevQty*100);
-    const cls=diffPct>0?'cmp-up':diffPct<0?'cmp-down':'';
-    const sign=diffPct>0?'+':'';
-    cmpHtml=`<td class="num cmp-col cmp-prev">${prevQty.toLocaleString()}</td><td class="num cmp-col cmp-pct ${cls}">${sign}${diffPct.toFixed(0)}%</td>`;
-  }
-  return `<tr data-qty="${r.qty}" data-amt="${r.amount}">
-    <td class="rank-col">${rankHtml}</td>
-    <td class="cat-col"><span class="ct">${x(r.category)}</span></td>
-    <td class="tag-col">${showMakerTag?`<span class="ct">${makerHtml(r.maker)}</span>`:''}</td>
-    <td class="cc">${codeHtml(r.code)}<span class="m-price">単価 ¥${r.price.toLocaleString()}</span></td>
-    <td class="nc"><div class="nc-flex">${thumbHtml(r.code)}<div class="nc-body"><div class="nc-row"><div class="nm" title="${x(r.name)}" data-pid="${r.pid}" onclick="toggleNameExpand(this,'${r.pid}')">${x(r.name)}</div>${r.varName?`<span class="var">${x(r.varName)}</span>`:''}</div></div></div></td>
+  const cmp=prevQty?`${prevQty.toLocaleString()}<br> ${UI.delta(curQty,prevQty)}`:curQty?'<span class="cmp-new">NEW</span>':'<span class="nil">-</span>';
+  return `<tr data-id="${x(r.pid)}" data-qty="${r.qty}" data-amt="${r.amount}">
+    <td class="rank-col"><span class="rn${rank<=3?' r'+rank:''}">${rank}</span></td>
+    <td class="img-col img-cell">${thumbHtml(r.code)}</td>
+    <td class="nc"><div class="nc-row"><div class="nm" tabindex="0" role="button" data-pid="${x(r.pid)}"><span class="nm-main">${x(UI.disp(r.name))}</span></div>${r.varName?`<span class="var">${x(UI.disp(r.varName))}</span>`:''}</div></td>`
+    +(search?'':`<td class="cat-col opt"><span class="ct">${x(r.category)}</span></td>`)
+    +`<td class="tag-col">${showMakerTag?`<span class="ct">${makerHtml(r.maker)}</span>`:''}</td>
+    <td class="cc">${codeHtml(r.code)}<span class="m-price">¥${r.price.toLocaleString()}</span></td>
     <td class="num price-col">¥${r.price.toLocaleString()}</td>
-    <td class="num qty-col"${qtyStyle}>${r.qty.toLocaleString()}</td>
-    ${cmpHtml}
-    <td class="rate-col"><div class="bb"><div class="bf" style="width:${barPct}%"></div></div><div style="font-size:10px;color:var(--ink4);margin-top:2px">${pct.toFixed(1)}%</div></td>
-    <td class="num amt-col">¥${Math.round(r.amount).toLocaleString()}</td>
-  </tr>`;
+    <td class="num qty-col"${heatmapMode?` style="${heatBg(r.qty,maxQty)}"`:''}>${r.qty.toLocaleString()}</td>
+    <td class="num ${search?'s-cmp-col':'cmp-col'} c1" data-l="前年">${cmp}</td>
+    <td class="num amt-col">¥${Math.round(r.amount).toLocaleString()}</td>`
+    +(search?'':`<td class="rate-col"><div class="bb"><div class="bf" style="width:${barPct}%"></div></div><div class="pct">${pct.toFixed(1)}%</div></td>`)+'</tr>';
 }
 function renderRankTable(rows, totalAmount, showMakerTag, showCatCol, ranks){
   document.getElementById('rank-tbl').classList.toggle('hide-tag', !showMakerTag);
   document.getElementById('rank-tbl').classList.toggle('show-catcol', showCatCol);
   const note=document.getElementById('rank-note');
   if(!rows.length){
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty"><div class="empty-icon">📭</div>この期間の販売データはありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     note.textContent='';
     return;
   }
@@ -2285,6 +1760,7 @@ function renderRankTable(rows, totalAmount, showMakerTag, showCatCol, ranks){
   const maxQty=Math.max(1,...rows.map(r=>r.qty));
   const shown=rows.slice(0,ROW_LIMIT);
   document.getElementById('rank-tbody').innerHTML=shown.map(r=>mainRowHtml(r, ranks[r.pid], totalAmount, maxAmt, maxQty, showMakerTag)).join('');
+  UI.sharpen();
   note.textContent = rows.length>ROW_LIMIT ? `上位${ROW_LIMIT}件を表示中（全${rows.length.toLocaleString()}件）` : '';
 }
 // メーカー別で特定メーカーを選択した際、カテゴリごとにグループ化してカテゴリ内でランキング付けする
@@ -2294,7 +1770,7 @@ function renderRankTableGroupedByCategory(rows, totalAmount){
   document.getElementById('rank-tbl').classList.toggle('show-catcol', false);
   const note=document.getElementById('rank-note');
   if(!rows.length){
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty"><div class="empty-icon">📭</div>この期間の販売データはありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     note.textContent='';
     return;
   }
@@ -2314,7 +1790,7 @@ function renderRankTableGroupedByCategory(rows, totalAmount){
     if(count>=ROW_LIMIT) break;
     const localRanks=computeRanks(items);
     sortItems(items);
-    parts.push(`<tr class="fmt-hdr"><td colspan="11">▌ ${x(cat)} <span style="font-weight:normal;font-size:10px;color:var(--ink4)">(${items.length}種)</span></td></tr>`);
+    parts.push(`<tr class="fmt-hdr" data-n="${x(cat)}"><td colspan="11">${x(cat)}<span class="fmt-n">${items.length}種</span></td></tr>`);
     for(const r of items){
       if(count>=ROW_LIMIT) break;
       parts.push(mainRowHtml(r, localRanks[r.pid], totalAmount, maxAmt, maxQty, false));
@@ -2322,6 +1798,7 @@ function renderRankTableGroupedByCategory(rows, totalAmount){
     }
   }
   document.getElementById('rank-tbody').innerHTML=parts.join('');
+  UI.sharpen();
   note.textContent = rows.length>count ? `上位${count}件を表示中（全${rows.length.toLocaleString()}件）` : '';
 }
 
@@ -2340,7 +1817,7 @@ function prodImgHtml(code,cls,extra){
   const k=imgKey(code), d=window.IMG_INDEX[k];
   return `<img class="${cls}" src="thumbs/${k}.jpg" data-full="images/${k}.jpg"${d?` data-w="${d[0]}" data-h="${d[1]}"`:''} onerror="imgFallback(this)"${extra||''} loading="lazy" alt="">`;
 }
-function thumbHtml(code){return prodImgHtml(code,'prod-thumb',` onclick="if(this.naturalWidth>0)openLightbox(this.dataset.full||this.src)"`);}
+function thumbHtml(code){return prodImgHtml(code,'prod-thumb',` onclick="thumbTap(this)"`);}
 function openLightbox(src){document.getElementById('img-lb-img').src=src;document.getElementById('img-lb').classList.add('open');}
 function closeLightbox(){document.getElementById('img-lb').classList.remove('open');document.getElementById('img-lb-img').src='';}
 
@@ -2397,7 +1874,7 @@ function closeLightbox(){document.getElementById('img-lb').classList.remove('ope
   }
   document.addEventListener('mouseover',e=>{
     const img=e.target.closest('.prod-thumb');
-    if(!img||!img.naturalWidth)return;
+    if(!img||!img.naturalWidth||document.body.classList.contains('as-grid'))return;
     clearTimeout(hideTimer);
     prev.src=img.dataset.full||img.src;
     wrap.style.display='block';
@@ -2437,7 +1914,7 @@ function closeLightbox(){document.getElementById('img-lb').classList.remove('ope
   }
   document.addEventListener('touchstart',e=>{
     const img=e.target.closest('.prod-thumb');
-    if(!img||!img.naturalWidth)return;
+    if(!img||!img.naturalWidth||document.body.classList.contains('as-grid'))return;
     touchActive=true; touchDragging=false;
     const t=e.touches[0];
     startX=t.clientX; startY=t.clientY;
@@ -2753,7 +2230,6 @@ function renderSearch(){
   document.getElementById('cat-view').style.display='none';
   document.getElementById('search-view').style.display='';
   setOverviewVisible(false); // 検索中はKPI・グラフを隠す（直前のグループの数字が残るのを防ぐ）
-  syncSearchColTogButtons();
   const rows=[];
   Object.keys(AGG).forEach(m=>{
     Object.keys(AGG[m].items).forEach(pid=>{
@@ -2766,30 +2242,19 @@ function renderSearch(){
       }
     });
   });
-  document.getElementById('search-stats').innerHTML=`<span class="cs">一致件数 <b>${rows.length}</b> 件</span>`;
+  document.getElementById('search-title').innerHTML=`「${x(String(searchQuery||'').trim())}」の検索結果<span class="search-n">${rows.length.toLocaleString()}件</span>`;
   window._lastSearch={q:searchQuery,rows};       // 検索結果のカタログPDF用
   document.getElementById('search-pdf').style.display=rows.length?'':'none';
   const searchNote=document.getElementById('search-note');
-  const colspan=7;
+  const colspan=9;
   refreshVisibleTableWidth();
   if(!rows.length){
-    document.getElementById('search-tbody').innerHTML=`<tr><td colspan="${colspan}"><div class="empty"><div class="empty-icon">🔍</div>該当する商品が見つかりません</div></td></tr>`;
+    document.getElementById('search-tbody').innerHTML=`<tr><td colspan="${colspan}"><div class="empty">一致する商品は、この期間に売れていません。<br>期間を「全期間」にするか、別の言葉で探してみてください</div></td></tr>`;
     searchNote.textContent='';
     return;
   }
-  const rowHtml=(r,rank)=>{
-    const rankHtml = rank<=3 ? `<span class="rn r${rank}">${rank}</span>` : `<span class="ro">${rank}</span>`;
-    return `<tr data-qty="${r.qty}" data-amt="${r.amount}">
-      <td class="rank-col">${rankHtml}</td>
-      <td class="mk-col"><span class="ct">${makerHtml(r.maker)}</span></td>
-      <td class="cc">${codeHtml(r.code)}<span class="m-price">単価 ¥${r.price.toLocaleString()}</span></td>
-      <td class="nc"><div class="nc-flex">${thumbHtml(r.code)}<div class="nc-body"><div class="nc-row"><div class="nm" title="${x(r.name)}" data-pid="${r.pid}" onclick="toggleNameExpand(this,'${r.pid}')">${x(r.name)}</div>${r.varName?`<span class="var">${x(r.varName)}</span>`:''}</div></div></div></td>
-      <td class="num price-col">¥${r.price.toLocaleString()}</td>
-      <td class="num qty-col">${r.qty.toLocaleString()}</td>
-      <td class="num amt-col">¥${Math.round(r.amount).toLocaleString()}</td>
-    </tr>`;
-  };
-  // メーカー表示・カテゴリ表示のどちらでも、カテゴリごとにグループ化しカテゴリ内でランキング付けする
+  const maxQty=Math.max(1,...rows.map(r=>r.qty));
+  // カテゴリごとにグループ化し、カテゴリ内でランキング付けする
   // （順位は全体順位ではなく、そのカテゴリの中での個数順/金額順）。コピー元の ranking アプリと同じ考え方。
   const metric=rankMetric;
   const groups=new Map();
@@ -2807,14 +2272,15 @@ function renderSearch(){
     if(count>=ROW_LIMIT) break;
     const localRanks=computeRanks(g.items);
     sortItems(g.items);
-    shown.push(`<tr class="fmt-hdr"><td colspan="${colspan}">▌ ${x(cat)} <span style="font-weight:normal;font-size:10px;color:var(--ink4)">(${g.items.length}種 / ${totalLabel(g.total)})</span></td></tr>`);
+    shown.push(`<tr class="fmt-hdr" data-n="${x(cat)}"><td colspan="${colspan}">${x(cat)}<span class="fmt-n">${g.items.length}種 ／ ${totalLabel(g.total)}</span></td></tr>`);
     for(const r of g.items){
       if(count>=ROW_LIMIT) break;
-      shown.push(rowHtml(r, localRanks[r.pid]));
+      shown.push(mainRowHtml(r, localRanks[r.pid], 0, 1, maxQty, true, true));
       count++;
     }
   }
   document.getElementById('search-tbody').innerHTML=shown.join('');
+  UI.sharpen();
   searchNote.textContent = rows.length>count ? `上位${count}件を表示中（全${rows.length.toLocaleString()}件）` : '';
 }
 // ── 検索窓の候補: タップ（フォーカス）したとき、入力が空なら「よく使う検索ワード」と「最近の検索」を出す ──
@@ -2878,6 +2344,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(document.getElementById('img-lb').classList.contains('open'))return closeLightbox();
   if(document.getElementById('catalog-modal').classList.contains('open'))return closeCatalog();
+  if(UI.escClose())return;
   if(document.getElementById('modal').classList.contains('show'))return closeModal();
   if(document.querySelector('.sb.open'))document.getElementById('sb-overlay').click();
 });
@@ -3057,7 +2524,7 @@ document.getElementById('sb-overlay').addEventListener('click', ()=>{
 // 左端から右へ・右端から左へのどちらでも開く（メニューバーが上でも下でも。2026-11-08 ユーザー指示：iPad mini で右端からも）
 (function(){
   const sbEl=document.querySelector('.sb'), ovEl=document.getElementById('sb-overlay');
-  function isDrawerMode(){ return window.innerWidth<=768 || isPhoneLandscape(); }
+  function isDrawerMode(){ return window.innerWidth<=768 || isPhoneLandscape() || (window.innerWidth<=900 && window.matchMedia('(orientation:portrait)').matches); }
   function openSb(){ sbEl.classList.add('open'); ovEl.classList.add('open'); }
   const rightSide=()=>document.body.classList.contains('hd-bottom');
   let sx=0, sy=0, tracking=false, fromRight=false;
@@ -3097,7 +2564,7 @@ document.getElementById('sb-overlay').addEventListener('click', ()=>{
 // ── 行選択サマリー ─────────────────────────────────────────
 // (1) 表の行をドラッグ選択（テキスト選択）すると、選択範囲に含まれる行の
 //     種数・個数・金額の合計を画面下部のピルに表示する。2行以上で表示。
-// (2) グループ見出し行（▌ カテゴリ名 (20種) 等）をクリックすると、
+// (2) グループ見出し行（カテゴリ名 20種 等）をクリックすると、
 //     そのグループ全体の合計を同じピルに表示する。再クリックで解除。
 (function(){
   const pill=document.getElementById('sel-sum');
@@ -3135,7 +2602,7 @@ document.getElementById('sb-overlay').addEventListener('click', ()=>{
     for(let el=hdrRow.nextElementSibling;el&&!el.classList.contains('fmt-hdr');el=el.nextElementSibling){
       if(el.dataset.qty!==undefined){n++;qty+=+el.dataset.qty;amt+=+el.dataset.amt;}
     }
-    const name=hdrRow.textContent.replace(/^[\s▌]+/,'').replace(/\([^)]*\)\s*$/,'').trim();
+    const name=x(hdrRow.dataset.n);
     pill.innerHTML=pillHtml(`${name}　`,n,qty,amt);
     pill.classList.add('show');
     fitPill();
@@ -3198,12 +2665,12 @@ function syncTableWidth(table){
 // 見出しの右端をドラッグして変えた列幅（メーカー・商品番号・商品名。2026-10-27 ユーザー指示）。
 // この端末に保存し、ランキング表・検索結果の表で共通。ダブルクリックで自動の幅に戻す
 const COL_W_KEY='ec_sup_colw_v1';
-const RESIZABLE_COLS={'tag-col':50,'code-col':60,'name-col':120}; // 列クラス→最小幅px
+const RESIZABLE_COLS={'tag-col':60,'code-col':80,'name-col':160}; // 列クラス→最小幅px
 let USER_COL_W={};
 try{ USER_COL_W=JSON.parse(localStorage.getItem(COL_W_KEY)||'{}')||{}; }catch(e){ USER_COL_W={}; }
 function saveUserColW(){ try{ localStorage.setItem(COL_W_KEY, JSON.stringify(USER_COL_W)); }catch(e){} }
-const FLEX_COLS=[['code-col',15,260],['cat-col',5,195],['tag-col',5,124]];
-const FLEX_NAME_WEIGHT=70, FLEX_NAME_MIN=120;
+const FLEX_COLS=[['code-col',15,240],['cat-col',5,190],['tag-col',5,140]];
+const FLEX_NAME_WEIGHT=70, FLEX_NAME_MIN=158;
 function fillRemainingWidth(table){
   const wrapper=table.closest('.tw');
   const nameTh=table.querySelector('thead th.name-col');
@@ -3323,7 +2790,7 @@ window.addEventListener('resize',()=>{
 
 // ── サイドバー幅リサイズ（デスクトップのみ） ──────────────
 (function(){
-  const MIN=140,MAX=480;
+  const MIN=220,MAX=480;
   const handle=document.getElementById('sb-resize');
   if(!handle) return;
   function applyW(w){
@@ -3346,7 +2813,7 @@ window.addEventListener('resize',()=>{
     e.preventDefault();
     handle.classList.add('dragging');
     handle.setPointerCapture(e.pointerId);
-    const startX=e.clientX,startW=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||220;
+    const startX=e.clientX,startW=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||248;
     function onMove(e){ applyW(startW+(e.clientX-startX)); }
     function onUp(){
       handle.classList.remove('dragging');
@@ -3359,208 +2826,6 @@ window.addEventListener('resize',()=>{
     handle.addEventListener('pointercancel',onUp);
   });
 })();
-
-// ── 販売推移グラフ／店舗別内訳（共通コンポーネント。アクセント色トークン以外は2アプリ共通） ────────
-// チャートライブラリは使わず、既存スパークラインと同じ手書きインラインSVGで描く
-// （CSS変数でテーマに追従・印刷でベクタのまま出る・CDN依存を増やさない）
-const TC_ACCENT='var(--accent)';
-function tcFmtY(v,metric){
-  if(metric==='amount'){
-    if(v>=100000000)return '¥'+(Math.round(v/10000000)/10)+'億';
-    if(v>=10000)return '¥'+Math.round(v/10000).toLocaleString()+'万';
-    return '¥'+Math.round(v).toLocaleString();
-  }
-  if(v>=10000)return (Math.round(v/1000)/10)+'万';
-  return Math.round(v).toLocaleString();
-}
-function tcFmtV(v,metric){return metric==='amount'?'¥'+Math.round(v).toLocaleString():Math.round(v).toLocaleString()+'個';}
-// 幅は実測して 1 user unit = 1px で描く（viewBoxで伸縮させると文字と線が潰れるため）
-function tcMeasure(el){const w=el?el.clientWidth:0;if(!w)return null;return Math.max(280,w);} // 上限は設けずパネルの幅いっぱいに描く（下限280pxは狭い画面で軸が潰れないように）
-function tcNice(v){const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
-// 選択期間が短いとき（約2か月以内）は日ごと、長いときは月ごとに集計する。
-// 月をタップして1か月に絞ったとき、点が1つだけにならず日別の動きが見えるようにするため
-function trendGran(dateFrom,dateTo){
-  if(!dateFrom||!dateTo||dateFrom>dateTo)return 'month';
-  const days=Math.round((new Date(dateTo+'T00:00:00')-new Date(dateFrom+'T00:00:00'))/86400000)+1;
-  return days<=62?'day':'month';
-}
-function ymdStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-// 表示に使う横軸のキー一覧を粒度つきで返す
-function trendPeriod(){
-  const dateFrom=document.getElementById('f-date-from').value||trendEarliest();
-  const dateTo=document.getElementById('f-date-to').value||trendLatest();
-  if(!dateFrom||!dateTo||dateFrom>dateTo)return {gran:'month',keys:[]};
-  const gran=trendGran(dateFrom,dateTo),keys=[];
-  if(gran==='day'){
-    const d=new Date(dateFrom+'T00:00:00'),end=new Date(dateTo+'T00:00:00');
-    for(let i=0;i<400&&d<=end;i++){keys.push(ymdStr(d));d.setDate(d.getDate()+1);}
-  }else{
-    let y=+dateFrom.slice(0,4),m=+dateFrom.slice(5,7);
-    const ey=+dateTo.slice(0,4),em=+dateTo.slice(5,7);
-    for(let i=0;i<240;i++){keys.push(y+'-'+String(m).padStart(2,'0'));if(y===ey&&m===em)break;m++;if(m>12){m=1;y++;}}
-  }
-  return {gran,keys};
-}
-// 年だけ1つ戻す（'2025-12' も '2025-12-05' もそのまま扱える）
-function shiftYm(ym,n){return String(+ym.slice(0,4)+n)+ym.slice(4);}
-function tcFmtKey(k,gran){return gran==='day'?k.replace(/-/g,'/'):k.replace('-','/');}
-// series: [{key:'cur'|'prev', label, color, dash, area, points:[数値|null,…]}]、xKeys: ['YYYY-MM',…]
-function trendSvg(series,xKeys,opts){
-  const W=opts.w,H=opts.h,metric=opts.metric||'qty',gran=opts.gran||'month';
-  const PL=48,PR=10,PT=12,PB=20;
-  const pw=Math.max(10,W-PL-PR),ph=Math.max(10,H-PT-PB),n=xKeys.length;
-  let max=0;for(const s of series)for(const v of s.points)if(v!=null&&v>max)max=v;
-  const stepV=tcNice((max||1)/3),top=Math.max(stepV,Math.ceil((max||1)/stepV)*stepV);
-  const X=i=>n<=1?PL+pw/2:PL+i*(pw/(n-1));
-  const Y=v=>PT+ph-(v/top)*ph;
-  const f=v=>Math.round(v*10)/10;
-  let grid='';
-  for(let k=0;k<=3;k++){const v=top*k/3,y=Y(v);
-    grid+=`<line class="tc-gl" x1="${PL}" y1="${f(y)}" x2="${W-PR}" y2="${f(y)}"/>`
-        + `<text class="tc-ylab" x="${PL-6}" y="${f(y)+3}" text-anchor="end">${x(tcFmtY(v,metric))}</text>`;}
-  if(gran==='month'&&n>13)for(let i=0;i<n;i++)if(xKeys[i].endsWith('-01'))grid+=`<line class="tc-yb" x1="${f(X(i))}" y1="${PT}" x2="${f(X(i))}" y2="${PT+ph}"/>`;
-  let lines='';
-  for(const s of series){
-    const pts=[];for(let i=0;i<n;i++){const v=s.points[i];if(v!=null)pts.push([X(i),Y(v)]);}
-    if(!pts.length)continue;
-    const d=pts.map(p=>f(p[0])+','+f(p[1])).join(' ');
-    if(s.area)lines+=`<path class="tc-area" d="M${f(pts[0][0])},${PT+ph} L${d} L${f(pts[pts.length-1][0])},${PT+ph} Z" fill="${s.color}" fill-opacity=".10"/>`;
-    lines+=`<polyline class="tc-line ${s.key==='prev'?'tc-prev':'tc-cur'}" points="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?1.5:2}"${s.dash?' stroke-dasharray="4 3"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
-  }
-  const cur=series.find(s=>s.key==='cur');
-  if(cur){
-    const idx=[];
-    if(n<=18){for(let i=0;i<n;i++)if(cur.points[i]!=null)idx.push(i);}
-    else{let bi=-1,bv=-1;for(let i=0;i<n;i++){const v=cur.points[i];if(v!=null&&v>bv){bv=v;bi=i;}}if(bi>=0)idx.push(bi);const li=n-1;if(cur.points[li]!=null&&li!==bi)idx.push(li);}
-    for(const i of idx)lines+=`<circle class="tc-dot" cx="${f(X(i))}" cy="${f(Y(cur.points[i]))}" r="3.4" fill="${cur.color}" stroke="var(--white)" stroke-width="2"/>`;
-  }
-  const st=Math.max(1,Math.ceil(n*34/pw));
-  let xl='';
-  // 間引いたときは日（月）だけ表示。月初・年初といちばん左のラベルには上位の単位も付けて読み違いを防ぐ
-  for(let i=n-1;i>=0;i-=st){const k=xKeys[i],mo=parseInt(k.slice(5,7),10),leftmost=(i-st<0);
-    let lab;
-    if(gran==='day'){const dd=parseInt(k.slice(8,10),10);lab=(dd===1||leftmost)?mo+'/'+dd:String(dd);}
-    else lab=(st>1&&mo!==1&&!leftmost)?String(mo):k.slice(2,4)+'/'+mo;
-    xl+=`<text class="tc-xlab" x="${f(X(i))}" y="${H-6}" text-anchor="middle">${lab}</text>`;}
-  let hits='';
-  const hw=n<=1?pw:pw/(n-1);
-  for(let i=0;i<n;i++){
-    const tt=tcFmtKey(xKeys[i],gran)+' '+series.filter(s=>s.points[i]!=null).map(s=>s.label+' '+tcFmtV(s.points[i],metric)).join(' / ');
-    hits+=`<rect class="tc-hit" data-i="${i}" data-cx="${f(X(i))}" x="${f(X(i)-hw/2)}" y="${PT}" width="${f(hw)}" height="${ph}" fill="transparent"><title>${x(tt)}</title></rect>`;
-  }
-  return `<svg class="tc-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の販売推移">`
-    + `<g class="tc-grid">${grid}</g>${lines}${xl}`
-    + `<line class="tc-cursor" x1="0" y1="${PT}" x2="0" y2="${PT+ph}" opacity="0"/>`
-    + `<g class="tc-hits">${hits}</g></svg>`;
-}
-// 店舗別の横積み棒
-function stackSvg(segs,total,W,H){
-  if(!total)return '';
-  const G=2,avail=Math.max(10,W-G*Math.max(0,segs.length-1));
-  let x0=0,out='';
-  segs.forEach(s=>{
-    const w=Math.max(2,avail*(s.value/total));
-    out+=`<rect class="sp-seg" data-store="${x(s.label)}" x="${Math.round(x0)}" y="0" width="${Math.round(w)}" height="${H}" rx="2" fill="${s.color}"><title>${x(s.label+' '+(s.value/total*100).toFixed(1)+'%')}</title></rect>`;
-    x0+=w+G;
-  });
-  return `<svg class="sp-bar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="店舗別の構成比">${out}</svg>`;
-}
-function storeOrder(){return [...document.getElementById('f-store').options].map(o=>o.value).filter(v=>v!=='all');}
-// 店舗の色は「店舗名」で固定する。2アプリで扱う店舗数が違っても（仕入れ側に Shopify が無い等）
-// 同じ店舗が必ず同じ色になるようにするため、プルダウンの並び順からは決めない
-const STORE_COLORS={
-  'EL COMMUN 楽天市場店':'var(--s1)',
-  'LAIKLE 楽天市場店':'var(--s2)',
-  'EL COMMUN Yahoo店':'var(--s3)',
-  'EL COMMUN Amazon店':'var(--s4)',
-  'EL COMMUN auPAYマーケット店':'var(--s5)',
-  'EL COMMUN Qoo10':'var(--s6)',
-  'EL COMMUN Shopify':'var(--s7)'
-};
-function storeColor(name){
-  if(STORE_COLORS[name])return STORE_COLORS[name];
-  // 未登録の店舗名は名前から安定した色を割り当てる（読み込むたびに変わらないように）
-  let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
-  return 'var(--s'+(h%7+1)+')';
-}
-// ── パネルの描画 ─────────────────────────────────────────────────
-function setOverviewVisible(v){const b=document.getElementById('ov-block');if(b)b.style.display=v?'':'none';}
-function setTrendMetric(m){
-  trendMetric=m;
-  document.querySelectorAll('.tc-sbtn[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  renderTrendPanel();renderSplitPanel();saveUiState();
-}
-function focusMonth(ym){
-  const y=+ym.slice(0,4),m=+ym.slice(5);
-  const last=new Date(y,m,0).getDate();
-  let fD=ym+'-01',tD=ym+'-'+String(last).padStart(2,'0');
-  const ea=trendEarliest(),la=trendLatest();
-  if(ea&&fD<ea)fD=ea; if(la&&tD>la)tD=la;
-  if(fD>tD)return;
-  const fi=document.getElementById('f-date-from'),ti=document.getElementById('f-date-to');
-  // 絞り込む前の期間を控えておき、「← 期間を戻す」で元に戻せるようにする
-  trendBack={from:fi.value,to:ti.value,
-    qbtn:['qbtn-m1','qbtn-h','qbtn-1','qbtn-2','qbtn-3','qbtn-all'].find(id=>document.getElementById(id)?.classList.contains('on'))||'',
-    focusedFrom:fD,focusedTo:tD};
-  fi.value=fD; ti.value=tD;
-  setQBtnActive('');
-  applyFilter();
-}
-// 月タップで絞り込む前の期間に戻す
-function trendBackToPeriod(){
-  if(!trendBack)return;
-  const b=trendBack; trendBack=null;
-  document.getElementById('f-date-from').value=b.from;
-  document.getElementById('f-date-to').value=b.to;
-  setQBtnActive(b.qbtn||'');
-  applyFilter();
-}
-// 戻り先が今の期間と食い違っていたら（ユーザーが別の方法で期間を変えたら）捨てる
-function syncTrendBackBtn(){
-  const btn=document.getElementById('trend-back'); if(!btn)return;
-  const f=document.getElementById('f-date-from').value,t=document.getElementById('f-date-to').value;
-  if(trendBack&&(trendBack.focusedFrom!==f||trendBack.focusedTo!==t))trendBack=null;
-  btn.hidden=!trendBack;
-}
-function bindTrendEvents(body){
-  const svg=body.querySelector('.tc-svg');if(!svg)return;
-  const tip=body.querySelector('.tc-tip'),cursor=svg.querySelector('.tc-cursor'),d=body._tc;
-  const hits=[...svg.querySelectorAll('.tc-hit')];
-  const cxs=hits.map(h=>parseFloat(h.dataset.cx));
-  const vbW=svg.viewBox.baseVal.width||1;
-  const idxAt=e=>{
-    const r=svg.getBoundingClientRect();if(!r.width)return -1;
-    const ux=(e.clientX-r.left)*(vbW/r.width);
-    let best=-1,bd=1e9;
-    for(let i=0;i<cxs.length;i++){const dd=Math.abs(cxs[i]-ux);if(dd<bd){bd=dd;best=i;}}
-    return best;
-  };
-  const show=i=>{
-    if(i<0||i>=d.xKeys.length)return;
-    cursor.setAttribute('x1',cxs[i]);cursor.setAttribute('x2',cxs[i]);cursor.setAttribute('opacity','1');
-    const rows=d.series.map(s=>`<div class="tc-tip-r"><b>${x(s.label)}</b> ${x(tcFmtV(s.points[i]||0,d.metric))}</div>`).join('');
-    const c=d.series.find(s=>s.key==='cur'),p=d.series.find(s=>s.key==='prev');
-    let diff='';
-    if(c&&p&&p.points[i]){const dd=Math.round((c.points[i]-p.points[i])/p.points[i]*100);diff=`<div class="tc-tip-r ${dd>=0?'prev-up':'prev-dn'}">${dd>=0?'▲':'▼'}${Math.abs(dd)}%</div>`;}
-    tip.innerHTML=`<div class="tc-tip-d">${tcFmtKey(d.xKeys[i],d.gran)}</div>${rows}${diff}`;
-    tip.hidden=false;
-    const r=svg.getBoundingClientRect();
-    const px=cxs[i]*(r.width/vbW);
-    tip.style.left=Math.max(4,Math.min(body.clientWidth-tip.offsetWidth-4,px-tip.offsetWidth/2))+'px';
-  };
-  const hide=()=>{tip.hidden=true;cursor.setAttribute('opacity','0');};
-  let downX=null,downI=-1;
-  // preventDefault は絶対にしない（.main のインナースクロールが効かなくなるため）
-  svg.addEventListener('pointermove',e=>show(idxAt(e)));
-  svg.addEventListener('pointerdown',e=>{downX=e.clientX;downI=idxAt(e);show(downI);});
-  svg.addEventListener('pointerup',e=>{
-    // 日別表示のときは、これ以上絞り込んでも意味がないのでタップでの絞り込みはしない
-    if(downX!=null&&Math.abs(e.clientX-downX)<8&&downI>=0&&d.gran==='month')focusMonth(d.xKeys[downI]);
-    downX=null;
-  });
-  svg.addEventListener('pointerleave',hide);
-  svg.addEventListener('pointercancel',hide);
-}
 
 // ── 仕入れ商品アプリ固有: パネルのデータ源 ─────────────────────────────
 function trendEarliest(){return PRELOADED.date_from||'';}
@@ -3584,17 +2849,17 @@ function renderTrendPanel(){
   // 期間が長いときは履歴そのものが比較になるので前年の重ね表示はしない。
   // 日別表示のときは前年同日との比較はブレが大きいので出さない
   const showPrev=tp.gran==='month'&&xKeys.length<=14&&prevTot>0;
-  const series=[{key:'cur',label:'今期',color:TC_ACCENT,area:true,dash:false,points:cur}];
-  if(showPrev)series.unshift({key:'prev',label:'前年',color:'var(--ink4)',area:false,dash:true,points:prev});
-  const H=isPhoneView()?150:196;
+  const series=[{key:'cur',label:'今期',points:cur}];
+  if(showPrev)series.unshift({key:'prev',label:'前年',points:prev});
+  const H=isPhoneView()?176:232;
   body.innerHTML=trendSvg(series,xKeys,{w:W,h:H,metric:trendMetric,gran:tp.gran})
     +'<div class="tc-tip" hidden></div>'
-    +'<div class="tc-legend"><span class="tc-lg"><i class="tc-lg-dot" style="background:'+TC_ACCENT+'"></i>今期</span>'
-    +(showPrev?'<span class="tc-lg"><i class="tc-lg-dash"></i>前年同期</span>':'')
-    +'<span class="tc-lg tc-note">'+(tp.gran==='day'?'日ごとの推移です。月ごとに戻すには「← 期間を戻す」か、左の 1年／2年／3年 を押してください':(xKeys.length>14?'期間が長いため前年の重ね表示は省略しています':'グラフの月をタップするとその月だけに絞り込めます'))+'</span></div>';
+    +'<div class="tc-legend"><span class="tc-lg"><i></i>今期</span>'
+    +(showPrev?'<span class="tc-lg"><i class="pv"></i>前年 '+x(CMP_PREV_STR)+'</span>':'')
+    +'<span class="tc-note">'+(tp.gran==='day'?(trendBack?'日ごとの推移です':''):(xKeys.length>14?'期間が長いので、前年の棒は省いています':'月の棒を押すと、その月だけに絞り込みます'))+'</span></div>';
   body._tc={xKeys,series,metric:trendMetric,gran:tp.gran};
   bindTrendEvents(body);
-  if(sub)sub.textContent=(window._ovCat||'')+(tp.gran==='day'?'（日別）':'（月別）')+' 合計 '+tcFmtV(cur.reduce((a,b)=>a+b,0),trendMetric);
+  if(sub)sub.textContent=(window._ovCat||'')+(tp.gran==='day'?'（日ごと）':'（月ごと）')+' 合計 '+tcFmtV(cur.reduce((a,b)=>a+b,0),trendMetric);
 }
 function renderSplitPanel(){
   const body=document.getElementById('split-body');if(!body)return;
@@ -3608,27 +2873,18 @@ function renderSplitPanel(){
   for(const st of storeOrder()){
     const sm=sSplit[st];if(!sm)continue;
     let q=0,a=0;for(const c of cats){const e=sm[c];if(e){q+=e[0];a+=e[1];}}
-    if(q||a)rows.push({store:st,qty:q,amount:a,color:storeColor(st)});
+    if(q||a)rows.push({store:st,qty:q,amount:a});
   }
   // 売れている店舗から順に上へ（横棒も同じ順なので左から太い順に並ぶ）。色は店舗ごとに固定なので入れ替わらない
   rows.sort((a,b)=> mi ? b.amount-a.amount : b.qty-a.qty);
   const total=rows.reduce((s,r)=>s+(mi?r.amount:r.qty),0);
   if(!rows.length||!total){body.innerHTML='<div class="tc-empty">店舗別の内訳がありません</div>';if(sub)sub.textContent='';return;}
   const selected=document.getElementById('f-store').value;
-  const segs=rows.map(r=>({label:r.store,value:mi?r.amount:r.qty,color:r.color}));
-  const tbl=rows.map(r=>{
-    const v=mi?r.amount:r.qty,pct=(v/total*100).toFixed(1);
-    return '<tr class="'+(selected===r.store?'sp-you':'')+'" onclick="pickStore(\''+esc(r.store)+'\')">'
-      +'<td class="sp-name"><i class="sp-dot" style="background:'+r.color+'"></i>'+x(r.store)+'</td>'
-      +'<td class="sp-num">'+r.qty.toLocaleString()+'個</td>'
-      +'<td class="sp-num">¥'+Math.round(r.amount).toLocaleString()+'</td>'
-      +'<td class="sp-pct">'+pct+'%</td></tr>';
-  }).join('');
-  body.innerHTML=stackSvg(segs,total,W,16)+'<table class="sp-tbl"><tbody>'+tbl+'</tbody></table>';
-  body.querySelectorAll('.sp-seg').forEach(s=>s.addEventListener('click',()=>pickStore(s.dataset.store)));
+  body.innerHTML=splitHtml(rows,total,mi,selected,W);
+  bindSplitEvents(body);
   // 何の内訳なのかが分かるよう対象名を併記する
   const scopeName=window._ovCat||'';
-  if(sub)sub.textContent=(scopeName?scopeName+' ／ ':'')+rows.length+'店舗'+(selected!=='all'?'（'+x(selected)+'を表示中）':'');
+  if(sub)sub.textContent=scopeName+'　'+rows.length+'店舗';
 }
 function pickStore(name){
   const sel=document.getElementById('f-store');
@@ -3640,23 +2896,7 @@ function renderOverview(cat,cats){
   window._ovCat=cat;window._ovCats=cats;
   renderTrendPanel();renderSplitPanel();
 }
-// パネル幅の変化（サイドバー幅変更・回転・折りたたみ）で再描画。ループ防止に8px未満の変化は無視
-(function(){
-  const last={};
-  if(typeof ResizeObserver==='undefined')return;
-  const ro=new ResizeObserver(es=>{
-    for(const e of es){
-      const id=e.target.id,w=Math.round(e.contentRect.width);
-      if(Math.abs((last[id]||0)-w)<8)continue;
-      last[id]=w;
-      clearTimeout(e.target._tcT);
-      e.target._tcT=setTimeout(()=>{id==='trend-body'?renderTrendPanel():renderSplitPanel();},120);
-    }
-  });
-  ['trend-body','split-body'].forEach(id=>{const el=document.getElementById(id);if(el)ro.observe(el);});
-  document.getElementById('trend-panel')?.addEventListener('toggle',()=>{renderTrendPanel();saveUiState();});
-  document.getElementById('split-panel')?.addEventListener('toggle',()=>{renderSplitPanel();saveUiState();});
-})();
+watchPanels();
 
 // ── 表示状態の記憶（期間・店舗・個数順/金額順・メーカー別/カテゴリ別・並び順・前年比較/ヒートマップ・表示中グループ）。
 //    再読込・自動更新後も同じ画面に戻る ──
@@ -3668,11 +2908,11 @@ function saveUiState(){
       rankMetric, groupMode, listCol, sortMode, sortDir, comparisonMode, heatmapMode,
       dateFrom:document.getElementById('f-date-from').value, dateTo:document.getElementById('f-date-to').value,
       qbtn, store:document.getElementById('f-store').value, group:currentGroup,
-      trendMetric, trendOpen:!!document.getElementById('trend-panel')?.open, splitOpen:!!document.getElementById('split-panel')?.open, trendBack
+      trendMetric, trendOpen:!!document.getElementById('trend-panel')?.open, splitOpen:!!document.getElementById('split-panel')?.open, trendBack, uiv:2
     }));
   }catch(e){}
 }
-// 絞り込み中（期間が1年以外・店舗がすべて以外）のとき、KPI の下に今の絞り込みを出して1タップで戻せるようにする
+// 絞り込み中（期間が1年以外・店舗がすべて以外）のとき、KPI の上に今の絞り込みを出して1タップで戻せるようにする
 function updateFilterNote(){
   const el=document.getElementById('flt-note'); if(!el)return;
   const dateFrom=document.getElementById('f-date-from').value, dateTo=document.getElementById('f-date-to').value, store=document.getElementById('f-store').value;
@@ -3680,7 +2920,7 @@ function updateFilterNote(){
   if(!periodOff&&!storeOff){el.hidden=true;el.innerHTML='';return;}
   const f=d=>d?d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):'';
   el.hidden=false;
-  el.innerHTML=`<span>🔎 絞り込み中: 期間 ${x(f(dateFrom))}〜${x(f(dateTo))}${storeOff?' ／ 店舗 '+x(store):''}</span><button type="button" onclick="resetFilters()">1年・すべての店舗に戻す</button>`;
+  el.innerHTML=`<span>絞り込み中： ${x(f(dateFrom))}〜${x(f(dateTo))}${storeOff?' ／ 店舗 '+x(store):''}</span><button type="button" onclick="resetFilters()">1年・すべての店舗に戻す</button>`;
 }
 function resetFilters(){document.getElementById('f-store').value='all';setYearsPeriod(1);}
 function loadUiState(){ try{ return JSON.parse(localStorage.getItem(UI_STATE_KEY)||'null'); }catch(e){ return null; } }
@@ -3702,17 +2942,18 @@ function restoreUiState(){
     if(typeof s.comparisonMode==='boolean'){
       comparisonMode=s.comparisonMode;
       document.getElementById('tog-cmp').classList.toggle('on', comparisonMode);
-      document.getElementById('rank-tbl').classList.toggle('show-cmp', comparisonMode);
+      document.querySelectorAll('.tbl').forEach(t=>t.classList.toggle('show-cmp', comparisonMode));
     }
     if(typeof s.heatmapMode==='boolean'){ heatmapMode=s.heatmapMode; document.getElementById('tog-heat').classList.toggle('on', heatmapMode); }
     if(s.rankMetric==='qty'||s.rankMetric==='amount'){ rankMetric=s.rankMetric; applyRankMetricUi(); }
-    if(s.groupMode==='maker'||s.groupMode==='category'){ groupMode=s.groupMode; listCol=groupMode; searchListCol=groupMode; applyGroupModeUi(); }
+    if(s.groupMode==='maker'||s.groupMode==='category'){ groupMode=s.groupMode; listCol=groupMode; applyGroupModeUi(); }
     if(s.listCol==='maker'||s.listCol==='category'){ listCol=s.listCol; syncColTogButtons(); }
     if(s.sortMode){ sortMode=s.sortMode; sortDir=s.sortDir==='asc'?'asc':'desc'; }
     if(keep&&s.trendBack&&s.trendBack.from&&s.trendBack.to) trendBack=s.trendBack;
     if(s.trendMetric==='amount'||s.trendMetric==='qty') trendMetric=s.trendMetric;
     if(typeof s.trendOpen==='boolean') document.getElementById('trend-panel').open=s.trendOpen;
-    if(typeof s.splitOpen==='boolean') document.getElementById('split-panel').open=s.splitOpen;
+    if(s.uiv===2&&typeof s.splitOpen==='boolean')   // 旧画面では店舗別が閉じているのが標準だったので、旧画面の記憶は使わない
+       document.getElementById('split-panel').open=s.splitOpen;
     document.querySelectorAll('.tc-sbtn[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===trendMetric));
     // メーカー／カテゴリは、バージョン更新の自動リロード（scheduleReload が印を付ける）のときだけ復元する。手動のリロードは全商品TOP100に戻る
     if(typeof s.group==='string'&&s.group&&keep) currentGroup=s.group; // 存在確認は applyFilter 側（groupHasData）で行う
@@ -3720,6 +2961,46 @@ function restoreUiState(){
   }catch(e){ return false; }
   return true;
 }
+
+// ── 棚・伸びている商品・詳細パネルに渡す数字（描くのは ../ranking-ui/ui.js） ──
+UI.app={
+  metric:()=>rankMetric,
+  latest:()=>PRELOADED.date_to,
+  onView:()=>refreshVisibleTableWidth(),
+  // 期間内の商品別の個数。今見ているメーカー（カテゴリ）と店舗の絞り込みに従う
+  sumRange(from,to){
+    const store=document.getElementById('f-store').value, inG=currentGroup===null?null:groupPidFilter(currentGroup), a={};
+    for(const[d,s,pid,qty]of ALL_RECORDS){
+      if(d<from||d>to||(store!=='all'&&s!==store)||!ALL_PRODUCTS[pid]||(inG&&!inG(pid)))continue;
+      a[pid]=(a[pid]||0)+qty;
+    }
+    return a;
+  },
+  brief(pid){
+    const p=ALL_PRODUCTS[pid], k=imgKey(p[3]), d=window.IMG_INDEX&&window.IMG_INDEX[k], n=UI.disp(p[1]), v=UI.disp(p[2]);
+    return {name:n+(v?' '+v:''),short:n+(v?' '+v.replace(/（[\w.-]+）$/,''):''),img:d?{thumb:`thumbs/${k}.jpg`,full:`images/${k}.jpg`,w:d[0],h:d[1]}:null};
+  },
+  detail(pid){
+    const p=ALL_PRODUCTS[pid]; if(!p)return null;
+    const dF=document.getElementById('f-date-from').value||PRELOADED.date_from, dT=document.getElementById('f-date-to').value||PRELOADED.date_to, store=document.getElementById('f-store').value;
+    let qty=0,amount=0; const st={};
+    for(const[d,s,id,q,a]of ALL_RECORDS){
+      if(id!==pid||d<dF||d>dT)continue;
+      const e=st[s]||(st[s]=[0,0]);e[0]+=q;e[1]+=a;
+      if(store==='all'||s===store){qty+=q;amount+=a;}
+    }
+    const la=PRELOADED.date_to, keys=[], m=productHistory(pid).months;
+    for(let y=+la.slice(0,4),mo=+la.slice(5,7),i=0;i<12;i++){keys.unshift(y+'-'+String(mo).padStart(2,'0'));if(!--mo){mo=12;y--;}}
+    const pts=keys.map(k=>m[shiftYm(k,-1)]||0), base=rakutenCodeBase(p[3]);
+    const f=d=>d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
+    return {name:UI.disp(p[1]),sub:UI.disp(p[2]),meta:[x(p[0]),'商品番号 '+x(p[3]),x(p[5])],stockout:'',
+      qty,amount,price:unitPriceOf(p,qty,amount),priceLabel:'税抜単価',keys,cur:keys.map(k=>m[k]||0),prev:pts.some(v=>v)?{label:'前の1年',points:pts}:null,
+      stores:Object.entries(st).map(([s,v])=>({store:s,qty:v[0],amount:v[1]})).filter(r=>r.qty).sort((a,b)=>b.qty-a.qty),
+      period:f(dF)+'〜'+f(dT),history:x(getSalePeriodText(pid))+outageHtml(pid),
+      url:/^ak-/i.test(p[3])?'https://item.rakuten.co.jp/elcommun/'+encodeURIComponent(p[3]):base?'https://item.rakuten.co.jp/elcommun/'+encodeURIComponent(base)+'/':'',img:this.brief(pid).img};
+  }
+};
+UI.mount();
 
 // ── 初期化 ────────────────────────────────────────────────
 buildSelects();
@@ -3743,7 +3024,7 @@ document.getElementById('boot')?.remove();
   // 引っ張りを始めない場所: 画像（押したまま下にスライドするプレビュー用）・グラフ・入力欄・選択合計
   const BLOCK='.prod-thumb,.tc-body,.sp-body,input,select,textarea,#sel-sum';
   // サイドメニュー・モーダル・拡大表示・カタログが開いているとき、入力中のときも始めない
-  const OPEN='.sb.open,.modal-bg.show,#img-lb.open,#catalog-modal.open';
+  const OPEN='.sb.open,.modal-bg.show,#img-lb.open,#catalog-modal.open,.dt.open';
   const isPhone=()=>isPhoneView();
   let sy=0,sx=0,dy=0,active=false,armed=false,busy=false;
   const place=(y)=>{bar.style.transform='translate(-50%,'+y+'px)';};
@@ -3828,6 +3109,7 @@ document.getElementById('boot')?.remove();
 (function(){
   function isBusy(){
     if(document.activeElement && document.activeElement.id==='hd-search') return true;
+    if(document.querySelector('.dt.open')) return true;
     return [...document.querySelectorAll('.modal-bg')].some(m=>getComputedStyle(m).display!=='none');
   }
   function getCurVer(){

@@ -1,0 +1,6 @@
+/* 社内アプリ共通の英数字の書体（Hanken Grotesk・太さ100〜900・約34KB・OFLライセンス）。
+   使い方: <link rel="stylesheet" href="../fonts/hanken-grotesk.css"> を読み、
+   font-family:'Hanken Grotesk','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Meiryo',sans-serif にする。
+   数字の桁をそろえるときは font-variant-numeric:tabular-nums。日本語は端末の書体（ヒラギノなど）がそのまま使われる */
+@font-face{font-family:'Hanken Grotesk';src:url('hanken-grotesk.woff2') format('woff2');font-weight:100 900;font-display:swap;
+  unicode-range:U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2212}
