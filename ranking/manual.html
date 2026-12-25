@@ -4,120 +4,195 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>使い方｜EC事業部 販売データ（自社商品）</title>
+<!-- このファイルは ranking-ui/build-manual.py が作る。直接直さず、そちらを直して作り直す -->
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/manual.css?v=1">
-<style>:root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA}</style>
+<link rel="stylesheet" href="../ranking-ui/manual.css?v=2">
+
 </head>
 <body>
-<header class="hdr"><b>EC事業部 販売データ　自社商品</b><a href="index.html">アプリを開く</a></header>
+<header class="hdr"><b>使い方　EC事業部 販売データ（自社商品）</b><a href="index.html">アプリを開く</a></header>
 <div class="wrap">
-<nav class="toc" aria-label="目次"><a href="#look">画面の見かた</a><a href="#period">期間と店舗をしぼる</a><a href="#category">カテゴリを選ぶ</a><a href="#shelf">商品の棚を見る</a><a href="#list">ランキングを見る</a><a href="#detail">商品の詳しい画面</a><a href="#compare">前年と比べる</a><a href="#trend">販売推移と店舗別の内訳</a><a href="#search">検索する</a><a href="#excel">Excelに書き出す</a><a href="#catalog">カタログPDFを作る</a><a href="#mobile">スマホ・タブレットで使う</a><a href="#faq">困ったとき</a></nav>
-<main>
-<h1>使い方</h1>
-<p class="lead">自社商品の販売数と金額を、カテゴリ別・商品別に見るアプリです。</p>
-<section>
-<h2 id="look">画面の見かた</h2>
-<figure><img src="manual/top.webp" alt="アプリを開いた画面。全商品の TOP100 が出ます" loading="lazy"><figcaption>アプリを開いた画面。全商品の TOP100 が出ます</figcaption></figure>
-<dl><dt>上の帯</dt><dd>自社商品と仕入れ商品の切り替え、いま見ている期間、検索、使い方、設定</dd>
-<dt>左のメニュー</dt><dd>カテゴリを選ぶところ。選んだ期間全体の合計と、Excel・カタログPDFのボタンもここにあります</dd>
-<dt>絞り込みの帯</dt><dd>期間、店舗、個数順／金額順、前年比較、ヒートマップ</dd>
-<dt>数字</dt><dd>個数、税抜金額、全体の割合（TOP100では占有率）、SKU 数。個数と金額の横の「+8%」「−4%」は、前期と比べた増減です</dd>
-<dt>商品の棚</dt><dd>売れ筋の上位10点</dd>
-<dt>販売推移・店舗別の内訳</dt><dd>月ごとの動きと、どの店舗で売れているか</dd>
-<dt>ランキング</dt><dd>商品の一覧。表と画像を切り替えられます</dd></dl>
+<div class="section intro"><p style="margin:0">自社商品の販売数と金額を、カテゴリ別・商品別に見るアプリです。イラストの中の数字は例です。</p></div>
+<nav class="toc"><h2>目次</h2><ol><li><a href="#layout">画面の見かた</a></li><li><a href="#period">販売期間を絞り込む</a></li><li><a href="#store">店舗で絞り込む</a></li><li><a href="#category">カテゴリを選ぶ</a></li><li><a href="#sort">並び順を変える</a></li><li><a href="#shelf">商品の棚を見る</a></li><li><a href="#view">表と画像を切り替える</a></li><li><a href="#detail">商品の詳しい画面</a></li><li><a href="#compare">前年と比べる</a></li><li><a href="#heatmap">ヒートマップ</a></li><li><a href="#trend">販売推移グラフを見る</a></li><li><a href="#storesplit">店舗別の内訳を見る</a></li><li><a href="#search">商品を検索する</a></li><li><a href="#sum">まとめて合計する</a></li><li><a href="#stockout">欠品情報を確認する</a></li><li><a href="#excel">Excelに書き出す</a></li><li><a href="#catalog">カタログPDFを作る</a></li><li><a href="#alias">検索の言い換えを登録する</a></li><li><a href="#mobile">スマホで使う</a></li><li><a href="#faq">よくある質問</a></li></ol></nav>
+<div class="section" id="layout">
+<div class="section-hdr"><div class="step-badge">1</div><h2>画面の見かた</h2></div>
+<p>アプリを開くと、次のように並んでいます。</p>
+<div class="mk"><div class="m-scr">
+<div class="m-hd"><span class="m-n" style="left:-9px;top:-9px">1</span><b>EC事業部 販売データ</b><span class="m-seg fill"><span class=on>自社商品</span><span>仕入れ商品</span></span><span class="m-in">商品名・品番で検索…</span><span>使い方</span><span>設定</span></div>
+<div class="m-bd"><div class="l"><span class="m-n" style="left:-9px;top:70px">2</span><div class="m-sbi on"><b>全商品 TOP100</b></div><div class="m-sbi "><i></i><b>手帳</b><em>⌄</em></div><div class="m-sbi l1 "><i></i><b>1月始まり</b><em>›</em></div><div class="m-sbi l1"><i></i><b>4月始まり</b><em>›</em></div><div class="m-sbi l1"><i></i><b>10月始まり</b><em>›</em></div><div class="m-sbi "><i></i><b>カレンダー</b><em>›</em></div><div class="m-sbi "><i></i><b>ステーショナリー</b><em>›</em></div><div style="margin-top:auto;padding-top:10px;display:flex;gap:5px"><span class="m-btn w">Excel</span><span class="m-btn w">カタログPDF</span></div></div>
+<div><div class="m-box"><span class="m-n" style="right:-9px;top:4px">3</span><div class="m-row"><span class="m-seg "><span>1ヶ月</span><span>半年</span><span class=on>1年</span><span>2年</span><span>3年</span><span>全期間</span></span><span class="m-in">すべての店舗 ▾</span><span class="m-seg "><span class=on>個数順</span><span>金額順</span></span></div></div>
+<div class="m-box"><span class="m-n" style="right:-9px;top:22px">4</span><b style="font-size:15px">全商品 TOP100</b><div class="m-kpi"><span>個数<b>79,982個 <small class=cap>±0%</small></b></span><span>税抜金額<b>¥110,510,638 <small class=up>+8%</small></b></span><span>TOP100の占有率<b>31.7% </b></span><span>SKU 数<b>2,662種 </b></span></div></div>
+<div class="m-box"><span class="m-n" style="right:-9px;top:40px">5</span><b>商品の棚</b><div class="m-shelf" style="min-width:0;padding-left:0;padding-right:0"><div><img src="thumbs/SVT_001.jpg" alt="" height="66" loading="lazy"></div><div><img src="thumbs/SVT_003.jpg" alt="" height="62" loading="lazy"></div><div><img src="thumbs/SVT_006.jpg" alt="" height="58" loading="lazy"></div><div><img src="thumbs/MTP_001.jpg" alt="" height="55" loading="lazy"></div><div><img src="thumbs/CAL_192.jpg" alt="" height="51" loading="lazy"></div><div><img src="thumbs/DR_MH_602.jpg" alt="" height="47" loading="lazy"></div><div><img src="thumbs/PBC_006.jpg" alt="" height="44" loading="lazy"></div></div><div class="m-rail" style="min-width:0;padding-left:0;padding-right:0"><span><u class=""><b>1</b>1,279</u></span><span><u class=""><b>2</b>674</u></span><span><u class=""><b>3</b>624</u></span><span><u class="n"><b>4</b>611</u></span><span><u class="n"><b>5</b>548</u></span><span><u class="n"><b>6</b>519</u></span><span><u class="n"><b>7</b>507</u></span></div></div>
+<div class="m-box" style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px"><span class="m-n" style="right:-9px;top:30px">6</span><div><b>販売推移</b><svg viewBox="0 0 300 84" width="100%" role="img" aria-label="月ごとの棒グラフのイラスト"><path d="M0 60H300" stroke="#AEB9BF"/><rect x="3.2" y="55.6" width="16.6" height="4.4" rx="3" fill="#CDD6DA"/><rect x="7.2" y="46.4" width="8.8" height="13.6" rx="2" fill="#E85D26"/><text x="11.5" y="77" font-size="10" text-anchor="middle" fill="#5C656D">12月</text><rect x="26.3" y="47.2" width="16.6" height="12.8" rx="3" fill="#CDD6DA"/><rect x="30.2" y="17.8" width="8.8" height="42.2" rx="2" fill="#E85D26"/><text x="34.6" y="77" font-size="10" text-anchor="middle" fill="#5C656D">1月</text><rect x="49.4" y="45.9" width="16.6" height="14.1" rx="3" fill="#CDD6DA"/><rect x="53.3" y="27.4" width="8.8" height="32.6" rx="2" fill="#E85D26"/><text x="57.7" y="77" font-size="10" text-anchor="middle" fill="#5C656D">2月</text><rect x="72.5" y="41.1" width="16.6" height="18.9" rx="3" fill="#CDD6DA"/><rect x="76.4" y="18.6" width="8.8" height="41.4" rx="2" fill="#E85D26"/><text x="80.8" y="77" font-size="10" text-anchor="middle" fill="#5C656D">3月</text><rect x="95.5" y="45.5" width="16.6" height="14.5" rx="3" fill="#CDD6DA"/><rect x="99.5" y="34.5" width="8.8" height="25.5" rx="2" fill="#E85D26"/><text x="103.8" y="77" font-size="10" text-anchor="middle" fill="#5C656D">4月</text><rect x="118.6" y="48.1" width="16.6" height="11.9" rx="3" fill="#CDD6DA"/><rect x="122.5" y="41.1" width="8.8" height="18.9" rx="2" fill="#E85D26"/><text x="126.9" y="77" font-size="10" text-anchor="middle" fill="#5C656D">5月</text><rect x="141.7" y="47.7" width="16.6" height="12.3" rx="3" fill="#CDD6DA"/><rect x="145.6" y="43.3" width="8.8" height="16.7" rx="2" fill="#E85D26"/><text x="150.0" y="77" font-size="10" text-anchor="middle" fill="#5C656D">6月</text><rect x="164.8" y="47.2" width="16.6" height="12.8" rx="3" fill="#CDD6DA"/><rect x="168.7" y="42.8" width="8.8" height="17.2" rx="2" fill="#E85D26"/><text x="173.1" y="77" font-size="10" text-anchor="middle" fill="#5C656D">7月</text><rect x="187.8" y="45.5" width="16.6" height="14.5" rx="3" fill="#CDD6DA"/><rect x="191.8" y="41.1" width="8.8" height="18.9" rx="2" fill="#E85D26"/><text x="196.2" y="77" font-size="10" text-anchor="middle" fill="#5C656D">8月</text><rect x="210.9" y="31.8" width="16.6" height="28.2" rx="3" fill="#CDD6DA"/><rect x="214.8" y="34.5" width="8.8" height="25.5" rx="2" fill="#E85D26"/><text x="219.2" y="77" font-size="10" text-anchor="middle" fill="#5C656D">9月</text><rect x="234.0" y="24.8" width="16.6" height="35.2" rx="3" fill="#CDD6DA"/><rect x="237.9" y="30.1" width="8.8" height="29.9" rx="2" fill="#E85D26"/><text x="242.3" y="77" font-size="10" text-anchor="middle" fill="#5C656D">10月</text><rect x="257.1" y="23.5" width="16.6" height="36.5" rx="3" fill="#CDD6DA"/><rect x="261.0" y="25.7" width="8.8" height="34.3" rx="2" fill="#E85D26"/><text x="265.4" y="77" font-size="10" text-anchor="middle" fill="#5C656D">11月</text><rect x="280.2" y="20.0" width="16.6" height="40.0" rx="3" fill="#CDD6DA"/><rect x="284.1" y="20.0" width="8.8" height="40.0" rx="2" fill="#E85D26"/><text x="288.5" y="77" font-size="10" text-anchor="middle" fill="#5C656D">12月</text></svg></div><div><b>店舗別の内訳</b><svg viewBox="0 0 300 16" width="100%" aria-hidden="true"><rect width="219" height="16" rx="2" fill="#2a78d6"/><rect x="221" width="33" height="16" rx="2" fill="#1baf7a"/><rect x="256" width="25" height="16" rx="2" fill="#eb6834"/><rect x="283" width="17" height="16" rx="2" fill="#eda100"/></svg><div style="display:flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:2px;background:#2a78d6"></i>楽天市場店</div><div style="display:flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:2px;background:#1baf7a"></i>Yahoo店</div><div style="display:flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:2px;background:#eb6834"></i>LAIKLE 楽天市場店</div></div></div>
+<div class="m-box"><span class="m-n" style="right:-9px;top:12px">7</span><b>個数ランキング</b>　<span class="cap">順位・画像・商品名・品番・上代・個数・合計金額…</span></div></div></div></div></div>
+<ol class="m-key"><li><span><strong>上の帯</strong>：自社商品と仕入れ商品の切り替え、見ている期間、検索、使い方、設定</span></li><li><span><strong>左のメニュー</strong>：カテゴリを選びます。いちばん下に、Excel と カタログPDF のボタンがあります</span></li><li><span><strong>絞り込みの帯</strong>：期間、店舗、個数順／金額順、前年比較、ヒートマップ</span></li><li><span><strong>数字</strong>：選んだ期間の合計です。横の <span class=up>+8%</span> <span class=dn>−4%</span> は、前期と比べた増減です</span></li><li><span><strong>商品の棚</strong>：売れ筋の上位10点が画像で並びます</span></li><li><span><strong>販売推移・店舗別の内訳</strong>：月ごとの動きと、どの店舗で売れているか</span></li><li><span><strong>ランキング</strong>：商品の一覧です。表と画像を切り替えられます</span></li></ol>
+<div class="tip"><strong>💡 スマホ・タブレットの場合</strong><br>左のメニューは隠れています。左上の <strong>☰</strong> を押すと出ます。</div>
+</div>
+<div class="section" id="period">
+<div class="section-hdr"><div class="step-badge">2</div><h2>販売期間を絞り込む</h2></div>
+<p>画面の上にあるボタンか、日付で選びます。</p>
+<h3>ボタンで選ぶ</h3>
+<div class="mk"><span class="m-seg "><span>1ヶ月</span><span>半年</span><span class=on>1年</span><span>2年</span><span>3年</span><span>全期間</span></span><p class="cap">白く浮き上がっているのが、いま選んでいる期間です（最初は「1年」）</p></div>
+<ul><li>最新の販売日から、さかのぼった期間になります</li><li>「全期間」は、入っているすべてのデータです</li></ul>
+<h3>日付で選ぶ</h3>
+<div class="mk"><div class="m-row"><span class="m-in">2025/12/23</span>〜<span class="m-in">2026/12/22</span></div></div>
+<p>日付の欄を押すとカレンダーが出ます。選ぶと、すぐに数字が変わります。</p>
+</div>
+<div class="section" id="store">
+<div class="section-hdr"><div class="step-badge">3</div><h2>店舗で絞り込む</h2></div>
+<p>「すべての店舗」を押して、見たい店舗を選びます。</p>
+<div class="mk"><div class="m-row"><span class="m-in">すべての店舗 ▾</span><span class="m-arr">→</span><span class="m-in">EL COMMUN Yahoo店 ▾</span></div></div>
+<h3>絞り込んでいるときの目印</h3>
+<div class="mk"><div class="m-in" style="background:var(--ac-soft);border-color:var(--ac-mid);padding:8px 14px">絞り込み中： 2026/11/23〜2026/12/22 ／ 店舗 EL COMMUN Yahoo店　<span class="m-btn w" style="padding:3px 12px;border-radius:99px;color:var(--ac-ink);border-color:var(--ac)">1年・すべての店舗に戻す</span></div></div>
+<p>期間が1年以外のときや、店舗を選んでいるときは、数字の上にこの帯が出ます。ボタンを押すと元に戻ります。<strong>数字が少ないと感じたら、まずこの帯を見てください。</strong></p>
+
+</div>
+<div class="section" id="category">
+<div class="section-hdr"><div class="step-badge">4</div><h2>カテゴリを選ぶ</h2></div>
+<p>左のメニューから選びます。</p>
+<div class="mk"><div class="m-two"><div class="m-sb"><div class="m-sbi"><i class="no"></i><b>全商品 TOP100</b><span>79,982</span><em></em></div><div class="m-sbi "><i class=""></i><b>手帳</b><span>31,076</span><em>⌄</em></div><div class="m-sbi l1 on"><i class=""></i><b>1月始まり</b><span>13,572</span><em>›</em></div><div class="m-sbi l1"><i class=""></i><b>4月始まり</b><span>9,856</span><em>›</em></div><div class="m-sbi l1"><i class=""></i><b>10月始まり</b><span>7,648</span><em>›</em></div><div class="m-sbi "><i class=""></i><b>カレンダー</b><span>8,273</span><em>›</em></div><div class="m-sbi "><i class=""></i><b>ステーショナリー</b><span>30,261</span><em>›</em></div></div><ul><li>カテゴリ名を押すと、右側がそのカテゴリに変わります</li><li>右端の <strong>›</strong> を押すと、中のカテゴリが開きます</li><li>左の四角にチェックを入れると、Excel と カタログPDF に書き出せます</li></ul></div></div>
 <h3>最初の画面は「全商品 TOP100」</h3>
-<p>全商品の上位100点です。金額順にしているときは金額の上位100点になります。上の数字は全商品の合計です。ギフトラッピングチケットだけは、この一覧に入れていません（福袋は入ります）。左のメニューのいちばん上を押すと、いつでもここに戻れます。</p>
-<p>自分で読み直したときは、全商品 TOP100・1年・すべての店舗に戻ります。アプリが新しい版に自動で切り替わったときは、見ていたカテゴリと期間のままです。</p>
-</section>
-<section>
-<h2 id="period">期間と店舗をしぼる</h2>
-<p>「1ヶ月」「半年」「1年」「2年」「3年」「全期間」は、最新の販売日からさかのぼった期間です。日付の欄で、好きな期間も指定できます。店舗はプルダウンから選びます。</p>
-<p>1年以外の期間や店舗を選んでいる間は、数字の上に「絞り込み中」の帯が出ます。「1年・すべての店舗に戻す」を押すと元に戻ります。数字が少ないと感じたら、まずこの帯を見てください。</p>
-</section>
-<section>
-<h2 id="category">カテゴリを選ぶ</h2>
-<p>左のメニューのカテゴリを押すと、右側がそのカテゴリに入れ替わります。右端の矢印を押すと、中のカテゴリが開きます。横の線の長さは、売れた数の多さです。</p>
-<h3>ランチ・食器のカテゴリ</h3>
-<p>保冷バッグ・ランチバッグ系は、保冷かどうかではなく形と用途で分けています（ランチバッグ、ランチサック・巾着、ランチポーチ、ボトルバッグ、ランチクロス。ショッピングバッグとバックパックはファッション）。「保冷」で検索すると、まとめて出ます。食器は、マグ・カップ／プレート・皿／ボウル／マグボトルに分かれています。</p>
-</section>
-<section>
-<h2 id="shelf">商品の棚を見る</h2>
-<p>いま見ているカテゴリの上位10点が、画像で並びます。順位が上の商品ほど大きく見えます。商品を押すと詳しい画面が開きます。</p>
-<ul><li><b>売れ筋</b>：選んだ期間の個数（金額順のときは金額）が多い順</li><li><b>伸びている</b>：直近28日の個数が、その前の28日より増えた商品を、増えた数の多い順に出します。上の期間ボタンに関わらず、いつも最新の28日を見ます（店舗の選択には従います）</li></ul>
-</section>
-<section>
-<h2 id="list">ランキングを見る</h2>
-<figure><img src="manual/table.webp" alt="手帳の表。前年比較を入れたところ" loading="lazy"><figcaption>手帳の表。前年比較を入れたところ</figcaption></figure>
-<p>「個数順／金額順」で順位の基準が変わります。表の見出し（品番、上代、個数、合計金額など）を押すと、その列で並べ替えます。もう一度押すと逆順になります。並べ替えても、順位は個数（金額）の順位のままです。</p>
-<p>「売上比」の棒は、一覧の1位を満タンとした長さです。手帳とカレンダーは、形（B6マンスリー、卓上など）ごとに区切って出ます。</p>
-<h3>画像で並べる</h3>
-<figure><img src="manual/grid.webp" alt="「画像」に切り替えたところ" loading="lazy"><figcaption>「画像」に切り替えたところ</figcaption></figure>
-<p>右上の「表／画像」で切り替えます。順位・個数・金額は表と同じです。どちらで見ていたかは、次に開いたときも残ります。</p>
+<p>アプリを開くと、全商品の上位100点が出ます。「金額順」にしているときは、金額の上位100点です。上の数字は全商品の合計です。福袋も入ります。ギフトラッピングチケットだけは入れていません。メニューのいちばん上の「全商品 TOP100」を押すと、いつでも戻れます。</p>
+<div class="note"><strong>ℹ️ 読み直したとき</strong><br>自分で画面を読み直すと、全商品 TOP100・1年・すべての店舗に戻ります。アプリが新しい版に自動で変わったときは、見ていたカテゴリと期間のままです。</div>
+<h3>ランチ・食器のカテゴリ</h3><ul><li>保冷バッグ・ランチバッグは、保冷かどうかではなく<strong>形と用途</strong>で分けています（ランチバッグ／ランチサック・巾着／ランチポーチ／ボトルバッグ／ランチクロス）。「保冷」で検索すると、まとめて出ます</li><li>ショッピングバッグとバックパックは「ファッション」に入っています</li><li>食器は、マグ・カップ／プレート・皿／ボウル／マグボトルに分かれています</li></ul>
+</div>
+<div class="section" id="sort">
+<div class="section-hdr"><div class="step-badge">5</div><h2>並び順を変える</h2></div>
+<p>順位を「個数」で決めるか、「金額」で決めるかを選びます。</p>
+<div class="mk"><span class="m-seg "><span class=on>個数順</span><span>金額順</span></span></div>
+<h3>表の見出しで並べ替える</h3>
+<div class="mk"><table class="m-tbl"><tr><th>順位</th><th>商品名</th><th class="x">品番</th><th class="r"><span class="m-pt">上代 ▼</span></th><th class="r">個数</th><th class="r x">合計金額</th></tr></table><p class="cap">見出しを押すと、その列の順に並びます。もう一度押すと逆になります</p></div>
+<div class="note"><strong>ℹ️ 順位は変わりません</strong><br>見出しで並べ替えても、順位の数字は個数（金額）の順位のままです。並べ替えたあとも「何位の商品か」が分かります。</div>
+</div>
+<div class="section" id="shelf">
+<div class="section-hdr"><div class="step-badge">6</div><h2>商品の棚を見る</h2></div>
+<p>見ているカテゴリの上位10点が、画像で並びます。順位が上の商品ほど大きく見えます。</p>
+<div class="mk"><div style="margin-bottom:10px"><span class="m-seg "><span class=on>売れ筋</span><span>伸びている</span></span></div><div class="m-shelf"><div><img src="thumbs/SVT_001.jpg" alt="" height="96" loading="lazy"></div><div><img src="thumbs/SVT_003.jpg" alt="" height="90" loading="lazy"></div><div><img src="thumbs/SVT_006.jpg" alt="" height="85" loading="lazy"></div><div><img src="thumbs/MTP_001.jpg" alt="" height="80" loading="lazy"></div><div><img src="thumbs/CAL_192.jpg" alt="" height="74" loading="lazy"></div><div><img src="thumbs/DR_MH_602.jpg" alt="" height="69" loading="lazy"></div><div><img src="thumbs/PBC_006.jpg" alt="" height="64" loading="lazy"></div></div><div class="m-rail"><span><u class=""><b>1</b>1,279</u></span><span><u class=""><b>2</b>674</u></span><span><u class=""><b>3</b>624</u></span><span><u class="n"><b>4</b>611</u></span><span><u class="n"><b>5</b>548</u></span><span><u class="n"><b>6</b>519</u></span><span><u class="n"><b>7</b>507</u></span></div></div>
+<ul><li><span class=tag>売れ筋</span> 選んだ期間に多く売れた順です</li><li><span class=tag>伸びている</span> 最近28日の個数が、その前の28日より<strong>増えた商品</strong>の順です。期間のボタンに関係なく、いつも最新の28日を見ます</li><li>商品を押すと、<a href='#detail'>商品の詳しい画面</a>が開きます</li></ul>
+</div>
+<div class="section" id="view">
+<div class="section-hdr"><div class="step-badge">7</div><h2>表と画像を切り替える</h2></div>
+<p>ランキングの右上のボタンで切り替えます。</p>
+<h3>表</h3>
+<div class="mk"><div style="margin-bottom:10px"><span class="m-seg "><span class=on>表</span><span>画像</span></span></div><table class="m-tbl"><tr><th>順位</th><th></th><th>商品名</th><th class="x">品番</th><th class="r x">上代</th><th class="r">個数</th><th class="r">合計金額</th></tr><tr class="grp"><td colspan="7">新書判 コンパクトマンスリー <small>35種</small></td></tr><tr><td class="rk">1</td><td><img src="thumbs/DR_MC_461.jpg" alt="" height="44" loading="lazy"></td><td>Minimini Sheep</td><td class="x">DR-MC-461</td><td class="r x">¥1,150</td><td class="r q">180</td><td class="r">¥206,895</td></tr><tr><td class="rk">2</td><td><img src="thumbs/DR_MC_401.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Pony</td><td class="x">DR-MC-401</td><td class="r x">¥980</td><td class="r q">140</td><td class="r">¥137,200</td></tr><tr><td class="rk">3</td><td><img src="thumbs/DR_MC_455.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Sheep</td><td class="x">DR-MC-455</td><td class="r x">¥1,100</td><td class="r q">128</td><td class="r">¥140,800</td></tr></table></div>
+<h3>画像</h3>
+<div class="mk"><div style="margin-bottom:10px"><span class="m-seg "><span>表</span><span class=on>画像</span></span></div><div class="m-grid"><div><img src="thumbs/SVT_001.jpg" alt="" height="92" loading="lazy"><b>1</b><strong>1,279個</strong><small>suvanto Book Cover kukka</small></div><div><img src="thumbs/SVT_003.jpg" alt="" height="92" loading="lazy"><b>2</b><strong>674個</strong><small>suvanto Book Cover lintu</small></div><div><img src="thumbs/SVT_006.jpg" alt="" height="92" loading="lazy"><b>3</b><strong>624個</strong><small>suvanto Book Cover lintu gray</small></div><div><img src="thumbs/MTP_001.jpg" alt="" height="92" loading="lazy"><b>4</b><strong>611個</strong><small>Masterpiece ブックカバー Vermeer</small></div></div></div>
+<p>順位も個数も、表と同じです。選んだ方は、次に開いたときも残ります。</p>
 <h3>画像を大きく見る</h3>
-<p>表の画像にカーソルを合わせると横に大きく出ます。押すと画面いっぱいに広がり、もう一度押すと閉じます。スマホでは、画像を押したまま下になぞると大きく出ます。</p>
-<h3>まとめて合計する</h3>
-<p>表の行を上から下へドラッグすると、選んだ商品の種数・個数・金額の合計が画面の下に出ます。「B6マンスリー」などの見出しを押すと、その中の合計と、全商品の24か月の小さなグラフがまとめて出ます。もう一度押すと閉じます。</p><h3>欠品日</h3>
-<p>手帳とカレンダーには「欠品日」の列があります。「1/上」は1月上旬、「5/下」は5月下旬に欠品という意味です。空欄は、欠品の登録がない商品です。</p>
-</section>
-<section>
-<h2 id="detail">商品の詳しい画面</h2>
-<figure><img src="manual/detail.webp" alt="商品名や棚の商品を押すと、右側に開きます" loading="lazy"><figcaption>商品名や棚の商品を押すと、右側に開きます</figcaption></figure>
-<ul><li>選んだ期間の個数と金額、上代</li><li>月ごとの販売数（直近12か月・全店舗）。灰色の棒は1年前です。手帳とカレンダーは、前年版の同じデザインと比べます</li><li>店舗別の個数</li><li>最初と最後に売れた日、60日以上売れていない期間（長期欠品）</li></ul>
-<p>右上の矢印か、キーボードの <kbd>←</kbd> <kbd>→</kbd> で前後の商品に移れます。<kbd>Esc</kbd> か、外側を押すと閉じます。</p>
-<div class="note"><p>長期欠品は、販売データで売れていない日が続いた期間から出しています。もともとあまり売れない商品の自然な空きも含まれます。最後に売れた日より後は、販売終了と区別がつかないので出しません。</p></div>
-</section>
-<section>
-<h2 id="compare">前年と比べる</h2>
-<p>「前年比較」を入れると、表に「前期」「前々期」の個数と増減が、見出しの横に合計が出ます。数字の横の増減は、いつも出ています。</p>
-<dl><dt>1年以内の期間</dt><dd>1年前・2年前の同じ期間と比べます（2026年1月1日〜9月28日なら、前期は2025年1月1日〜9月28日）</dd><dt>1年を超える期間</dt><dd>最後の日から1年ずつ区切り、直近1年を、その前の1年・さらに前の1年と比べます。数字の下に「前年比は直近1年」と出ます</dd></dl>
-<p>手帳とカレンダーは、前年版の同じデザインの商品と比べます。新しいデザインなど、比べる商品がないときは「-」になります。</p>
-<p>上の数字の増減は、前期にそのカテゴリで売れた全商品の合計と比べたものです。いまは売れていない商品の分も含みます。</p>
-<h3>ヒートマップ</h3><p>「ヒートマップ」を入れると、多く売れた商品ほど個数と金額のマスが濃くなります。</p>
-</section>
-<section>
-<h2 id="trend">販売推移と店舗別の内訳</h2>
-<p>色の付いた棒が今期、後ろの灰色の棒が前期です。灰色が見えている月は、前期に届いていません。カーソルを合わせる（スマホは触れる）と、その月の数字と増減が出ます。</p>
-<ul><li>月の棒を押すと、その月だけに絞り込み、日ごとのグラフになります。「期間を戻す」で元に戻ります</li><li>期間が約2か月以内のときは、日ごとに出ます</li><li>「2年」「3年」「全期間」では、前期の灰色の棒は出ません</li><li>「このカテゴリ／全体」で、グラフと内訳の対象を切り替えられます</li></ul>
-<p>「店舗別の内訳」は、売れている店舗から順に並びます。店舗を押すとその店舗だけに絞り込み、もう一度押すと戻ります。店舗で絞り込んでいる間も、内訳は全店舗の割合のままです。店舗の色は、自社商品と仕入れ商品で同じです。</p>
-<p>どちらも、見出しを押すとたためます。</p>
-</section>
-<section>
-<h2 id="search">検索する</h2>
-<p>上の検索欄に入れると、すぐに結果が出ます。キーボードの <kbd>/</kbd> を押すと、検索欄に移れます。</p>
-<ul><li>商品名・品番で探せます</li><li>日本語と英語、ひらがな・カタカナ・漢字はまとめて探します（「猫」で cat やネコも出ます）</li><li>スペースで区切ると、すべての言葉を含む商品だけになります</li><li>言葉の前に「-」を付けると、その言葉を含む商品を除きます（例：<b>猫 -ポーチ</b>）</li><li>「干支」と入れると、干支の動物の商品が出ます</li></ul>
-<p>結果はカテゴリごとに分かれ、順位はそのカテゴリの中の順位です。探すのは、選んだ期間に売れた商品です。見つからないときは「全期間」にしてみてください。</p>
-<p>検索欄を押すと、「よく使う検索ワード」と「最近の検索」が出ます。</p><h3>言い換えを登録する</h3><p>「設定」の「検索の言い換えを登録する」で、同じ言葉として扱いたい言葉を足せます（例：フェルメールと Vermeer）。登録した端末だけで使えます。</p>
-</section>
-<section>
-<h2 id="excel">Excelに書き出す</h2>
-<ol><li>左のメニューで、書き出したいカテゴリにチェックを入れます</li><li>左下の「Excel」を押します</li></ol>
-<p>カテゴリごとにシートが分かれ、左に品番順の目録、右に個数順のランキングが並びます。「前年比較」を入れてから書き出すと、前期の数字も入ります。</p>
-</section>
-<section>
-<h2 id="catalog">カタログPDFを作る</h2>
-<p>商品画像付きのカタログを、A4横のPDFにできます。出し方は3つあります。</p>
-<ul><li><b>チェックしたカテゴリ</b>：左のメニューでチェックを入れて、左下の「カタログPDF」</li><li><b>いま見ているカテゴリ</b>：表の右上の「このカテゴリをカタログPDF」</li><li><b>検索結果</b>：結果の右上の「検索結果をカタログPDF」</li></ul>
-<p>確認の画面が出たら「PDF保存（印刷）」を押し、「PDFとして保存」を選びます。用紙は A4、「背景のグラフィック」はオンにしてください。画像を読み込んでいる間は、ボタンを押せません。</p>
-<p>カードは品番順に並び、左上の数字はその見出しの中の順位です。見出しごとに売上ランキングの表が付きます。手帳は、1ページ目に種類別の売上ランキングが入ります。期間と店舗は、画面で選んでいるものが使われます。</p>
-</section>
-<section>
-<h2 id="mobile">スマホ・タブレットで使う</h2>
-<div class="ph"><figure><img src="manual/ph1.webp" alt="開いた画面" loading="lazy"><figcaption>開いた画面</figcaption></figure><figure><img src="manual/ph2.webp" alt="商品は1件ずつカードで出ます" loading="lazy"><figcaption>商品は1件ずつカードで出ます</figcaption></figure><figure><img src="manual/ph3.webp" alt="☰ で左のメニュー" loading="lazy"><figcaption>☰ で左のメニュー</figcaption></figure><figure><img src="manual/ph4.webp" alt="商品の詳しい画面" loading="lazy"><figcaption>商品の詳しい画面</figcaption></figure></div>
-<ul><li>縦に持つとカード、横に持つと表で出ます。並べ替えは、一覧の上のボタンで行います</li><li>日付・前年比較・ヒートマップは、店舗の横の <b>しぼり込みの印</b> を押すと出ます</li><li>左のメニューは、☰ か、画面の左端・右端から内側へなぞると開きます。外側を押すと閉じます</li><li>右上の印を押すと、メニューの帯が画面の下に移ります。片手で使うときに便利です。もう一度押すと上に戻ります</li><li>使い方と設定は、左のメニューの下にあります</li></ul>
+<ol class="step-list"><li><span>表の小さな画像にカーソルを合わせると、横に大きく出ます</span></li><li><span>押すと、画面いっぱいに広がります</span></li><li><span>もう一度押すと閉じます</span></li></ol>
+<p>スマホでは、画像を押したまま指を下にずらしても大きく出ます。</p>
+
+</div>
+<div class="section" id="detail">
+<div class="section-hdr"><div class="step-badge">8</div><h2>商品の詳しい画面</h2></div>
+<p><strong>商品名</strong>か、棚の商品を押すと、右側に開きます。</p>
+<div class="mk"><div class="m-two"><div class="m-dt"><div style="display:flex;gap:14px;align-items:flex-end"><img src="thumbs/DR_MC_461.jpg" alt="" height="96" loading="lazy"><div><strong style="font-size:15px">Minimini Sheep</strong><br><span class="cap">品番 DR-MC-461</span></div></div>
+<div class="m-kpi" style="margin-top:10px"><span class="cap">個数<b style="color:var(--ink)">180個</b></span><span class="cap">金額<b style="color:var(--ink)">¥206,895</b></span><span class="cap">上代<b style="color:var(--ink)">¥1,150</b></span></div>
+<h4>月ごとの販売数</h4><svg viewBox="0 0 264 84" width="264" height="84" role="img" aria-label="月ごとの棒グラフのイラスト"><path d="M0 60H264" stroke="#AEB9BF"/><rect x="3.1" y="53.8" width="15.8" height="6.2" rx="3" fill="#CDD6DA"/><rect x="6.8" y="51.2" width="8.4" height="8.8" rx="2" fill="#E85D26"/><text x="11.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">1月</text><rect x="25.1" y="48.6" width="15.8" height="11.4" rx="3" fill="#CDD6DA"/><rect x="28.8" y="53.0" width="8.4" height="7.0" rx="2" fill="#E85D26"/><text x="33.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">2月</text><rect x="47.1" y="51.2" width="15.8" height="8.8" rx="3" fill="#CDD6DA"/><rect x="50.8" y="49.4" width="8.4" height="10.6" rx="2" fill="#E85D26"/><text x="55.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">3月</text><rect x="69.1" y="50.3" width="15.8" height="9.7" rx="3" fill="#CDD6DA"/><rect x="72.8" y="54.7" width="8.4" height="5.3" rx="2" fill="#E85D26"/><text x="77.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">4月</text><rect x="91.1" y="48.6" width="15.8" height="11.4" rx="3" fill="#CDD6DA"/><rect x="94.8" y="50.3" width="8.4" height="9.7" rx="2" fill="#E85D26"/><text x="99.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">5月</text><rect x="113.1" y="46.8" width="15.8" height="13.2" rx="3" fill="#CDD6DA"/><rect x="116.8" y="56.5" width="8.4" height="3.5" rx="2" fill="#E85D26"/><text x="121.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">6月</text><rect x="135.1" y="48.6" width="15.8" height="11.4" rx="3" fill="#CDD6DA"/><rect x="138.8" y="46.8" width="8.4" height="13.2" rx="2" fill="#E85D26"/><text x="143.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">7月</text><rect x="157.1" y="51.2" width="15.8" height="8.8" rx="3" fill="#CDD6DA"/><rect x="160.8" y="52.1" width="8.4" height="7.9" rx="2" fill="#E85D26"/><text x="165.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">8月</text><rect x="179.1" y="45.0" width="15.8" height="15.0" rx="3" fill="#CDD6DA"/><rect x="182.8" y="42.4" width="8.4" height="17.6" rx="2" fill="#E85D26"/><text x="187.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">9月</text><rect x="201.1" y="33.6" width="15.8" height="26.4" rx="3" fill="#CDD6DA"/><rect x="204.8" y="37.1" width="8.4" height="22.9" rx="2" fill="#E85D26"/><text x="209.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">10月</text><rect x="223.1" y="29.2" width="15.8" height="30.8" rx="3" fill="#CDD6DA"/><rect x="226.8" y="22.2" width="8.4" height="37.8" rx="2" fill="#E85D26"/><text x="231.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">11月</text><rect x="245.1" y="31.0" width="15.8" height="29.0" rx="3" fill="#CDD6DA"/><rect x="248.8" y="27.4" width="8.4" height="32.6" rx="2" fill="#E85D26"/><text x="253.0" y="77" font-size="9" text-anchor="middle" fill="#5C656D">12月</text></svg>
+<h4>店舗別の個数</h4><div class="m-st"><span>楽天市場店</span><i style="width:100%;background:#2a78d6"></i><strong>131個</strong><span>Yahoo店</span><i style="width:24%;background:#1baf7a"></i><strong>29個</strong><span>LAIKLE 楽天市場店</span><i style="width:9%;background:#eb6834"></i><strong>8個</strong></div></div><ul><li>選んだ期間の個数と金額</li><li>月ごとの販売数（最近12か月・全店舗）。灰色は1年前です。手帳とカレンダーは、<strong>前年版の同じデザイン</strong>と比べます</li><li>店舗別の個数</li><li>最初に売れた日と、最後に売れた日</li><li>長期欠品（60日以上売れていない期間）</li></ul></div></div>
+<h3>前後の商品に移る・閉じる</h3>
+<ul><li>右上の <strong>‹</strong> <strong>›</strong>、またはキーボードの <kbd>←</kbd> <kbd>→</kbd> で、前後の商品に移ります</li><li>右上の <strong>×</strong>、外側を押す、<kbd>Esc</kbd> のどれかで閉じます</li></ul>
+
+<div class="note"><strong>ℹ️ 長期欠品について</strong><br>欠品の記録ではなく、販売データで売れていない日が続いた期間から出しています。あまり売れない商品の自然な空きも入ります。最後に売れた日より後は、販売終了と区別がつかないので出しません。</div>
+</div>
+<div class="section" id="compare">
+<div class="section-hdr"><div class="step-badge">9</div><h2>前年と比べる</h2></div>
+<p>「前年比較」を入れると、表に「前期」「前々期」の個数と増減が出ます。</p>
+<div class="mk"><div class="m-row"><span class="m-sw">前年比較</span><span class="m-arr">→</span><span class="m-sw on">前年比較</span></div><div style="height:12px"></div><table class="m-tbl"><tr><th>順位</th><th></th><th>商品名</th><th class="x">品番</th><th class="r x">上代</th><th class="r">個数</th><th class="r">前期</th><th class="r">合計金額</th></tr><tr class="grp"><td colspan="8">新書判 コンパクトマンスリー <small>35種</small></td></tr><tr><td class="rk">1</td><td><img src="thumbs/DR_MC_461.jpg" alt="" height="44" loading="lazy"></td><td>Minimini Sheep</td><td class="x">DR-MC-461</td><td class="r x">¥1,150</td><td class="r q">180</td><td class="r">152<br><span class="up">+18%</span></td><td class="r">¥206,895</td></tr><tr><td class="rk">2</td><td><img src="thumbs/DR_MC_401.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Pony</td><td class="x">DR-MC-401</td><td class="r x">¥980</td><td class="r q">140</td><td class="r">154<br><span class="dn">−9%</span></td><td class="r">¥137,200</td></tr><tr><td class="rk">3</td><td><img src="thumbs/DR_MC_455.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Sheep</td><td class="x">DR-MC-455</td><td class="r x">¥1,100</td><td class="r q">128</td><td class="r">-</td><td class="r">¥140,800</td></tr></table><p class="cap"><span class="up">+</span> は増えた、<span class="dn">−</span> は減った。比べる商品がないときは「-」です</p></div>
+<h3>どの期間と比べるか</h3>
+<ul><li><strong>1年以内の期間</strong>：1年前の同じ期間（前々期は2年前）<br><span class=cap>例）2026年1月1日〜9月28日 → 2025年1月1日〜9月28日</span></li><li><strong>1年を超える期間</strong>（2年・3年・全期間）：最後の日から1年ずつ区切って、<strong>直近1年</strong>と、その前の1年を比べます。数字の下に「前年比は直近1年」と出ます</li></ul>
+<div class="tip"><strong>💡 手帳・カレンダーは前年版と比べます</strong><br>同じ品番ではなく、<strong>前年版の同じデザイン</strong>の商品と比べます（例：DR-MH-520 は DR-MH-445 と比べます）。前年版がない新しいデザインは「-」です。</div>
+<div class="tip"><strong>💡 上の数字の増減</strong><br>個数と税抜金額の横の増減は、「前年比較」を入れなくても、いつも出ています。前期にそのカテゴリで売れた<strong>全商品の合計</strong>と比べています（いまは売れていない商品も含みます）。</div>
+</div>
+<div class="section" id="heatmap">
+<div class="section-hdr"><div class="step-badge">10</div><h2>ヒートマップ</h2></div>
+<p>「ヒートマップ」を入れると、多く売れた商品ほど個数と金額のマスの色が濃くなります。</p>
+<div class="mk"><div class="m-row"><span class="m-sw">ヒートマップ</span><span class="m-arr">→</span><span class="m-sw on">ヒートマップ</span></div><div style="height:12px"></div><table class="m-tbl"><tr><th>順位</th><th></th><th>商品名</th><th class="x">品番</th><th class="r x">上代</th><th class="r">個数</th><th class="r">合計金額</th></tr><tr><td class="rk">1</td><td><img src="thumbs/DR_MC_461.jpg" alt="" height="44" loading="lazy"></td><td>Minimini Sheep</td><td class="x">DR-MC-461</td><td class="r x">¥1,150</td><td class="r q" style="background:rgb(240,138,96)">180</td><td class="r" style="background:rgb(240,138,96)">¥206,895</td></tr><tr><td class="rk">2</td><td><img src="thumbs/DR_MC_401.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Pony</td><td class="x">DR-MC-401</td><td class="r x">¥980</td><td class="r q" style="background:rgb(247,184,156)">140</td><td class="r" style="background:rgb(247,184,156)">¥137,200</td></tr><tr><td class="rk">3</td><td><img src="thumbs/DR_MC_455.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Sheep</td><td class="x">DR-MC-455</td><td class="r x">¥1,100</td><td class="r q" style="background:rgb(249,196,172)">128</td><td class="r" style="background:rgb(249,196,172)">¥140,800</td></tr></table></div>
+</div>
+<div class="section" id="trend">
+<div class="section-hdr"><div class="step-badge">11</div><h2>販売推移グラフを見る</h2></div>
+<p>月ごとの動きが棒グラフで出ます。<strong>色の棒が今期、後ろの灰色の棒が前期</strong>です。</p>
+<div class="mk"><div style="margin-bottom:8px"><div class="m-row"><span class="m-seg "><span class=on>個数</span><span>金額</span></span><span class="m-seg "><span class=on>このカテゴリ</span><span>全体</span></span></div></div><svg viewBox="0 0 560 170" width="560" height="170" role="img" aria-label="月ごとの棒グラフのイラスト"><path d="M0 146H560" stroke="#AEB9BF"/><rect x="6.0" y="133.0" width="31.0" height="13.0" rx="3" fill="#CDD6DA"/><rect x="13.4" y="105.7" width="16.4" height="40.3" rx="2" fill="#E85D26"/><text x="21.5" y="163" font-size="12" text-anchor="middle" fill="#5C656D">12月</text><rect x="49.1" y="108.3" width="31.0" height="37.7" rx="3" fill="#CDD6DA"/><rect x="56.4" y="21.2" width="16.4" height="124.8" rx="2" fill="#E85D26"/><text x="64.6" y="163" font-size="12" text-anchor="middle" fill="#5C656D">1月</text><rect x="92.2" y="104.4" width="31.0" height="41.6" rx="3" fill="#CDD6DA"/><rect x="99.5" y="49.8" width="16.4" height="96.2" rx="2" fill="#E85D26"/><text x="107.7" y="163" font-size="12" text-anchor="middle" fill="#5C656D">2月</text><rect x="135.3" y="90.1" width="31.0" height="55.9" rx="3" fill="#CDD6DA"/><rect x="142.6" y="23.8" width="16.4" height="122.2" rx="2" fill="#E85D26"/><text x="150.8" y="163" font-size="12" text-anchor="middle" fill="#5C656D">3月</text><rect x="178.3" y="103.1" width="31.0" height="42.9" rx="3" fill="#CDD6DA"/><rect x="185.7" y="70.6" width="16.4" height="75.4" rx="2" fill="#E85D26"/><text x="193.8" y="163" font-size="12" text-anchor="middle" fill="#5C656D">4月</text><rect x="221.4" y="110.9" width="31.0" height="35.1" rx="3" fill="#CDD6DA"/><rect x="228.7" y="90.1" width="16.4" height="55.9" rx="2" fill="#E85D26"/><text x="236.9" y="163" font-size="12" text-anchor="middle" fill="#5C656D">5月</text><rect x="264.5" y="109.6" width="31.0" height="36.4" rx="3" fill="#CDD6DA"/><rect x="271.8" y="96.6" width="16.4" height="49.4" rx="2" fill="#E85D26"/><text x="280.0" y="163" font-size="12" text-anchor="middle" fill="#5C656D">6月</text><rect x="307.6" y="108.3" width="31.0" height="37.7" rx="3" fill="#CDD6DA"/><rect x="314.9" y="95.3" width="16.4" height="50.7" rx="2" fill="#E85D26"/><text x="323.1" y="163" font-size="12" text-anchor="middle" fill="#5C656D">7月</text><rect x="350.6" y="103.1" width="31.0" height="42.9" rx="3" fill="#CDD6DA"/><rect x="358.0" y="90.1" width="16.4" height="55.9" rx="2" fill="#E85D26"/><text x="366.2" y="163" font-size="12" text-anchor="middle" fill="#5C656D">8月</text><rect x="393.7" y="62.8" width="31.0" height="83.2" rx="3" fill="#CDD6DA"/><rect x="401.0" y="70.6" width="16.4" height="75.4" rx="2" fill="#E85D26"/><text x="409.2" y="163" font-size="12" text-anchor="middle" fill="#5C656D">9月</text><rect x="436.8" y="42.0" width="31.0" height="104.0" rx="3" fill="#CDD6DA"/><rect x="444.1" y="57.6" width="16.4" height="88.4" rx="2" fill="#E85D26"/><text x="452.3" y="163" font-size="12" text-anchor="middle" fill="#5C656D">10月</text><rect x="432.5" y="4" width="39.6" height="146" rx="6" fill="none" stroke="#1E2327" stroke-width="2" stroke-dasharray="4 3"/><rect x="479.9" y="38.1" width="31.0" height="107.9" rx="3" fill="#CDD6DA"/><rect x="487.2" y="44.6" width="16.4" height="101.4" rx="2" fill="#E85D26"/><text x="495.4" y="163" font-size="12" text-anchor="middle" fill="#5C656D">11月</text><rect x="523.0" y="27.7" width="31.0" height="118.3" rx="3" fill="#CDD6DA"/><rect x="530.3" y="27.7" width="16.4" height="118.3" rx="2" fill="#E85D26"/><text x="538.5" y="163" font-size="12" text-anchor="middle" fill="#5C656D">12月</text></svg><br><span class="m-say">押すと、10月だけに絞り込みます</span><p class="cap">灰色が上に見えている月は、前期より少ない月です</p></div>
+<ul><li>カーソルを合わせる（スマホは指で触れる）と、その月の数字と増減が出ます</li><li><strong>月の棒を押すと、その月だけに絞り込み</strong>、日ごとのグラフになります</li><li>「期間を戻す」を押すと、元の期間に戻ります</li><li>「このカテゴリ／全体」で、何のグラフを出すかを選べます（店舗別の内訳も一緒に変わります）</li><li>見出しを押すと、グラフをたためます</li></ul>
+<div class="note"><strong>ℹ️ 前期の棒が出ないとき</strong><br>「2年」「3年」「全期間」のように長い期間と、約2か月以内の短い期間（日ごとのグラフ）では、前期の棒は出ません。</div>
+</div>
+<div class="section" id="storesplit">
+<div class="section-hdr"><div class="step-badge">12</div><h2>店舗別の内訳を見る</h2></div>
+<p>どの店舗でどれだけ売れているかが、多い順に並びます。</p>
+<div class="mk"><svg viewBox="0 0 300 16" width="300" height="16" aria-hidden="true"><rect width="219" height="16" rx="2" fill="#2a78d6"/><rect x="221" width="33" height="16" rx="2" fill="#1baf7a"/><rect x="256" width="25" height="16" rx="2" fill="#eb6834"/><rect x="283" width="17" height="16" rx="2" fill="#eda100"/></svg><div class="m-st" style="max-width:420px;margin-top:12px;grid-template-columns:auto 1fr auto auto"><i style="width:10px;height:10px;background:#2a78d6"></i><span>楽天市場店</span><strong>58,422個</strong><span>73.0%</span><i style="width:10px;height:10px;background:#1baf7a"></i><span>Yahoo店</span><strong>8,748個</strong><span>10.9%</span><i style="width:10px;height:10px;background:#eb6834"></i><span>LAIKLE 楽天市場店</span><strong>6,683個</strong><span>8.4%</span><i style="width:10px;height:10px;background:#eda100"></i><span>Amazon店</span><strong>4,150個</strong><span>5.2%</span></div></div>
+<ul><li>店舗を押すと、<strong>その店舗だけ</strong>に絞り込みます。もう一度押すと戻ります</li><li>店舗で絞り込んでいる間も、ここは全店舗の割合のままです</li><li>店舗の色は、自社商品と仕入れ商品で同じです</li></ul>
+</div>
+<div class="section" id="search">
+<div class="section-hdr"><div class="step-badge">13</div><h2>商品を検索する</h2></div>
+<p>上の検索欄に入れると、すぐに結果が出ます。</p>
+<div class="mk"><div class="m-row"><span class="m-in" style="min-width:230px">🔍 猫</span><span class="m-arr">→</span><span><strong>Cat</strong>・<strong>ネコ</strong>・<strong>猫</strong> の商品がまとめて出ます</span></div></div>
+<h3>検索のしかた</h3>
+<div class="mk"><table class="m-tbl"><tr><th>入れる言葉</th><th>出る商品</th></tr><tr><td><strong>猫</strong></td><td>日本語・英語、ひらがな・カタカナ・漢字をまとめて探します</td></tr><tr><td><strong>DR-MC-461</strong></td><td>品番で探します</td></tr><tr><td><strong>猫 ポーチ</strong></td><td>スペースで区切ると、<strong>両方</strong>に当てはまる商品だけになります</td></tr><tr><td><strong>猫 -ポーチ</strong></td><td>「-」を付けた言葉の商品を<strong>除きます</strong></td></tr><tr><td><strong>干支</strong></td><td>干支の動物の商品が出ます</td></tr></table></div>
+<ul><li>結果はカテゴリごとに分かれます。順位は、そのカテゴリの中の順位です</li><li>探すのは、<strong>選んだ期間に売れた商品</strong>です。見つからないときは「全期間」にしてみてください</li><li>検索欄の <strong>×</strong> を押すと、元の画面に戻ります</li><li>キーボードの <kbd>/</kbd> を押すと、検索欄に移れます</li></ul>
+<h3>検索欄を押すと、候補が出ます</h3>
+<div class="mk"><div class="m-in" style="display:block;max-width:360px;white-space:normal;padding:12px 14px"><span class="cap">よく使う検索ワード</span><div class="m-chips" style="padding:6px 0;flex-wrap:wrap"><span>保冷</span><span>ワンポイント</span><span>エジプシャン</span><span>マスターピース</span></div><span class="cap">最近の検索</span><div class="m-chips" style="padding:6px 0 0"><span>猫</span><span>花</span></div></div><p class="cap">押すと、その言葉ですぐに検索します</p></div>
+
+</div>
+<div class="section" id="sum">
+<div class="section-hdr"><div class="step-badge">14</div><h2>まとめて合計する</h2></div>
+<h3>行をなぞる（パソコン）</h3>
+<div class="mk"><table class="m-tbl"><tr><th>順位</th><th></th><th>商品名</th><th class="x">品番</th><th class="r x">上代</th><th class="r">個数</th><th class="r">合計金額</th></tr><tr class=sel><td class="rk">1</td><td><img src="thumbs/DR_MC_461.jpg" alt="" height="44" loading="lazy"></td><td>Minimini Sheep</td><td class="x">DR-MC-461</td><td class="r x">¥1,150</td><td class="r q">180</td><td class="r">¥206,895</td></tr><tr class=sel><td class="rk">2</td><td><img src="thumbs/DR_MC_401.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Pony</td><td class="x">DR-MC-401</td><td class="r x">¥980</td><td class="r q">140</td><td class="r">¥137,200</td></tr><tr class=sel><td class="rk">3</td><td><img src="thumbs/DR_MC_455.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Sheep</td><td class="x">DR-MC-455</td><td class="r x">¥1,100</td><td class="r q">128</td><td class="r">¥140,800</td></tr></table><div style="text-align:center;margin-top:14px"><span class="m-pill">選択中 <strong style="color:#fff">3</strong>種 ｜ 個数 <strong style="color:#fff">448</strong> ｜ 金額 <strong style="color:#fff">¥484,895</strong></span></div><p class="cap">行を上から下へなぞると、画面の下に合計が出ます</p></div>
+<h3>見出しを押す</h3>
+<div class="mk"><table class="m-tbl"><tr class="grp"><td><span class="m-pt">新書判 コンパクトマンスリー <small>35種</small></span></td></tr></table></div>
+<ul><li>その見出しの中の<strong>合計</strong>が、画面の下に出ます</li><li>中の全商品に、最近24か月の<strong>小さなグラフ</strong>が一度に出ます。売れ方を見比べるのに便利です</li><li>もう一度押すと閉じます</li></ul>
+</div>
+<div class="section" id="stockout">
+<div class="section-hdr"><div class="step-badge">15</div><h2>欠品情報を確認する</h2></div>
+<p>手帳とカレンダーの表には「欠品日」の列があります。</p>
+<div class="mk"><table class="m-tbl"><tr><th>順位</th><th></th><th>商品名</th><th class="x">品番</th><th class="r x">上代</th><th class="r">個数</th><th class="r">合計金額</th><th>欠品日</th></tr><tr class="grp"><td colspan="8">新書判 コンパクトマンスリー <small>35種</small></td></tr><tr><td class="rk">1</td><td><img src="thumbs/DR_MC_461.jpg" alt="" height="44" loading="lazy"></td><td>Minimini Sheep</td><td class="x">DR-MC-461</td><td class="r x">¥1,150</td><td class="r q">180</td><td class="r">¥206,895</td><td></td></tr><tr><td class="rk">2</td><td><img src="thumbs/DR_MC_401.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Pony</td><td class="x">DR-MC-401</td><td class="r x">¥980</td><td class="r q">140</td><td class="r">¥137,200</td><td><span class=m-so>1/上</span></td></tr><tr><td class="rk">3</td><td><img src="thumbs/DR_MC_455.jpg" alt="" height="44" loading="lazy"></td><td>Break Time Sheep</td><td class="x">DR-MC-455</td><td class="r x">¥1,100</td><td class="r q">128</td><td class="r">¥140,800</td><td></td></tr></table></div>
+<ul><li><span class=m-so>1/上</span> 1月上旬に欠品</li><li><span class=m-so>5/中</span> 5月中旬に欠品</li><li><span class=m-so>11/下</span> 11月下旬に欠品</li><li>空欄は、欠品の登録がない商品です</li></ul>
+</div>
+<div class="section" id="excel">
+<div class="section-hdr"><div class="step-badge">16</div><h2>Excelに書き出す</h2></div>
+<div class="mk"><div class="m-row"><div class="m-sb"><div class="m-sbi "><i class=""></i><b>手帳</b><span>31,076</span><em>⌄</em></div><div class="m-sbi l1 on"><i class=""></i><b>1月始まり</b><span>13,572</span><em>›</em></div><div class="m-sbi l1"><i class=""></i><b>4月始まり</b><span>9,856</span><em>›</em></div><div class="m-sbi l1"><i class=""></i><b>10月始まり</b><span>7,648</span><em>›</em></div><div class="m-sbi "><i class="ck"></i><b>カレンダー</b><span>8,273</span><em>›</em></div><div class="m-sbi "><i class="ck"></i><b>ステーショナリー</b><span>30,261</span><em>›</em></div></div><span class="m-arr">→</span><div class="m-in" style="padding:10px 12px;gap:8px"><span class="m-btn">Excel</span><span class="m-btn w">カタログPDF</span></div></div></div>
+<ol class="step-list"><li><span>左のメニューで、書き出したいカテゴリに<strong>チェック</strong>を入れます（いくつでも選べます）</span></li><li><span>左のメニューの下にある<strong>「Excel」</strong>を押します</span></li><li><span>ファイルがダウンロードされます</span></li></ol>
+<h3>ファイルの中身</h3>
+<ul><li>カテゴリごとにシートが分かれます</li><li>左に<strong>目録</strong>（品番順）、右に<strong>ランキング</strong>（個数順）が並びます</li></ul>
+<div class="note"><strong>ℹ️ 前年の数字も入れたいとき</strong><br>「前年比較」を入れてから書き出すと、前期の数字も入ります。</div>
+</div>
+<div class="section" id="catalog">
+<div class="section-hdr"><div class="step-badge">17</div><h2>カタログPDFを作る</h2></div>
+<p>商品画像の付いたカタログを、A4横のPDFにできます。</p>
+<div class="mk"><div class="m-row"><svg viewBox="0 0 300 200" width="300" height="200" role="img" aria-label="カタログのページのイラスト"><rect x=".5" y=".5" width="299" height="199" fill="#fff" stroke="#AEB9BF"/><path d="M14 30H286" stroke="#E85D26" stroke-width="2"/><rect x="14" y="14" width="96" height="9" rx="2" fill="#3A4248"/><rect x="14" y="42" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="18" y="46" width="14" height="20" fill="#8FB996"/><rect x="17" y="78" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="40" y="42" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="44" y="46" width="14" height="20" fill="#9AA3A8"/><rect x="43" y="78" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="66" y="42" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="70" y="46" width="14" height="20" fill="#D98E9B"/><rect x="69" y="78" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="92" y="42" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="96" y="46" width="14" height="20" fill="#2F4A7D"/><rect x="95" y="78" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="118" y="42" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="122" y="46" width="14" height="20" fill="#C8A27C"/><rect x="121" y="78" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="14" y="92" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="18" y="96" width="14" height="20" fill="#2F4A7D"/><rect x="17" y="128" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="40" y="92" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="44" y="96" width="14" height="20" fill="#C8A27C"/><rect x="43" y="128" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="66" y="92" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="70" y="96" width="14" height="20" fill="#8FB996"/><rect x="69" y="128" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="92" y="92" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="96" y="96" width="14" height="20" fill="#9AA3A8"/><rect x="95" y="128" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="118" y="92" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="122" y="96" width="14" height="20" fill="#D98E9B"/><rect x="121" y="128" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="14" y="142" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="18" y="146" width="14" height="20" fill="#9AA3A8"/><rect x="17" y="178" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="40" y="142" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="44" y="146" width="14" height="20" fill="#D98E9B"/><rect x="43" y="178" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="66" y="142" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="70" y="146" width="14" height="20" fill="#2F4A7D"/><rect x="69" y="178" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="92" y="142" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="96" y="146" width="14" height="20" fill="#C8A27C"/><rect x="95" y="178" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="118" y="142" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="122" y="146" width="14" height="20" fill="#8FB996"/><rect x="121" y="178" width="16" height="5" rx="1" fill="#F4B59A"/><rect x="158" y="44" width="118" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="44" width="9" height="7" rx="2" fill="#E85D26"/><rect x="158" y="58" width="128" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="58" width="9" height="7" rx="2" fill="#E85D26"/><rect x="158" y="72" width="118" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="72" width="9" height="7" rx="2" fill="#E85D26"/><rect x="158" y="86" width="128" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="86" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="100" width="118" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="100" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="114" width="128" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="114" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="128" width="118" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="128" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="142" width="128" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="142" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="156" width="118" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="156" width="9" height="7" rx="2" fill="#AEB9BF"/><rect x="158" y="170" width="128" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="170" width="9" height="7" rx="2" fill="#AEB9BF"/></svg><span>画像のカードと、<br>売上ランキングの表が入ります</span></div></div>
+<h3>出し方は3つ</h3>
+<div class="mk"><table class="m-tbl"><tr><th>出したいもの</th><th>押すところ</th></tr><tr><td><strong>チェックしたカテゴリ</strong></td><td>左のメニューの下の <span class='m-btn' style='padding:2px 10px'>カタログPDF</span></td></tr><tr><td><strong>いま見ているカテゴリ</strong></td><td>ランキングの右上の <span class='m-btn w' style='padding:2px 10px'>このカテゴリをカタログPDF</span></td></tr><tr><td><strong>検索結果</strong></td><td>結果の右上の <span class='m-btn w' style='padding:2px 10px'>検索結果をカタログPDF</span></td></tr></table></div>
+<h3>PDFに保存する</h3>
+<ol class="step-list"><li><span>確認の画面が出たら、右上の<strong>「PDF保存（印刷）」</strong>を押します</span></li><li><span>送信先（プリンタ）で<strong>「PDFとして保存」</strong>を選びます</span></li><li><span>用紙は <strong>A4</strong>、<strong>「背景のグラフィック」はオン</strong>にして保存します</span></li></ol>
+<ul><li>画像を読み込んでいる間は、ボタンを押せません（画像が抜けないようにするためです）</li><li>カードは品番順に並びます。左上の数字は、その見出しの中の順位です</li><li>期間と店舗は、画面で選んでいるものが使われます</li></ul>
+</div>
+<div class="section" id="alias">
+<div class="section-hdr"><div class="step-badge">18</div><h2>検索の言い換えを登録する</h2></div>
+<p>「この言葉でも出てほしい」という組み合わせを、自分で足せます。</p>
+<div class="mk"><div class="m-row"><span class="tag">検索語</span><span class="m-in">フェルメール</span><span class="tag">一致語</span><span class="m-in">Vermeer</span><span class="m-btn">追加</span></div></div>
+<ol class="step-list"><li><span>右上の<strong>「設定」</strong>を押します</span></li><li><span><strong>検索語</strong>と<strong>一致語</strong>を入れます</span></li><li><span><strong>「追加」</strong>を押します</span></li></ol>
+<p>この例では、「フェルメール」で検索すると「Vermeer」の商品も出るようになります。登録した端末だけで使えます。</p>
+</div>
+<div class="section" id="mobile">
+<div class="section-hdr"><div class="step-badge">19</div><h2>スマホで使う</h2></div>
+<div class="mk"><div class="m-phs"><div class="m-ph"><div><div class="bar">☰<u></u></div><div class="m-chips"><span class="on">個数▼</span><span>金額</span><span>上代</span></div><div class="card"><b>1</b><img src="thumbs/DR_MC_461.jpg" alt="" height="40" loading="lazy"><span>Minimini Sheep<s>DR-MC-461</s></span><em>180個</em></div><div class="card"><b>2</b><img src="thumbs/DR_MC_401.jpg" alt="" height="40" loading="lazy"><span>Break Time Pony<s>DR-MC-401</s></span><em>140個</em></div><div class="card"><b>3</b><img src="thumbs/DR_MC_455.jpg" alt="" height="40" loading="lazy"><span>Break Time Sheep<s>DR-MC-455</s></span><em>128個</em></div></div><p>1件ずつカードで出ます</p></div><div class="m-ph"><div style="background:#8b9499"><div class="bar">☰<u></u></div><div style="width:140px;flex:1;background:#fff;padding:8px 6px"><div class="m-sbi" style="padding:5px 4px;gap:5px"><i style="width:11px;height:11px"></i><b>手帳</b></div><div class="m-sbi" style="padding:5px 4px;gap:5px"><i style="width:11px;height:11px"></i><b>カレンダー</b></div><div class="m-sbi" style="padding:5px 4px;gap:5px"><i style="width:11px;height:11px"></i><b>ステーショナリー</b></div></div></div><p>☰ で左のメニュー</p></div><div class="m-ph"><div><div class="card"><b>1</b><img src="thumbs/DR_MC_461.jpg" alt="" height="40" loading="lazy"><span>Minimini Sheep<s>DR-MC-461</s></span><em>180個</em></div><div class="card"><b>2</b><img src="thumbs/DR_MC_401.jpg" alt="" height="40" loading="lazy"><span>Break Time Pony<s>DR-MC-401</s></span><em>140個</em></div><div class="card"><b>3</b><img src="thumbs/DR_MC_455.jpg" alt="" height="40" loading="lazy"><span>Break Time Sheep<s>DR-MC-455</s></span><em>128個</em></div><div class="bar b"><u></u>☰</div></div><p>帯を下に移せます</p></div></div></div>
+<ul><li><strong>縦に持つとカード、横に持つと表</strong>で出ます</li><li>並べ替えは、一覧の上のボタン（個数・金額など）で行います</li><li>日付・前年比較・ヒートマップは、店舗の右にある <strong>三本線のボタン</strong>を押すと出ます</li><li>左のメニューは、<strong>☰</strong> か、画面の端から内側へなぞると開きます。外側を押すと閉じます</li><li>使い方と設定は、左のメニューのいちばん下にあります</li><li>右上のボタンを押すと、上の帯が<strong>画面の下</strong>に移ります。片手で使うときに便利です</li></ul>
 <h3>最新の状態にする</h3>
-<p>スマホでは、一番上で画面を下に引っ張り、「離して更新」に変わったら（約1秒）指を離します。画像やグラフの上から引っ張ったときは動きません。</p>
+<div class="mk"><div class="m-row"><span class="m-in" style="border-radius:99px">↓ 引っ張って更新</span><span class="m-arr">→</span><span class="m-in" style="border-radius:99px">そのまま… あと0.5秒</span><span class="m-arr">→</span><span class="m-in" style="border-radius:99px;border-color:var(--ac);background:var(--ac-soft)">↑ 離して更新</span></div></div>
+<ol class="step-list"><li><span>いちばん上までスクロールします</span></li><li><span>画面を下に引っ張って、そのまま待ちます</span></li><li><span>「離して更新」に変わったら、指を離します</span></li></ol>
+<p>画像やグラフの上から引っ張ったときと、オフラインのときは動きません。</p>
 <h3>ホーム画面に追加する</h3>
-<p>ホーム画面から開くと、画面いっぱいに使えます。iPhone は Safari の共有ボタンから「ホーム画面に追加」、Android は Chrome の右上のメニューから「ホーム画面に追加」を選びます。</p>
-</section>
-<section>
-<h2 id="faq">困ったとき</h2>
-<dl><dt>数字が少ない</dt><dd>「絞り込み中」の帯が出ていないか見てください。「1年・すべての店舗に戻す」で元に戻ります</dd>
-<dt>検索しても出ない</dt><dd>選んだ期間に売れた商品だけが出ます。「全期間」にしてみてください</dd>
-<dt>前期が「-」になる</dt><dd>比べる前年版や、1年前の販売がない商品です</dd>
-<dt>画像が出ない商品がある</dt><dd>まだ画像が登録されていない商品です</dd>
-<dt>前と違う画面になった</dt><dd>並び順、前年比較、表／画像などの選び方は、端末ごとに覚えています。ブラウザとホーム画面では別々です</dd></dl>
-</section>
-</main>
+<ul><li><strong>iPhone（Safari）</strong>：共有ボタン → 「ホーム画面に追加」</li><li><strong>Android（Chrome）</strong>：右上の ⋮ → 「ホーム画面に追加」</li></ul>
+<p>ホーム画面から開くと、画面いっぱいに使えます。</p>
+</div>
+<div class="section" id="faq">
+<div class="section-hdr"><div class="step-badge">Q</div><h2>よくある質問</h2></div>
+<h3>数字が少ない・商品が出ない</h3><p>「絞り込み中」の帯が出ていないか見てください。「1年・すべての店舗に戻す」を押すと元に戻ります。</p>
+<h3>検索しても商品が出てこない</h3><p>選んだ期間に売れた商品だけが出ます。「全期間」にしてみてください。</p>
+<h3>前期が「-」になる</h3><p>比べる前年版や、1年前の販売がない商品です。</p>
+<h3>画像が出ない商品がある</h3><p>まだ画像が登録されていない商品です。</p>
+<h3>ほかの端末と表示が違う</h3><p>並び順や、表／画像などの選び方は、端末ごとに覚えています。ブラウザで開いたときと、ホーム画面から開いたときも別々です。</p>
+</div>
+<footer>EL COMMUN EC事業部</footer>
 </div>
 </body>
 </html>
