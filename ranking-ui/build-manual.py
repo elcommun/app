@@ -190,8 +190,13 @@ def build(own):
            + row('<span class="m-in" style="flex:1">質問を入れる</span>', '<span class="m-btn">質問する</span>') + '</div>'),
         steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "30秒〜1分半ほどで答えが出ます。続けて質問もできます"),
         "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごと・価格帯ごとの特徴、新商品の立ち上がり", "これから3か月の見込み、多めに用意したい商品", "SNSのトレンドに合う商品、これからの行事に合う商品、SNSの投稿のネタ"),
+        "<h3>急に伸びた商品が、ネットで話題かを調べる</h3>",
+        mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:460px">'
+           '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><p style="margin:0;font-weight:700">商品の名前<small style="display:block;font-weight:400">ふだんなら8個くらい</small></p><b style="color:#0f7a43;font-size:18px">24個<small style="display:block;font-weight:400;font-size:12px">ふだんの3倍</small></b><span style="background:#f3effd;color:#5b34c9;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap">理由を調べる</span></div>'
+           '<p style="margin:10px 0 0;font-size:13px;color:#5b34c9">X　Instagram　TikTok　楽天ROOM　ブログ　ニュース</p></div>'),
+        steps("ページを開くと、<strong>「急に伸びた商品」</strong>にふだんより大きく増えた商品が並びます。7日間・14日間・28日間を選べます", "<strong>「理由を調べる」</strong>を押すと、商品名でX・Instagram・楽天ROOM・TikTok・ブログ・ニュースの話題を探し、売れ始めた日と合うかを見て答えます。<strong>「まとめて調べる」</strong>なら上の5件を一度に調べます", "商品の下の<strong>X・Instagram・楽天ROOM</strong>などを押すと、その商品名の検索結果が開き、実際の投稿を見られます"),
         tip("見ていた条件を引き継ぎます", "アプリで選んでいる<strong>" + ("カテゴリ" if own else "メーカーかカテゴリ") + "・期間・店舗</strong>のまま開きます。条件は上に出て、「条件を外す」で全体に戻せます。検索しているときは、期間と店舗だけを引き継ぎます。"),
-        tip("トレンドの分析", "ネットの記事などに出ている話題を検索してから、販売データと照らし合わせます。SNSの投稿を1件ずつ数えたものではありません。"),
+        tip("SNSの投稿は、リンクでも確かめてください", "SNSの投稿はネットの検索に出ないことが多く、「見つからなかった」と答えても、話題になっていないとは限りません。見つけた投稿の内容を下の欄に書いて続けて質問すると、それも踏まえて答えます。"),
         tip("数字は表で確かめられます", "数字はページが販売データから数えたもので、答えの下の<strong>「調べた数字」</strong>に期間と条件が出ます。理由の説明には、推測が入ることがあります。"),
         note("使う前に", "claude.ai へのログインが必要で、質問すると自分のClaudeの利用枠を使います。在庫数・広告費・アクセス数は入っていないので、聞いても分かりません。"))
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
