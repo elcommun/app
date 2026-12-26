@@ -198,7 +198,27 @@ const Engine = (() => {
     });
     return { 条件: { データ: now.条件.データ, 期間: `${from}〜${to}（${days}日間）`, 比較: `${b1}〜${b2}（その前の8週間のペース。分類全体の伸びを差し引く）`, 店舗: now.条件.店舗, ...cond({ ...o, first_sold_from: undefined }) }, 注意: '日付は出荷日（注文はその1〜3日前）。1日に集中しているものは、まとめ買いやセールの影響かもしれない', 件数: `急に伸びた商品 ${n}件のうち${out.length}件（伸びの大きい順）`, 行: out, _: { dims: ['product'], met: 'qty', key, sort: 'spike', days, from, to, z: rows.slice(0, lim).map(r => r.z) } };
   }
+  // ネットで探すときの言葉。色・柄・サイズまで入れると当たらないので、シリーズ名＋商品の種類に縮め、カタカナ読みも足す
+  // 「suvanto Book Cover lintu gray」→ suvanto ブックカバー／スヴァント ブックカバー／suvanto Book Cover／…　motif は柄（lintu＝鳥）
+  const JA = /[ぁ-んァ-ヶ一-龠]/, KIND_EN = /^(cover|mug|cup|glass|plate|bowl|light|lamp|stand|bag|tote|pouch|case|bottle|pad|frame|vase|card|cards|set|box|clock|hook|tray|stamp|sticker|wallet|poster|panel)$/i,
+    FORM = /^(手帳|ダイアリー|カレンダー|\d{4}年.*|.*月始まり|卓上|壁掛け|新書判.*|[AB]\d.*|コンパクト.*|マンスリー|ウィークリー|ロングウィークリー|デイリー|レフト|ブロック|バーチカル.*|リフィル|フルカラー|.*販路限定|.*タイプ|.*スタンド付き|.*点セット|\(?[SML]{1,2}\)?)$/,
+    COLOR = /^(dark|light|sand|pale|dusty|smoky|gr[ae]y|black|white|blue|red|pink|green|yellow|beige|brown|navy|ivory|purple|orange|mint|gold|silver|clear|オフ?ホワイト|ブラック|ホワイト|グレー|ブルー|レッド|ピンク|グリーン|イエロー|ベージュ|ブラウン|ネイビー|アイボリー|パープル|オレンジ|シルバー|ゴールド|クリア|[黒白赤青緑黄茶紺])$/i;
+  const kana = w => alts(w).filter(x => /^[ァ-ヶー・]+$/.test(x) && x !== kata(w));
+  function keywords(name, cat, maker) {
+    const t = name.normalize('NFKC').replace(/[（(][^)）]*[)）]|「[^」]*」|【[^】]*】/g, ' ').split(/\s+/).filter(Boolean), ed = isEdition(cat || '');
+    const kind = ed ? (/カレンダー/.test(cat) ? 'カレンダー' : '手帳') : /^(その他|紙製品|生活雑貨|食器|ケース類|スタンプ)/.test(cat || 'その他') ? '' : cat.split(/[・／]/)[0].replace(/類$/, ''), w = t.filter(x => !FORM.test(x));
+    let cut = w.findIndex((x, i) => JA.test(x) && (i > 0 || !JA.test(w[1] || '')) || KIND_EN.test(x) && i > 0 && !KIND_EN.test(w[i + 1] || '')); if (ed) cut = kind === 'カレンダー' ? 2 : /^(break|bird|the)$/i.test(w[0]) ? 2 : 0; if (cut < 0) cut = Math.min(w.length, 3) - 1;
+    const base = w.slice(0, cut + 1).filter(x => ed || !COLOR.test(x)), motif = w.slice(cut + 1).filter(x => !COLOR.test(x) && !/^([a-z&]|in|et|and|of|the|\d.*)$/i.test(x)).slice(0, 2);
+    // ブランド・シリーズの名前＝商品の種類の語より前
+    const body = base.slice(0, base.findIndex(x => JA.test(x) || KIND_EN.test(x)) < 0 ? 9 : Math.max(1, base.findIndex(x => JA.test(x) || KIND_EN.test(x)))), en2 = body.length > 1 && /^(book|bulb|neon|card|memo|mug|tote|spray)$/i.test(body[body.length - 1]) ? body.slice(0, -1) : body, brand = en2.join(' ');
+    const noun = base.slice(en2.length).filter(x => JA.test(x)).join(' ') || kind, rd = JA.test(brand) ? [] : en2.length === 1 ? kana(en2[0]).slice(0, 2) : en2.every(x => kana(x).length) ? [en2.map(x => kana(x)[0]).join('')] : [], j = (...a) => a.filter(Boolean).reduce((s, x) => !s || (' ' + x + ' ').includes(' ' + s + ' ') ? x : (' ' + s + ' ').includes(' ' + x + ' ') ? s : s + ' ' + x, '');
+    const same = kind && noun && !noun.includes(kind) && !kind.includes(noun) ? [j(brand, kind)] : [];
+    const mk = motif.flatMap(m => [...kana(m), m]);
+    // Point のようにどこにでもある名前は、柄を足さないと別の物ばかり当たる
+    const main = [...new Set([...(/^point$/i.test(brand) && mk.length ? [j(mk[0], noun), j(brand, motif[0], noun)] : []), j(brand, noun), ...rd.slice(0, 2).map(r => j(r, noun)), ...(ed ? [] : [base.join(' ')]), ...same])].filter(Boolean);
+    return { main: main.slice(0, 5), brand: [...new Set([brand, ...rd])].filter(Boolean), kind: kind || noun, motif: motif.flatMap(m => [m, ...kana(m)]).slice(0, 4), maker: maker || '' };
+  }
   const catalog = key => { const m = {}; for (const p of D[key].products) (m[p.g] = m[p.g] || new Set()).add(p.cat); return Object.entries(m).map(([g, s]) => { const c = [...s].filter(x => !isEdition(x) || +x.slice(0, 4) >= +D[key].last.slice(0, 4) - 1); return g + ': ' + c.join('、'); }).join('\n'); };
-  return { D, load, setDict, query, find, forecast, spikes, catalog, shiftY, add, iso, LABEL };
+  return { D, load, setDict, query, find, forecast, spikes, keywords, catalog, shiftY, add, iso, LABEL };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

@@ -188,15 +188,16 @@ def build(own):
            '<p style="margin:0 0 8px;font-weight:700">1月始まり手帳は去年より良い？</p><p style="margin:0 0 10px;font-size:13px">答えの文章と、調べた数字の表・グラフが出ます</p>'
            '<div style="display:grid;gap:5px;margin-bottom:12px"><i style="display:block;height:9px;width:88%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:61%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:37%;background:var(--ac-fill);border-radius:2px"></i></div>'
            + row('<span class="m-in" style="flex:1">質問を入れる</span>', '<span class="m-btn">質問する</span>') + '</div>'),
-        steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "30秒〜1分半ほどで答えが出ます。続けて質問もできます"),
+        steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "答えが出るまで数分かかることがあります。続けて質問もできます"),
         "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごと・価格帯ごとの特徴、新商品の立ち上がり", "これから3か月の見込み、多めに用意したい商品", "SNSのトレンドに合う商品、これからの行事に合う商品、SNSの投稿のネタ"),
         "<h3>急に伸びた商品が、ネットで話題かを調べる</h3>",
         mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:460px">'
            '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><p style="margin:0;font-weight:700">商品の名前<small style="display:block;font-weight:400">ふだんなら8個くらい</small></p><b style="color:#0f7a43;font-size:18px">24個<small style="display:block;font-weight:400;font-size:12px">ふだんの3倍</small></b><span style="background:#f3effd;color:#5b34c9;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap">理由を調べる</span></div>'
            '<p style="margin:10px 0 0;font-size:13px;color:#5b34c9">X　Instagram　TikTok　楽天ROOM　ブログ　ニュース</p></div>'),
-        steps("ページを開くと、<strong>「急に伸びた商品」</strong>にふだんより大きく増えた商品が並びます。7日間・14日間・28日間を選べます", "<strong>「理由を調べる」</strong>を押すと、商品名でX・Instagram・楽天ROOM・TikTok・ブログ・ニュースの話題を探し、売れ始めた日と合うかを見て答えます。<strong>「まとめて調べる」</strong>なら上の5件を一度に調べます", "商品の下の<strong>X・Instagram・楽天ROOM</strong>などを押すと、その商品名の検索結果が開き、実際の投稿を見られます"),
+        steps("ページを開くと、<strong>「急に伸びた商品」</strong>にふだんより大きく増えた商品が並びます。7日間・14日間・28日間を選べます", "<strong>「理由を調べる」</strong>を押すと、X・Instagram・楽天ROOM・TikTok・ブログ・ニュースの話題を探し、売れ始めた日と合うかを見て答えます。検索には、色や柄を外した名前とカタカナ読み（「suvanto ブックカバー」「スヴァント ブックカバー」など）を使います。<strong>「まとめて調べる」</strong>なら上の5件を一度に調べます", "商品の下の<strong>X・Instagram・楽天ROOM</strong>などを押すと検索結果が開き、実際の投稿を見られます。検索する言葉はボタンで選べます", "見つからなかったときは、答えの下の<strong>「言葉を変えてもっと探す」</strong>を押すと、別の言葉でもう一度探します"),
         tip("見ていた条件を引き継ぎます", "アプリで選んでいる<strong>" + ("カテゴリ" if own else "メーカーかカテゴリ") + "・期間・店舗</strong>のまま開きます。条件は上に出て、「条件を外す」で全体に戻せます。検索しているときは、期間と店舗だけを引き継ぎます。"),
         tip("SNSの投稿は、リンクでも確かめてください", "SNSの投稿はネットの検索に出ないことが多く、「見つからなかった」と答えても、話題になっていないとは限りません。見つけた投稿の内容を下の欄に書いて続けて質問すると、それも踏まえて答えます。"),
+        tip("「じっくり調べる」", "質問欄の下のチェックです。付けておくと、言葉や切り口を変えて何度も調べ、よく考えて答えます。急ぐときや、Claudeの利用枠を節約したいときは外してください。"),
         tip("数字は表で確かめられます", "数字はページが販売データから数えたもので、答えの下の<strong>「調べた数字」</strong>に期間と条件が出ます。理由の説明には、推測が入ることがあります。"),
         note("使う前に", "claude.ai へのログインが必要で、質問すると自分のClaudeの利用枠を使います。在庫数・広告費・アクセス数は入っていないので、聞いても分かりません。"))
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
