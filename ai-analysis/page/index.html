@@ -284,15 +284,18 @@ const near = t => signOf(t).行.filter(s => s.終わった日 >= Engine.add(t.r.
 // ── 知っている話題（社内のメモ）。楽天ROOMなどの投稿はネット検索に出ないので、人が知っていることを書きとめ、次からの分析に使う ──
 let store = null, notes = []; const spots = new Map(), notesOf = k => notes.filter(n => n.key === k);
 // メモの中の @アカウント名。検索では、その人のほかの公開アカウント（楽天ROOM・YouTubeなど）までたどる手がかりにする
-const accounts = t => [...String(t).matchAll(/[@＠]([A-Za-z0-9._]{3,30})/g)].map(m => m[1].replace(/\.+$/, ''));
-function linked(p, t) { String(t).split(/([@＠][A-Za-z0-9._]{3,30})/).forEach(x => { const a = accounts(x)[0]; if (!a) return p.append(x); const l = el('a', '', x); l.href = 'https://www.instagram.com/' + encodeURIComponent(a) + '/'; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.title = 'Instagramで開く'; p.append(l); }); return p; }
+const accounts = t => [...String(t).replace(/https?:\/\/\S+/g, ' ').matchAll(/[@＠]([A-Za-z0-9._]{3,30})/g)].map(m => m[1].replace(/\.+$/, ''));
+function linked(p, t) {
+  String(t).split(/(https?:\/\/[^\s「」（）、。]+|[@＠][A-Za-z0-9._]{3,30})/).forEach(x => { const url = /^https?:\/\//.test(x), a = !url && accounts(x)[0]; if (!url && !a) return p.append(x); const l = el('a', '', url ? '投稿を開く' : x); l.href = url ? x : 'https://www.instagram.com/' + encodeURIComponent(a) + '/'; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.title = url ? x : 'Instagramで開く'; p.append(l); });
+  return p;
+}
 function drawNotes() {
   for (const [box, key] of spots) { if (!box.isConnected && box.dataset.on) { spots.delete(box); continue; } box.dataset.on = 1;
     box.replaceChildren(...notesOf(key).map(n => { const p = linked(el('p', '', n.at ? jd(n.at) + 'のメモ：' : ''), n.text), x = el('button', '', '消す'); x.type = 'button'; x.onclick = async () => { if (x.textContent === '消す') { x.textContent = '本当に消す'; return; } x.disabled = true; try { await store.collection('buzz').doc(n.id).delete(); } catch { x.disabled = false; x.textContent = '消せませんでした'; } }; if (store) p.append(' ', x); return p; })); }
 }
 function noteBox(key, name) {
   const w = el('div', 'memo'), list = el('div'), add = el('button', '', '知っている話題を書く'); add.type = 'button'; spots.set(list, key); w.append(list);
-  add.onclick = () => { const f = el('form'), i = el('input'), s = el('button', '', '残す'); i.type = 'text'; i.maxLength = 400; i.placeholder = '例：12月8日ごろ、Instagramで @アカウント名 が紹介'; i.setAttribute('aria-label', `${name}について知っている話題`); s.type = 'submit'; f.append(i, s); add.replaceWith(f); i.focus();
+  add.onclick = () => { const f = el('form'), i = el('input'), s = el('button', '', '残す'); i.type = 'text'; i.maxLength = 400; i.placeholder = '例：12月8日、Instagramで @アカウント名 が紹介。投稿のURL'; i.setAttribute('aria-label', `${name}について知っている話題`); s.type = 'submit'; f.append(i, s); add.replaceWith(f); i.focus();
     f.onsubmit = async e => { e.preventDefault(); const text = i.value.trim(); if (!text) return i.focus(); s.disabled = true; const n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; try { await store.collection('buzz').add({ key, name, text, at }); f.replaceWith(add); } catch { s.disabled = false; s.textContent = '残せませんでした。もう一度押す'; } }; };
   if (store) w.append(add); return w;
 }
@@ -339,6 +342,7 @@ ${who}${hint}
 1. まず楽天市場の商品ページを探す（例：「${k.main[1] || k.main[0]} 楽天市場」）。検索結果に出る長い商品ページ名から、正式なつづり、カタカナの読み、ブランド名、特徴の言葉（素材・作り・柄。例「刺繍」「メッシュ」「ボタニカル」）を取り出す。楽天ROOMやSNSの投稿は、この商品ページ名や特徴の言葉で書かれていることが多い
 2. 取り出した言葉で投稿を探す。例：「楽天ROOM ＋カタカナの名前＋特徴の言葉」「特徴の言葉2つ＋${k.kind || '商品の種類'}＋購入品」「特徴の言葉2つ＋${k.kind || '商品の種類'}＋X」。商品名を書かずに「これ可愛い」と紹介する投稿も多いので、特徴の言葉だけでも必ず探す
 3. その商品を好きな人たち（例：ブックカバーなら読書アカウント、手帳なら手帳好き、お弁当グッズならお弁当の投稿）の言葉を足して探す
+4. まとめて紹介する投稿も探す（商品名が題名に出ないことが多い）：「今年買ってよかったもの」「ベストバイ」「楽天購入品」「愛用品」「プレゼントにおすすめ」＋${k.kind || '商品の種類'}か特徴の言葉${+d.slice(5, 7) >= 11 || +d.slice(5, 7) === 1 ? '。年末年始は、その年に買ったものをまとめて紹介する投稿が増える時期なので、必ず試す' : ''}
 
 ほかに試す言葉：${q(k.main)}
 
