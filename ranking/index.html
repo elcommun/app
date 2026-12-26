@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v419</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v420</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -3578,7 +3578,9 @@ for(const g of TRANS_GROUPS){
 }
 // 商品名に出てこない柄で検索させる語（片方向：柄の語 → 商品名の語。「猫」で Fluide は出るが、「Fluide」で猫の商品全部は出ない）
 // 2026-11-11 ユーザー指示：Fluide（DR-WB-508・509）は猫柄。同じような依頼が来たらここに足す
-const MOTIF_TERMS={'Fluide':['猫','ねこ','ネコ','cat','cats','キャット','neko','にゃんこ']};
+// 2026-12-26 ユーザー指示：「タツノオトシゴ」で、名前が Sea Horse（空白あり）・Umiuma の手帳も出す（TRANS_GROUPS に Umiuma を入れると「uma」でも出てしまうため片方向にする）
+const MOTIF_TERMS={'Fluide':['猫','ねこ','ネコ','cat','cats','キャット','neko','にゃんこ'],
+  'Sea Horse':['タツノオトシゴ','たつのおとしご','seahorse'],'Umiuma':['タツノオトシゴ','たつのおとしご','seahorse']};
 for(const[term,words] of Object.entries(MOTIF_TERMS))
   for(const w of words)(TRANS_N[normalize(w)]=TRANS_N[normalize(w)]||[]).push(normalize(term));
 // 品番ごとの隠し検索ワード（商品名には出さず、検索の照合だけに使う）。名前の語が一般的で MOTIF_TERMS では他の商品まで出てしまうときに使う
