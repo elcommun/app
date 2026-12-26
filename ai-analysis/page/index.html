@@ -306,7 +306,7 @@ function buzz(ts) {
   const ev = [], key = `直近${hotDays}日の個数`, from = Engine.add(ts[0].r._.from, -28), to = ts[0].r._.to, st = ctx && ctx.store ? { stores: [ctx.store] } : {};
   for (const r of new Set(ts.map(t => t.r))) { const own = ts.filter(t => t.r === r).flatMap(t => t.items); ev.push({ ...r, 件数: `調べた商品 ${own.length}件`, 行: own }); }
   const txt = ts.map((t, i) => {
-    const day = Engine.query({ data: t.key, codes: t.items.map(x => x.品番), categories: [t.cat], ...st, from, to, group_by: 'day', compare: 'prev_year', sort: 'label', _all: 1 }); day._.head = hotName(t) + '　日ごとの個数'; ev.push(day);
+    const day = Engine.query({ data: t.key, codes: t.items.map(x => x.品番), ...(t.key === 'maker' && { _names: t.items.map(x => x.商品名) }), categories: [t.cat], ...st, from, to, group_by: 'day', compare: 'prev_year', sort: 'label', _all: 1 }); day._.head = hotName(t) + '　日ごとの個数'; ev.push(day);
     return `■${i + 1} ${hotName(t)}\n${JSON.stringify(t.items.slice(0, 6))}\n日ごとの個数（${from}〜${to}。書いていない日は0個）：${day.行.filter(x => x.個数).map(x => `${+x.日.slice(5, 7)}/${+x.日.slice(8)} ${x.個数}個`).join('、')}`;
   }).join('\n\n');
   ask(`急に伸びた商品について、ネットで話題になった（バズった）ことが理由かどうかを判断してください。
