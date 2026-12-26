@@ -46,7 +46,7 @@ const Engine = (() => {
     return d.products.map((p, j) => {
       const c = [kata(p.cat), kata(p.g), kata(p.f)];
       return (ff == null || d.first[j] >= ff) && (!cats.length || cats.some(q => q in lv ? c[lv[q]] === q.replace(TOP, '') : c.some(x => x && x.includes(q)))) && (!mk.length || mk.some(m => mx.has(m) ? kata(p.m) === m : kata(p.m).includes(m))) &&
-        (!codes.length || codes.includes(kata(p.c))) && words.every(a => a.some(w => p.k.includes(w))) && !not.some(a => a.some(w => p.k.includes(w)));
+        (!codes.length || codes.includes(kata(p.c))) && (!o._names || o._names.includes(p.n.normalize('NFKC'))) && words.every(a => a.some(w => p.k.includes(w))) && !not.some(a => a.some(w => p.k.includes(w)));
     });
   }
   function period(d, o) {
@@ -162,12 +162,14 @@ const Engine = (() => {
     const key = o.data === 'maker' ? 'maker' : 'own', d = D[key], days = Math.min(Math.max(Math.round(+o.days) || 90, 7), 180), dim = ['group', 'category', 'maker', 'format', 'product', 'store'].includes(o.group_by) ? o.group_by : 'category';
     const f = { ...o, group_by: dim, compare: 'prev_year', metric: 'qty', sort: 'top', _all: 1, by_store: false };
     const N = query({ ...f, _future: 1, from: add(d.last, 1), to: add(d.last, days) }), R = query({ ...f, _future: 1, from: add(d.last, -27), to: d.last });
-    const id = x => dim === 'product' ? x.品番 + x.分類 : x[LABEL[dim]], now = new Map(R.行.map(x => [id(x), x])), clip = v => Math.min(3, Math.max(.3, v)), pace = R.合計.比較の個数 >= 20 ? clip(R.合計.個数 / R.合計.比較の個数) : 1;
+    const id = x => dim === 'product' ? PID(x) : x[LABEL[dim]], now = new Map(R.行.map(x => [id(x), x])), clip = v => Math.min(3, Math.max(.3, v)), pace = R.合計.比較の個数 >= 20 ? clip(R.合計.個数 / R.合計.比較の個数) : 1;
     let rows = N.行.filter(x => x.比較の個数 > 0).map(x => { const n = now.get(id(x)), a = n ? n.個数 : 0, b = n ? n.比較の個数 : 0, own = b >= 20, k = own ? clip(a / b) : pace; const { 個数, 金額, '構成比%': _1, 比較の個数, 比較の金額, 個数の差, '増減%': _2, ...base } = x; return { ...base, [`去年の同じ${days}日間の個数`]: 比較の個数, 直近28日の個数: a, 去年の同じ28日の個数: b, 勢い倍率: Math.round(k * 100) / 100, 勢いの元: own ? 'この行' : '対象全体', 見込みの個数: Math.round(比較の個数 * k) }; }).sort((a, b) => b.見込みの個数 - a.見込みの個数);
     const n = rows.length, lim = o._all ? 1e9 : Math.min(+o.limit || 20, 60);
     return { 条件: { ...N.条件, 期間: `${add(d.last, 1)}〜${add(d.last, days)}（これから${days}日間）`, 比較: `去年の同じ時期 ${shiftY(add(d.last, 1), 1)}〜${shiftY(add(d.last, days), 1)}（手帳・カレンダーは前年版）` }, 注意: '見込み＝去年の同じ時期の個数 × 勢い倍率（直近28日 ÷ 去年の同じ28日）。欠品・値下げ・新商品は考えに入れていない目安',
       全体: { 去年の同じ時期の個数: N.合計.比較の個数, 直近28日の個数: R.合計.個数, 去年の同じ28日の個数: R.合計.比較の個数, 全体の勢い倍率: Math.round(pace * 100) / 100 }, 件数: `${n}件中 上位${Math.min(lim, n)}件（見込みの多い順）`, 行: rows.slice(0, lim), _: { dims: [dim], met: 'qty', key, sort: 'forecast' } };
   }
+  // 仕入れ商品の額縁は、色がちがっても同じ商品番号で出る。商品どうしを照らすときは名前まで見る
+  function PID(x) { return [x.品番, x.分類, x.商品名].join('\t'); }
   // 急に伸びた商品：直近 days 日の個数が、その前の8週間のペースから見込まれる数より大きく上回った商品。
   // 見込み＝前8週間の1日平均 × days × 分類全体の伸び（季節で分類ごと増えた分を差し引くため）。伸びの大きさは 差 ÷ √見込み で比べる（少ない個数のぶれを拾わない）
   function spikes(o) {
@@ -177,7 +179,7 @@ const Engine = (() => {
     const all = { data: key, stores: o.stores, _all: 1, group_by: 'category' }, cn = query({ ...all, from, to }), cb = new Map(query({ ...all, from: b1, to: b2 }).行.map(x => [x.カテゴリ, x.個数])), grow = {}, clip = v => Math.min(4, Math.max(.5, v)), sum = q => q.行.reduce((a, x) => a + x.個数, 0);
     const tb = [...cb.values()].reduce((a, x) => a + x, 0), tot = tb ? clip(sum(cn) / tb * 56 / days) : 1;
     for (const x of cn.行) { const b = cb.get(x.カテゴリ) || 0; grow[x.カテゴリ] = b >= 40 ? clip(x.個数 / b * 56 / days) : tot; }
-    const id = x => x.品番 + '\t' + x.分類, bm = new Map(base.行.map(x => [id(x), x])), rows = [];
+    const id = PID, bm = new Map(base.行.map(x => [id(x), x])), rows = [];
     for (const x of now.行) {
       const B = bm.get(id(x)) || {}, b = B.個数 || 0, isNew = x.最初に売れた日 >= fresh, exp = b / 56 * days * grow[x.分類], z = (x.個数 - exp) / Math.sqrt(exp + 1);
       if (x.個数 < 8 || x.個数 < exp * 1.8 || z < 2.5 || (isNew && !o.include_new) || /ギフトラッピング|福袋/.test(x.商品名)) continue;
@@ -188,8 +190,8 @@ const Engine = (() => {
     rows.sort((a, b) => b.z - a.z); const n = rows.length, lim = Math.min(+o.limit || 12, 30), b0 = ms(d.base);
     const out = rows.slice(0, lim).map(({ x, b, exp, isNew, season }) => {
       // いつ伸びたか（いちばん多い日）と、1日・1店への偏り（まとめ買いの見分け用）
-      const byDay = {}, js = new Set((d.byCode[x.品番] || []).filter(j => d.products[j].cat === x.分類)), a1 = (ms(from) - b0) / DAY, a2 = (ms(to) - b0) / DAY, ws = list(o.stores).map(kata);
-      const own = key === 'maker' ? new Set(d.products.map((p, j) => p.c === x.品番 && p.cat === x.分類 && p.n.normalize('NFKC') === x.商品名 ? j : -1)) : js;
+      const byDay = {}, a1 = (ms(from) - b0) / DAY, a2 = (ms(to) - b0) / DAY, ws = list(o.stores).map(kata);
+      const own = new Set((d.byCode[x.品番] || []).filter(j => d.products[j].cat === x.分類 && d.products[j].n.normalize('NFKC') === x.商品名));
       for (let i = 0; i < d.day.length; i++) if (d.day[i] >= a1 && d.day[i] <= a2 && own.has(d.prod[i]) && (!ws.length || ws.some(w => kata(d.stores[d.store[i]]).includes(w)))) byDay[d.day[i]] = (byDay[d.day[i]] || 0) + d.qty[i];
       const [pd, pq] = Object.entries(byDay).sort((p, q) => q[1] - p[1])[0];
       return { 品番: x.品番, 商品名: x.商品名, 分類: x.分類, ...(x.メーカー && { メーカー: x.メーカー }), [`直近${days}日の個数`]: x.個数, ふだんの見込み: Math.round(exp * 10) / 10, ...(exp >= 1 && { 何倍か: Math.round(x.個数 / exp * 10) / 10 }), 前の8週間の個数: b, 去年の同じ時期の個数: x.比較の個数 || 0, いちばん売れた日: iso(b0 + pd * DAY), その日の個数: pq, 店舗別の個数: x.店舗別の個数, 去年もこの時期に増えたか: season ? 'はい' : 'いいえ', ...(isNew && { 新商品: 'はい' }), ...(x.欠品日 && { 欠品日: x.欠品日 }) };
