@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v417</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v418</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -2006,10 +2006,51 @@ async function downloadCheckedCategories(){
 // 手帳・カレンダーの年版商品について、前年版・前々年版の販売数を求める（全商品TOP100・検索・カテゴリ画面で共通）。
 // rows=[{code, yc(その商品の年版カテゴリ名。年版でなければ無し)}] → {prev:{code:[数,金額]|null}, prev2:{…}}
 // 年版でない商品・検索コードの無い商品は結果に入らない（呼び出し側で従来どおり同じ品番自身の前期間を使う）。
-// 手帳は末尾の英字デザイン名で照合（位置照合なし）、カレンダーは検索コードのみ。前年版が無い新デザインは null（-）。
+// 手帳は、干支の柄を前年の干支と対応させたあと（zodiacPrev）、末尾の英字デザイン名で照合（位置照合なし）、カレンダーは検索コードのみ。前年版が無い新デザインは null（-）。
 // 毎年デザイン名・色が変わる同じシリーズの検索コード（干支シリーズなど）。名前・色で照合できなかった分は品番順に1対1で前年版と対応させる。
 // 今後増えたらここに足す（2026-10-30 ユーザー指示: mg-43-）
 const EDITION_SERIES_SC=new Set(['mg-43-']);
+// 干支の手帳は、同じシリーズの前年の干支と比べる（2026-12-26 ユーザー指示。例：Minimini Sheep ← Minimini Pony）。
+// 干支かどうかは検索の「干支」と同じ判定（isZodiacItem。その年版の動物。10月始まりも「2027年版」＝翌年の干支）。
+// 自動では決めにくい組み合わせだけ、ここに「今年の品番:前年の品番」で書く（自動の対応より優先）
+const ZODIAC_PAIR={
+  'DR-WS-172':'DR-WS-157','DR-WS-173':'DR-WS-156',     // 新書判 2027：Wool ← Unicorn、Meechan ← Maakun
+  'DR-WS-155':'DR-WS-139','DR-WS-156':'DR-WS-140',     // 新書判 2026：Uma ← Eden Noir、Maakun ← Eden Ecru
+  'DR-WS-139':'DR-WS-121','DR-WS-140':'DR-WS-122',     // 新書判 2025：Eden Noir ← Unryu Sumi、Eden Ecru ← Unryu Beni（ページ番号が変わった）
+  'XDR-WL-123':'XDR-WL-116',                           // ロングウィークリー 2027：ﾋﾂｼﾞ ← うま
+  'DR-WK-780':'DR-WK-690','DR-WK-781':'DR-WK-689',     // B6ブロック 2027：Point Dream Night ← Unicorn Night Blue、Drowse ← Pastel Purple
+  'DR-WK-758':'DR-WK-665','DR-WK-759':'DR-WK-664',     // B6ブロック 2027年版10月：Point Meechan Ivory ← Maakun White、Gray ← Brown
+  'DR-WV-014':'DR-WV-001',                             // A5バーチカル 2025：Sofia Midoshi ← Sofia Eto（ページ番号が変わった）
+};
+// 干支の手帳の「今年の品番 → 前年の品番」。商品マスタ全体から作るので、どの画面・期間・店舗で見ても同じ相手になる。
+// 同じ検索コード・品番の頭・始まり月の中で、名前が同じ → 色（最後の語）が同じ → 品番順に1対1。
+// 干支の数が前年と違うときは、シリーズ名（最初の語）が同じものだけ対応させる。余った商品は対応なし
+let _zodiacPrev=null,_zodiacPrevOf=null;
+function zodiacPrev(){
+  if(_zodiacPrevOf===DATA.products)return _zodiacPrev;
+  const M={...ZODIAC_PAIR},used=new Set(Object.values(ZODIAC_PAIR)),by={};
+  const nameOf=n=>n.replace(/^.*?月始まり\s*/,'').replace(/^(Nitte\s+)?\S*(ﾏﾝｽﾘｰ|ｳｨｰｸﾘｰ)\s*(ﾌﾙｶﾗｰ|ﾌﾞﾛｯｸ|ﾚﾌﾄ|ﾊﾞｰﾁｶﾙﾉｰﾄ)?\s*/,'').trim().toLowerCase();
+  for(const code in DATA.products){
+    if(!/^X?DR-/.test(code))continue;
+    const [name,,sc]=DATA.products[code]||[]; const m=(name||'').match(/(\d{4})年(?:度)?版.*?(\d+)月始まり/);
+    if(!m||!sc)continue;
+    if(!isZodiacItem({code,name},normalize(name+(CODE_SEARCH_TAGS[code]?' '+CODE_SEARCH_TAGS[code]:''))))continue;
+    const k=[sc,code.match(/^[^0-9]+/)[0],m[2]].join('|'), d=nameOf(name).split(/\s+/);
+    ((by[k]=by[k]||{})[m[1]]=by[k][m[1]]||[]).push({code,d:d.join(' '),series:d[0],color:d[d.length-1]});
+  }
+  for(const[k,years]of Object.entries(by))for(const[y,cur]of Object.entries(years)){
+    const prev=years[y-1]; if(!prev)continue;
+    cur.sort((a,b)=>codeCompare(a.code,b.code)); prev.sort((a,b)=>codeCompare(a.code,b.code));
+    const pass=same=>{for(const a of cur){if(M[a.code])continue;
+      const b=prev.find(b=>!used.has(b.code)&&(cur.length===prev.length||a.series===b.series)&&same(a,b));
+      if(b){M[a.code]=b.code;used.add(b.code);}}};
+    pass((a,b)=>a.d===b.d);
+    if(!EDITION_SERIES_SC.has(k.split('|')[0]))pass((a,b)=>a.color===b.color);   // mg-43- は品番順のまま（2026-10-30 ユーザー指示）
+    pass(()=>true);
+  }
+  _zodiacPrevOf=DATA.products;
+  return _zodiacPrev=M;
+}
 function calcEditionPrev(rows){
   const itemPrevQA={},itemPrev2QA={},prevCodes={};   // prevCodes: 前年版のどの品番と比べたか
   function designName(n){const m=(n||'').match(/([A-Za-z][A-Za-z0-9 &]*)\s*$/);return m?m[1].trim():'';}
@@ -2031,6 +2072,17 @@ function calcEditionPrev(rows){
   const usedOf=(offset,cat)=>usedBy[offset+'|'+cat]||(usedBy[offset+'|'+cat]=new Set());
   const setQA=(tgt,code,pAgg,prevCat,pc)=>{const qa=pAgg[prevCat][pc];tgt[code]=qa&&qa[0]>0?[qa[0],qa[1]]:null;if(tgt===itemPrevQA)prevCodes[code]=[pc];};
   const gs=Object.values(grps);
+  // ⓪ 干支の手帳は、先に前年の干支と対応させる（前々期は前年の前年）。その期間に前年の商品が売れていなければ「-」
+  const zp=zodiacPrev();
+  for(const[offset,tgt,pAgg] of OFFS)for(const g of gs){
+    if(g.type==='カレンダー')continue;
+    const prevCat=getEquivYearCat(g.yc,offset);
+    for(const{code}of g.items){
+      const pc=offset===-1?zp[code]:zp[zp[code]]; if(!pc)continue;
+      usedOf(offset,prevCat).add(pc);
+      if(pAgg[prevCat]?.[pc])setQA(tgt,code,pAgg,prevCat,pc);else tgt[code]=null;
+    }
+  }
   // ① 同じ検索コード（同じ商品ページ）の中で、デザイン名で照合する
   for(const g of gs){
     g.items.sort((a,b)=>codeCompare(a.code,b.code));
@@ -2051,6 +2103,7 @@ function calcEditionPrev(rows){
       const prevDN={};
       for(const pc of pCodes){const d=designName((DATA.products[pc]||[])[0]||'');if(!prevDN[d])prevDN[d]=[];prevDN[d].push(pc);}
       for(const{code,dn}of g.items){
+        if(tgt[code]!==undefined)continue;   // ⓪で決まった干支
         // exact match first, then partial match
         let mc=dn&&prevDN[dn]?.find(c=>!used.has(c));
         if(!mc&&dn){for(const[d,cs]of Object.entries(prevDN)){if(dnMatch(dn,d)){mc=cs.find(c=>!used.has(c));if(mc)break;}}}
@@ -3550,8 +3603,8 @@ const CODE_SEARCH_TAGS={
   'DR-MC-342':'干支 へび','DR-MC-346':'干支 へび','DR-MC-347':'干支 へび','DR-MC-348':'干支 へび','DR-MG-471':'干支 へび','DR-MG-478':'干支 へび','DR-MG-479':'干支 へび','DR-MG-488':'干支 へび','DR-MG-489':'干支 へび','DR-MG-492':'干支 へび','DR-MG-493':'干支 へび','DR-MH-451':'干支 へび','DR-MH-452':'干支 へび','DR-MH-462':'干支 へび','XDR-MH-487':'干支 へび','DR-WB-389':'干支 へび','DR-WB-390':'干支 へび','DR-WB-393':'干支 へび','DR-WB-394':'干支 へび','DR-WB-410':'干支 へび','DR-WB-411':'干支 へび','DR-WB-420':'干支 へび','DR-WB-421':'干支 へび','DR-WK-572':'干支 へび','DR-WK-573':'干支 へび','DR-WK-594':'干支 へび','DR-WK-595':'干支 へび','DR-WK-608':'干支 へび','DR-WK-620':'干支 へび','DR-WK-621':'干支 へび','XDR-WL-106':'干支 へび','DR-WS-139':'干支 へび','DR-WS-140':'干支 へび','DR-WV-014':'干支 へび','DR-WV-022':'干支 へび',
   // 2026年版（うま）55品番
   'DR-MC-380':'干支 うま','DR-MC-387':'干支 うま','DR-MC-397':'干支 うま','DR-MC-398':'干支 うま','DR-MC-401':'干支 うま','DR-MC-405':'干支 うま','DR-MG-533':'干支 うま','DR-MG-546':'干支 うま','DR-MG-551':'干支 うま','DR-MG-552':'干支 うま','DR-MG-553':'干支 うま','DR-MG-554':'干支 うま','DR-MG-557':'干支 うま','DR-MG-558':'干支 うま','DR-MG-569':'干支 うま','DR-MG-570':'干支 うま','DR-MH-522':'干支 うま','DR-MH-523':'干支 うま','DR-MH-533':'干支 うま','DR-MH-536':'干支 うま','DR-MH-537':'干支 うま','DR-MH-538':'干支 うま','XDR-MH-560':'干支 うま','XDR-MH-561':'干支 うま','XDR-MH-562':'干支 うま','XDR-MH-563':'干支 うま','DR-WB-454':'干支 うま','DR-WB-455':'干支 うま','DR-WB-458':'干支 うま','DR-WB-475':'干支 うま','DR-WB-476':'干支 うま','DR-WB-477':'干支 うま','DR-WB-478':'干支 うま','DR-WB-487':'干支 うま','DR-WK-664':'干支 うま','DR-WK-665':'干支 うま','DR-WK-679':'干支 うま','DR-WK-687':'干支 うま','DR-WK-688':'干支 うま','DR-WK-689':'干支 うま','DR-WK-690':'干支 うま','DR-WK-701':'干支 うま','DR-WK-710':'干支 うま','DR-WK-711':'干支 うま','XDR-WK-719':'干支 うま','XDR-WK-725':'干支 うま','XDR-WK-726':'干支 うま','XDR-WK-727':'干支 うま','XDR-WK-728':'干支 うま','XDR-WL-116':'干支 うま','DR-WS-155':'干支 うま','DR-WS-156':'干支 うま','DR-WS-157':'干支 うま','DR-WV-030':'干支 うま','DR-WV-038':'干支 うま',
-  // 2027年版（ひつじ）68品番
-  'DR-MC-435':'干支 ひつじ','DR-MC-438':'干支 ひつじ','DR-MC-453':'干支 ひつじ','DR-MC-454':'干支 ひつじ','DR-MC-455':'干支 ひつじ','DR-MC-459':'干支 ひつじ','DR-MC-460':'干支 ひつじ','DR-MC-461':'干支 ひつじ','DR-MC-462':'干支 ひつじ','DR-MG-593':'干支 ひつじ','DR-MG-596':'干支 ひつじ','DR-MG-597':'干支 ひつじ','DR-MG-610':'干支 ひつじ','DR-MG-611':'干支 ひつじ','DR-MG-612':'干支 ひつじ','DR-MG-613':'干支 ひつじ','DR-MG-614':'干支 ひつじ','DR-MG-615':'干支 ひつじ','DR-MG-616':'干支 ひつじ','DR-MG-617':'干支 ひつじ','DR-MH-600':'干支 ひつじ','DR-MH-601':'干支 ひつじ','DR-MH-604':'干支 ひつじ','DR-MH-605':'干支 ひつじ','DR-MH-617':'干支 ひつじ','DR-MH-618':'干支 ひつじ','DR-MH-619':'干支 ひつじ','DR-MH-620':'干支 ひつじ','DR-MH-621':'干支 ひつじ','DR-MH-624':'干支 ひつじ','XDR-MH-649':'干支 ひつじ','XDR-MH-650':'干支 ひつじ','XDR-MM-025':'干支 ひつじ','XDR-MM-026':'干支 ひつじ','DR-WB-517':'干支 ひつじ','DR-WB-518':'干支 ひつじ','DR-WB-526':'干支 ひつじ','DR-WB-535':'干支 ひつじ','DR-WB-536':'干支 ひつじ','DR-WB-544':'干支 ひつじ','DR-WB-545':'干支 ひつじ','DR-WB-546':'干支 ひつじ','DR-WK-758':'干支 ひつじ','DR-WK-759':'干支 ひつじ','DR-WK-773':'干支 ひつじ','DR-WK-780':'干支 ひつじ','DR-WK-781':'干支 ひつじ','DR-WK-782':'干支 ひつじ','DR-WK-783':'干支 ひつじ','DR-WK-794':'干支 ひつじ','DR-WK-798':'干支 ひつじ','DR-WK-799':'干支 ひつじ','DR-WK-804':'干支 ひつじ','DR-WK-805':'干支 ひつじ','XDR-WK-817':'干支 ひつじ','XDR-WK-818':'干支 ひつじ','XDR-WL-121':'干支 ひつじ','XDR-WL-122':'干支 ひつじ','XDR-WL-123':'干支 ひつじ','XDR-WL-124':'干支 ひつじ','XDR-WL-125':'干支 ひつじ','XDR-WN-001':'干支 ひつじ','DR-WS-171':'干支 ひつじ','DR-WS-172':'干支 ひつじ','DR-WS-173':'干支 ひつじ','DR-WV-046':'干支 ひつじ','DR-WV-056':'干支 ひつじ','DR-WV-057':'干支 ひつじ',
+  // 2027年版（ひつじ）67品番
+  'DR-MC-435':'干支 ひつじ','DR-MC-438':'干支 ひつじ','DR-MC-453':'干支 ひつじ','DR-MC-454':'干支 ひつじ','DR-MC-455':'干支 ひつじ','DR-MC-459':'干支 ひつじ','DR-MC-460':'干支 ひつじ','DR-MC-461':'干支 ひつじ','DR-MG-593':'干支 ひつじ','DR-MG-596':'干支 ひつじ','DR-MG-597':'干支 ひつじ','DR-MG-610':'干支 ひつじ','DR-MG-611':'干支 ひつじ','DR-MG-612':'干支 ひつじ','DR-MG-613':'干支 ひつじ','DR-MG-614':'干支 ひつじ','DR-MG-615':'干支 ひつじ','DR-MG-616':'干支 ひつじ','DR-MG-617':'干支 ひつじ','DR-MH-600':'干支 ひつじ','DR-MH-601':'干支 ひつじ','DR-MH-604':'干支 ひつじ','DR-MH-605':'干支 ひつじ','DR-MH-617':'干支 ひつじ','DR-MH-618':'干支 ひつじ','DR-MH-619':'干支 ひつじ','DR-MH-620':'干支 ひつじ','DR-MH-621':'干支 ひつじ','DR-MH-624':'干支 ひつじ','XDR-MH-649':'干支 ひつじ','XDR-MH-650':'干支 ひつじ','XDR-MM-025':'干支 ひつじ','XDR-MM-026':'干支 ひつじ','DR-WB-517':'干支 ひつじ','DR-WB-518':'干支 ひつじ','DR-WB-526':'干支 ひつじ','DR-WB-535':'干支 ひつじ','DR-WB-536':'干支 ひつじ','DR-WB-544':'干支 ひつじ','DR-WB-545':'干支 ひつじ','DR-WB-546':'干支 ひつじ','DR-WK-758':'干支 ひつじ','DR-WK-759':'干支 ひつじ','DR-WK-773':'干支 ひつじ','DR-WK-780':'干支 ひつじ','DR-WK-781':'干支 ひつじ','DR-WK-782':'干支 ひつじ','DR-WK-783':'干支 ひつじ','DR-WK-794':'干支 ひつじ','DR-WK-798':'干支 ひつじ','DR-WK-799':'干支 ひつじ','DR-WK-804':'干支 ひつじ','DR-WK-805':'干支 ひつじ','XDR-WK-817':'干支 ひつじ','XDR-WK-818':'干支 ひつじ','XDR-WL-121':'干支 ひつじ','XDR-WL-122':'干支 ひつじ','XDR-WL-123':'干支 ひつじ','XDR-WL-124':'干支 ひつじ','XDR-WL-125':'干支 ひつじ','XDR-WN-001':'干支 ひつじ','DR-WS-171':'干支 ひつじ','DR-WS-172':'干支 ひつじ','DR-WS-173':'干支 ひつじ','DR-WV-046':'干支 ひつじ','DR-WV-056':'干支 ひつじ','DR-WV-057':'干支 ひつじ',
 };
 // 十二支（干支）の検索（2026-11-26 ユーザー指示）：「干支」「えと」などで、商品名に十二支の動物（羊・ひつじ・ヒツジ・馬・うま・ウマ…）を含む商品を出す。
 // 片方向（「羊」で干支の商品全部は出ない）。ZODIAC_NOT は動物の語を含むが十二支ではない語（ハリネズミ・恐竜・ストライプ等）で、判定の前に取り除く。
