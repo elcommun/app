@@ -206,7 +206,7 @@ const Engine = (() => {
   const kana = w => alts(w).filter(x => /^[ァ-ヶー・]+$/.test(x) && x !== kata(w));
   function keywords(name, cat, maker) {
     const t = name.normalize('NFKC').replace(/[（(][^)）]*[)）]|「[^」]*」|【[^】]*】/g, ' ').split(/\s+/).filter(Boolean), ed = isEdition(cat || '');
-    const kind = ed ? (/カレンダー/.test(cat) ? 'カレンダー' : '手帳') : /^(その他|紙製品|生活雑貨|食器|ケース類|スタンプ)/.test(cat || 'その他') ? '' : cat.split(/[・／]/)[0].replace(/類$/, ''), w = t.filter(x => !FORM.test(x));
+    const kind = ed ? (/カレンダー/.test(cat) ? 'カレンダー' : '手帳') : /^(その他|紙製品|生活雑貨|食器|ケース類|スタンプ|デスクトップ)/.test(cat || 'その他') ? '' : cat.split(/[・／]/)[0].replace(/類$/, ''), w = t.filter(x => !FORM.test(x));
     let cut = w.findIndex((x, i) => JA.test(x) && (i > 0 || !JA.test(w[1] || '')) || KIND_EN.test(x) && i > 0 && !KIND_EN.test(w[i + 1] || '')); if (ed) cut = kind === 'カレンダー' ? 2 : /^(break|bird|the)$/i.test(w[0]) ? 2 : 0; if (cut < 0) cut = Math.min(w.length, 3) - 1;
     const base = w.slice(0, cut + 1).filter(x => ed || !COLOR.test(x)), motif = w.slice(cut + 1).filter(x => !COLOR.test(x) && !/^([a-z&]|in|et|and|of|the|\d.*)$/i.test(x)).slice(0, 2);
     // ブランド・シリーズの名前＝商品の種類の語より前
@@ -215,10 +215,30 @@ const Engine = (() => {
     const same = kind && noun && !noun.includes(kind) && !kind.includes(noun) ? [j(brand, kind)] : [];
     const mk = motif.flatMap(m => [...kana(m), m]);
     // Point のようにどこにでもある名前は、柄を足さないと別の物ばかり当たる
-    const main = [...new Set([...(/^point$/i.test(brand) && mk.length ? [j(mk[0], noun), j(brand, motif[0], noun)] : []), j(brand, noun), ...rd.slice(0, 2).map(r => j(r, noun)), ...(ed ? [] : [base.join(' ')]), ...same])].filter(Boolean);
+    const main = [...new Set([...(!noun ? [base.join(' ')] : []), ...(/^point$/i.test(brand) && mk.length ? [j(mk[0], noun), j(brand, motif[0], noun)] : []), j(brand, noun), ...rd.slice(0, 2).map(r => j(r, noun)), ...(ed ? [] : [base.join(' ')]), ...same])].filter(Boolean);
     return { main: main.slice(0, 5), brand: [...new Set([brand, ...rd])].filter(Boolean), kind: kind || noun, motif: motif.flatMap(m => [m, ...kana(m)]).slice(0, 4), maker: maker || '' };
   }
+  // 売れ方の形から、どう広まったかの手がかりを出す。投稿がネット検索に出なくても、楽天だけ・店全体は増えていない・数日続く、などの形は販売記録に残る
+  // シリーズ全体（色・柄ちがいを含む）の日ごとの個数を、その日の店全体の個数 × ふだんのシリーズの割合（直前8週間）と比べ、大きく上回った日を「急に売れた時期」とする
+  const isRakuten = s => /楽天|ROOM/i.test(s);
+  function signs(o) {
+    const key = o.data === 'maker' ? 'maker' : 'own', d = D[key], to = o.to && o.to < d.last ? o.to : d.last, base = keywords(o.name, o.category, o.maker).main[0];
+    const mine = new Set(); d.products.forEach((p, j) => { if (p.cat === o.category && (!o.maker || p.m === o.maker) && keywords(p.n, p.cat, p.m).main[0] === base) mine.add(j); });
+    const b0 = ms(d.base), t1 = (ms(to) - b0) / DAY, t0 = Math.max(0, t1 - 365), rk = d.stores.map(isRakuten), zero = () => ({ s: 0, r: 0, t: 0, tr: 0, v: {} }), days = {};
+    for (let i = 0; i < d.day.length; i++) { const t = d.day[i]; if (t < t0 - 56 || t > t1) continue; const x = days[t] = days[t] || zero(), R = rk[d.store[i]], q = d.qty[i], m = mine.has(d.prod[i]); x.t += q; if (R) x.tr += q; if (m) { x.s += q; if (R) x.r += q; x.v[d.prod[i]] = (x.v[d.prod[i]] || 0) + q; } }
+    const ts = Object.keys(days).map(Number).sort((a, b) => a - b), usual = t => { const u = zero(); for (const k of ts) if (k < t && k >= t - 56) { u.s += days[k].s; u.r += days[k].r; u.t += days[k].t; u.tr += days[k].tr; } const n = ts.filter(k => k < t && k >= t - 56).length || 1; return { ...u, n }; };
+    const hot = []; for (const t of ts) { if (t < t0) continue; const x = days[t], u = usual(t), e = u.t ? x.t * u.s / u.t : 0; if (x.s >= 8 && x.s >= e * 2.2 && (x.s - e) / Math.sqrt(e + 1) >= 4) hot.push({ t, e }); }
+    const runs = []; for (const h of hot) { const l = runs.at(-1); if (l && h.t - l.at(-1).t <= 5) l.push(h); else runs.push([h]); }
+    const out = runs.map(r => {
+      const a = r[0].t, b = r.at(-1).t, u = usual(a), in_ = ts.filter(t => t >= a && t <= b), g = zero(); let e = 0, top = 0, topDay = a; for (const t of in_) { const x = days[t]; g.s += x.s; g.r += x.r; g.t += x.t; g.tr += x.tr; e += u.t ? x.t * u.s / u.t : 0; if (x.s > top) top = x.s, topDay = t; for (const j in x.v) g.v[j] = (g.v[j] || 0) + x.v[j]; }
+      const pc = (p, q) => q ? Math.round(p / q * 100) : 0, f = r[0].t, fx = days[f], shop = u.t ? fx.t / (u.t / u.n) : 1, eR = u.tr ? fx.tr * u.r / u.tr : 0, eO = u.t - u.tr ? (fx.t - fx.tr) * (u.s - u.r) / (u.t - u.tr) : 0, xR = fx.r - eR, xO = fx.s - fx.r - eO, jumpR = fx.r >= 5 && fx.r >= eR * 1.8 && xR >= (xR + xO) * .2, jumpO = fx.s - fx.r >= 5 && fx.s - fx.r >= eO * 1.8 && xO >= (xR + xO) * .2, kinds = Object.values(g.v).filter(q => q >= 3).length, big = Math.max(...Object.values(g.v));
+      const fresh = u.s < 5, type = fresh ? '売れ始めたばかり' : jumpR && !jumpO ? (pc(u.r, u.s) >= 95 ? '楽天で急に売れた形' : '楽天の中で広まった形') : jumpO && !jumpR ? '楽天以外の店から広まった形' : jumpR && jumpO ? '店の外で話題になった形' : '少しずつ伸びた形', form = type + { 売: '。発売や再入荷の直後で、ふだんの数がまだ無い', 楽天の: '。楽天の店だけが先に伸びた。楽天ROOM、楽天のランキングや特集、アフィリエイトでの紹介に多い', 楽天で: '。楽天ROOMなど楽天の中での紹介のほか、楽天の検索やセールの影響も考えられる', 楽天以: '。その店の特集やおすすめ、広告の影響に多い', 店: '。楽天もほかの店も同時に伸びた。SNS、テレビ、ニュースで広まったときに多い', 少: '' }[['売', '楽天の', '楽天で', '楽天以', '店', '少'].find(k => type.startsWith(k))];
+      const note = [type === '楽天で急に売れた形' && 'ふだんから、ほぼ楽天だけで売れている商品なので、楽天に集中したことだけでは決め手にならない', in_.length === 1 && big >= g.s * .7 && '1日だけ、ほぼ1種類なので、まとめ買いの可能性もある', shop >= 1.8 && `同じ日は店全体もふだんの${Math.round(shop * 10) / 10}倍なので、セールや休み明けの出荷の影響もある`, shop < 1.3 && '同じ日の店全体の個数はふだんと変わらないので、セールでは説明しにくい', kinds >= 3 && `${kinds}種類の色・柄が同時に伸びたので、シリーズ全体が注目された`].filter(Boolean);
+      return { 始まった日: iso(b0 + a * DAY), 終わった日: iso(b0 + b * DAY), 出荷日の数: in_.length, 個数: g.s, ふだんの見込み: Math.round(e * 10) / 10, いちばん売れた日: iso(b0 + topDay * DAY), その日の個数: top, '楽天の店の割合%': pc(g.r, g.s), 'ふだんの楽天の割合%': pc(u.r, u.s), 初日の店全体は何倍か: Math.round(shop * 10) / 10, 型: type, 広まり方の手がかり: form, 補足: note.join('。') };
+    }).reverse();
+    return { 条件: { データ: key === 'maker' ? '仕入れ（メーカー）商品' : '自社商品', シリーズ: `${base}（${mine.size}種類）`, 期間: `${iso(b0 + t0 * DAY)}〜${to}`, 比較: 'その日の店全体の個数 × ふだんのシリーズの割合（直前8週間）', 店舗: 'すべて' }, 注意: '日付は出荷日（注文はその1〜3日前。休み明けは数日分がまとまる）。広まり方は、売れ方の形からの推測', 件数: `急に売れた時期 ${out.length}回（新しい順）`, 行: out.slice(0, 8), _: { dims: ['day'], met: 'qty', key, sort: 'sign', head: `${base}　急に売れた時期（この1年、シリーズ全体）` } };
+  }
   const catalog = key => { const m = {}; for (const p of D[key].products) (m[p.g] = m[p.g] || new Set()).add(p.cat); return Object.entries(m).map(([g, s]) => { const c = [...s].filter(x => !isEdition(x) || +x.slice(0, 4) >= +D[key].last.slice(0, 4) - 1); return g + ': ' + c.join('、'); }).join('\n'); };
-  return { D, load, setDict, query, find, forecast, spikes, keywords, catalog, shiftY, add, iso, LABEL };
+  return { D, load, setDict, query, find, forecast, spikes, signs, keywords, catalog, shiftY, add, iso, LABEL };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

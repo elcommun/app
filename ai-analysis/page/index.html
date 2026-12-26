@@ -46,6 +46,7 @@ svg.bars .v{fill:var(--ink);font-weight:600}
 .hot .x{font-size:22px;font-weight:700;color:var(--up);text-align:right;line-height:1.2;white-space:nowrap}.hot .x small{font-weight:400}
 .sns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px;align-items:center}.sns a{color:var(--ai);min-height:36px;display:inline-flex;align-items:center}.sns span{color:var(--sub);font-size:13.5px}.sns p{margin:0;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0 16px}.sns button{border:1px solid var(--line);background:none;border-radius:8px;min-height:34px;padding:2px 12px;font-size:13.5px;margin:4px 0}.sns [aria-pressed=true]{border-color:var(--ai);color:var(--ai);background:var(--ai-soft);font-weight:600}.sns{gap:0 8px}
 .ai-b{border:0;border-radius:8px;height:44px;padding:0 18px;background:var(--ai);color:#fff;font-size:14.5px;font-weight:700;white-space:nowrap}.ai-b.sub{background:var(--ai-soft);color:var(--ai)}.ai-b:disabled{opacity:.45;cursor:default}
+.clue,.memo{grid-column:1/-1;margin:6px 0 0;font-size:14px;line-height:1.65}.clue{background:var(--ai-soft);border-radius:8px;padding:9px 14px}.hot .clue b{display:inline}.memo p{margin:0 0 4px}.memo button{border:0;background:none;color:var(--ai);font-size:13.5px;padding:0;min-height:34px;text-decoration:underline}.memo form{display:flex;gap:8px;flex-wrap:wrap}.memo input{flex:1 1 16em;border:1.5px solid var(--was);border-radius:8px;height:44px;padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:inherit}.memo form button{border:1px solid var(--line);border-radius:8px;height:44px;padding:0 16px;text-decoration:none;font-weight:600}
 .hot-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 0 18px;border-top:1px solid var(--line)}.hot-f label{display:inline-flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
 .src{font-size:14px;margin:18px 0 0}.src b{display:block}.src ul{margin:4px 0 0;padding-left:1.3em}.src a{color:var(--ai);overflow-wrap:anywhere}
 .opt{display:flex;flex-wrap:wrap;gap:0 24px}.opt small{font-size:13px;color:var(--sub)}
@@ -125,7 +126,7 @@ textarea:focus{border-color:var(--ac);outline:0}
   <h2 class="ask-h">よく使う分析</h2>
   <div class="pre-g" id="pre"></div>
   <main id="log"></main>
-  <p class="lim">質問すると、あなたのClaudeの利用枠を使います。在庫数、広告費、アクセス数、自社商品の原価はこのデータに入っていないため、答えられません。「じっくり調べる」を付けると、よく考えるClaudeを使い、ネットの検索も言葉を変えて最大3回行います。そのぶん時間と利用枠を多く使います。ネットの検索には、商品名と柄やテーマの言葉を使います。店舗名や販売数は使いません。SNSの投稿は検索に出ないことが多いので、X・Instagram・TikTok・楽天ROOMのリンクから実際の投稿も確かめてください。理由の説明には推測が含まれます。数字は「調べた数字」の表で確かめられます。</p>
+  <p class="lim">質問すると、あなたのClaudeの利用枠を使います。在庫数、広告費、アクセス数、自社商品の原価はこのデータに入っていないため、答えられません。「じっくり調べる」を付けると、よく考えるClaudeを使い、ネットの検索も言葉を変えて最大3回行います。そのぶん時間と利用枠を多く使います。ネットの検索には、商品名と柄やテーマの言葉を使います。店舗名や販売数は使いません。SNSや楽天ROOMの投稿は検索にほとんど出ないので、売れ方の形（楽天だけが先に伸びた、など）からも広まり方を推測します。知っている話題を書いておくと、次からの分析とネットの検索の手がかりに使います。理由の説明には推測が含まれます。数字は「調べた数字」の表で確かめられます。</p>
 
   <div class="box">
     <form id="f" hidden>
@@ -278,6 +279,20 @@ function snsLinks(words, label) {
   d.append(l); set(words[0], bs[0]); return d;
 }
 const keysOf = t => { const k = Engine.keywords(t.items[0].商品名, t.cat, t.items[0].メーカー), more = t.items.slice(1, 5).map(i => Engine.keywords(i.商品名, t.cat, i.メーカー)); return { ...k, main: [...new Set([k, ...more].flatMap(x => x.main))].slice(0, 6), motif: [...new Set([k, ...more].flatMap(x => x.motif))].slice(0, 8) }; };
+const signOf = t => { const x = t.items[0]; if (!t.sign) t.sign = Engine.signs({ data: t.key, name: x.商品名, category: t.cat, maker: t.key === 'maker' ? x.メーカー : '', to: t.r._.to }); return t.sign; };
+const near = t => signOf(t).行.filter(s => s.終わった日 >= Engine.add(t.r._.from, -7));
+// ── 知っている話題（社内のメモ）。楽天ROOMなどの投稿はネット検索に出ないので、人が知っていることを書きとめ、次からの分析に使う ──
+let store = null, notes = []; const spots = new Map(), notesOf = k => notes.filter(n => n.key === k);
+function drawNotes() {
+  for (const [box, key] of spots) { if (!box.isConnected && box.dataset.on) { spots.delete(box); continue; } box.dataset.on = 1;
+    box.replaceChildren(...notesOf(key).map(n => { const p = el('p', '', `${n.at ? jd(n.at) + 'のメモ：' : ''}${n.text}`), x = el('button', '', '消す'); x.type = 'button'; x.onclick = async () => { if (x.textContent === '消す') { x.textContent = '本当に消す'; return; } x.disabled = true; try { await store.collection('buzz').doc(n.id).delete(); } catch { x.disabled = false; x.textContent = '消せませんでした'; } }; if (store) p.append(' ', x); return p; })); }
+}
+function noteBox(key, name) {
+  const w = el('div', 'memo'), list = el('div'), add = el('button', '', '知っている話題を書く'); add.type = 'button'; spots.set(list, key); w.append(list);
+  add.onclick = () => { const f = el('form'), i = el('input'), s = el('button', '', '残す'); i.type = 'text'; i.maxLength = 400; i.placeholder = '例：12月8日ごろ、楽天ROOMで○○さんが紹介'; i.setAttribute('aria-label', `${name}について知っている話題`); s.type = 'submit'; f.append(i, s); add.replaceWith(f); i.focus();
+    f.onsubmit = async e => { e.preventDefault(); const text = i.value.trim(); if (!text) return i.focus(); s.disabled = true; const n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; try { await store.collection('buzz').add({ key, name, text, at }); f.replaceWith(add); } catch { s.disabled = false; s.textContent = '残せませんでした。もう一度押す'; } }; };
+  if (store) w.append(add); return w;
+}
 function hotList() {
   hot = spikes(); $('hot').hidden = false; const to = ctx ? ctx.to : E().last, all = !ctx || (!ctx.name && !ctx.store);
   $('hot-n').textContent = `${jd(Engine.add(to, 1 - hotDays))}〜${jd(to)}${ctx ? `、${ctxName(ctx)}、${ctx.store || 'すべての店舗'}` : ''}。その前の8週間のペースと比べて、ふだんより大きく増えた商品です。分類全体が増えた分は差し引いています。`;
@@ -289,9 +304,12 @@ function hotList() {
     d.append(el('small', '', [many ? '' : t.items[0].品番, `ふだんなら${e < 1 ? '1個未満' : fmt(Math.round(e)) + '個くらい'}`, `いちばん売れた日 ${jd(pk.いちばん売れた日).slice(5)}`, ...tag].filter(Boolean).join('、')));
     const x = el('div', 'x', fmt(q) + '個'); x.append(el('small', '', e >= 1 ? `ふだんの${Math.round(q / e * 10) / 10}倍` : 'ほぼ0から'));
     const b = el('button', 'ai-b sub', '理由を調べる'); b.type = 'button'; b.dataset.web = 1; b.onclick = () => buzz([t]);
-    li.append(d, x, b, snsLinks(keysOf(t).main)); return li;
+    const g = near(t).at(-1), c = el('p', 'clue'), words = keysOf(t).main;
+    if (g) c.append(el('b', '', g.型), `　${jd(g.始まった日).slice(5)}${g.終わった日 > g.始まった日 ? `〜${jd(g.終わった日).slice(5)}` : ''}に、シリーズ全体で${fmt(g.個数)}個（ふだんなら${fmt(Math.round(g.ふだんの見込み))}個くらい）。楽天の店の割合は${g['楽天の店の割合%']}%${g.初日の店全体は何倍か < 1.3 ? '。店全体は増えていないので、セールでは説明しにくい動きです' : ''}`);
+    li.append(d, x, b); if (g) li.append(c); li.append(snsLinks(words), noteBox(words[0], hotName(t))); return li;
   }));
   if (!hot.length) $('hot-l').append(el('li', '', `この${hotDays}日間では、ふだんより大きく増えた商品はありませんでした。日数を変えるか、${all ? '新商品も入れて' : '条件を外して'}見てください。`));
+  drawNotes();
   const n = Math.min(hot.length, 5); $('hot-all').hidden = !n; $('hot-all').textContent = n > 1 ? `上の${n}件をまとめて調べる` : 'ネットの話題を調べる'; lock(!!ctl);
 }
 // 検索は1回であきらめず、角度を変えて最大3回：①商品・シリーズの名前 ②ブランド・作家と紹介記事 ③柄・種類の流行と季節
@@ -308,21 +326,30 @@ const VERDICT = `書き方：
 function buzzRounds(t) {
   const k = keysOf(t), x = t.items.reduce((a, b) => b.その日の個数 > a.その日の個数 ? b : a), d = x.いちばん売れた日, when = `${+d.slice(0, 4)}年${+d.slice(5, 7)}月`, mk = t.key === 'maker' && k.maker ? `。メーカー・ブランド：${k.maker}` : '', q = l => l.map(w => `「${w}」`).join(' ');
   const who = `シリーズ・商品：${k.main[0]}（${k.kind || t.cat}${mk}）`, br = k.brand.length ? k.brand : k.main;
+  const known = notesOf(k.main[0]).map(n => n.text).join('／'), hint = known ? `\n社内で分かっていること（検索の手がかりにする）：${known}` : '';
   return [
-`次の商品が、${when}ごろ（その前後の1〜2か月）にネットで話題（バズ）になっていないかを調べてください。
-${who}
+`次の商品が、${when}ごろ（その前後の数か月も含む）にネットで紹介されたり話題になったりしていないかを調べてください。
+${who}${hint}
 
-最初に試す言葉：${q(k.main)}
-続けて、これらに「楽天ROOM」「インスタ」「X 話題」「TikTok」「購入品」「かわいい」「レビュー」「ブログ」などを1語ずつ足して試す。
+手順（この順に、必ず全部行う）：
+1. まず楽天市場の商品ページを探す（例：「${k.main[1] || k.main[0]} 楽天市場」）。検索結果に出る長い商品ページ名から、正式なつづり、カタカナの読み、ブランド名、特徴の言葉（素材・作り・柄。例「刺繍」「メッシュ」「ボタニカル」）を取り出す。楽天ROOMやSNSの投稿は、この商品ページ名や特徴の言葉で書かれていることが多い
+2. 取り出した言葉で投稿を探す。例：「楽天ROOM ＋カタカナの名前＋特徴の言葉」「特徴の言葉2つ＋${k.kind || '商品の種類'}＋購入品」「特徴の言葉2つ＋${k.kind || '商品の種類'}＋X」。商品名を書かずに「これ可愛い」と紹介する投稿も多いので、特徴の言葉だけでも必ず探す
+3. その商品を好きな人たち（例：ブックカバーなら読書アカウント、手帳なら手帳好き、お弁当グッズならお弁当の投稿）の言葉を足して探す
+
+ほかに試す言葉：${q(k.main)}
 
 ${HOWTO}
 
-${VERDICT}`,
-`次の商品が${when}ごろに急に注目された理由を、ブランド・作家・紹介記事の面から調べてください。
-${who}
+${VERDICT}
+- 最後から2行目に「商品ページの言葉：」として、1で取り出した言葉を並べる`,
+`次の商品が${when}ごろに急に注目された理由を、紹介した人・メディア・ランキングの面から調べてください。
+${who}${hint}
 
-試す言葉：${q(br)} だけの検索と、それに「作家」「イラストレーター」「コラボ」「新作」「展示」「テレビ 紹介」「雑誌 掲載」「ギフト」「おすすめ」「${k.kind || '雑貨'} まとめ」などを足したもの。
-商品を売っているページの説明から、作家名やブランドの正式名が分かれば、その名前でも検索する。
+前の回で分かった「商品ページの言葉」（正式なつづり、ブランド名、特徴の言葉）を使い、まだ試していない組み合わせで探す：
+- 投稿：楽天ROOM、X、Instagram、TikTok、YouTube、note、アメブロ、楽天ブログ
+- メディア：朝時間、キナリノ、ROOMIE、雑誌のサイト、ギフト特集、「${k.kind || '雑貨'} おすすめ」の記事
+- 楽天のデイリーランキング（ranking.rakuten.co.jp）の「${k.kind || t.cat}」で上位に入っていないか
+- ブランド・作家：${q(br)} と、「作家」「コラボ」「新作」「展示」
 
 ${HOWTO}
 
@@ -343,8 +370,8 @@ function buzz(ts) {
   const ev = [], key = `直近${hotDays}日の個数`, from = Engine.add(ts[0].r._.from, -28), to = ts[0].r._.to, st = ctx && ctx.store ? { stores: [ctx.store] } : {};
   for (const r of new Set(ts.map(t => t.r))) { const own = ts.filter(t => t.r === r).flatMap(t => t.items); ev.push({ ...r, 件数: `調べた商品 ${own.length}件`, 行: own }); }
   const txt = ts.map((t, i) => {
-    const day = Engine.query({ data: t.key, codes: t.items.map(x => x.品番), ...(t.key === 'maker' && { _names: t.items.map(x => x.商品名) }), categories: [t.cat], ...st, from, to, group_by: 'day', compare: 'prev_year', sort: 'label', _all: 1 }); day._.head = hotName(t) + '　日ごとの個数'; ev.push(day);
-    return `■${i + 1} ${hotName(t)}\n${JSON.stringify(t.items.slice(0, 6))}\n日ごとの個数（${from}〜${to}。書いていない日は0個）：${day.行.filter(x => x.個数).map(x => `${+x.日.slice(5, 7)}/${+x.日.slice(8)} ${x.個数}個`).join('、')}`;
+    const day = Engine.query({ data: t.key, codes: t.items.map(x => x.品番), ...(t.key === 'maker' && { _names: t.items.map(x => x.商品名) }), categories: [t.cat], ...st, from, to, group_by: 'day', compare: 'prev_year', sort: 'label', _all: 1 }); day._.head = hotName(t) + '　日ごとの個数'; ev.push(day); const sg = signOf(t), nt = notesOf(keysOf(t).main[0]); if (sg.行.length) ev.push(sg);
+    return `■${i + 1} ${hotName(t)}\n${JSON.stringify(t.items.slice(0, 6))}\n日ごとの個数（${from}〜${to}。書いていない日は0個）：${day.行.filter(x => x.個数).map(x => `${+x.日.slice(5, 7)}/${+x.日.slice(8)} ${x.個数}個`).join('、')}\n売れ方の手がかり（${sg.条件.シリーズ}、全店舗、この1年で急に売れた時期。新しい順）：${sg.行.length ? JSON.stringify(sg.行.slice(0, 5)) : 'はっきりした時期なし'}${nt.length ? `\n社内で分かっている話題（社員が書いたメモ。事実として扱ってよいが、日付や投稿が書いてなければ「未確認」と書く）：${nt.map(n => n.text).join('／')}` : ''}`;
   }).join('\n\n');
   ask(`急に伸びた商品について、ネットで話題になった（バズった）ことが理由かどうかを判断してください。
 
@@ -357,10 +384,10 @@ ${txt}
 - 同じ分類のほかの商品も伸びたか
 
 商品ごとに「### 商品名」の見出しで、次の順に書いてください。
-- 見立て：「話題になった可能性が高い」「話題の可能性がある」「季節やセールの動き」「まとめ買いの可能性」から、いちばん近いものを1つと、その理由を1〜2文
+- 見立て：「楽天の中で紹介された可能性が高い」「話題になった可能性が高い」「話題の可能性がある」「季節やセールの動き」「まとめ買いの可能性」から、いちばん近いものを1つと、その理由を1〜2文
 - ネットの話題：どこで、いつ、何が話題か。商品そのものの話題が無くても、シリーズ・作家・柄・種類の話題や手がかりがあれば必ず書き、どのくらい関係がありそうかを添える
 - 売れ方との重なり：伸び始めた日と話題の時期が合うか。1日だけの集中か、何日も続いているか。どの店舗か。シリーズ全体が伸びたのか、この色・柄だけか
-- 考えられる理由：可能性の高い順に2〜3個。それぞれ、何を見れば確かめられるかを1つずつ（例：何日ごろの投稿をどの言葉で探すか、店舗のアクセス元やクーポンの記録）
+- 考えられる理由：可能性の高い順に2〜3個。ネットで投稿が見つからなくても、「売れ方の手がかり」から判断する。例：楽天の店だけが先に伸び、店全体は増えておらず、数日続き、色・柄もそろって伸びたなら、楽天ROOMなど楽天の中での紹介をいちばん上に挙げる（投稿は未確認と書く）。社内メモがあれば、時期が合うかを確かめて使う。それぞれ、何を見れば確かめられるかを1つずつ（例：何日ごろの投稿をどの言葉で探すか、楽天RMSのアクセスの流入元やアフィリエイトの成果、クーポンの記録）
 「見つからなかった」「分からない」だけで終わらせない。ただし、事実として確かめたことと推測は必ず分け、無い話題を作らない。SNSの投稿は検索に出にくいので、話題になっていないとは言い切らない。
 最後に「### 次にすること」として、在庫の確認、SNSでの紹介、似た商品の打ち出しなどから、すぐやるとよいことを3つまで。
 ${ts.length > 1 ? '全体で1800字くらいまで' : '全体で1200字くらいまで'}長くしてかまいません。`,
@@ -400,6 +427,11 @@ const toolset = (ev, busy) => [{
   description: '急に伸びた商品を探して返す。直近の日数の個数が、その前の8週間のペースより大きく増えた商品（分類全体の季節の伸びは差し引く）。いちばん売れた日、店舗別の個数、去年も同じ時期に増えたかも返す。急に売れた・バズった商品を聞かれたときに使う。',
   inputSchema: { type: 'object', required: ['data'], properties: { data: common.data, categories: common.categories, makers: common.makers, words: common.words, stores: arr('店舗名で絞る'), days: { type: 'number', description: '7〜42（省略時14）' }, to: { type: 'string', description: '期間の終わり YYYY-MM-DD（省略時は最終日）' }, include_new: { type: 'boolean', description: 'true で、売れ始めたばかりの新商品も入れる' }, limit: { type: 'number', description: '1〜30' } } },
   execute: i => run(() => Engine.spikes(i), ev, busy),
+}, {
+  name: 'buzz_signs',
+  description: '1つの商品のシリーズ全体について、この1年で急に売れた時期と、その広まり方の手がかり（楽天の中で広まった形／店の外で話題になった形など）、楽天の割合、店全体も増えていたか、何種類が同時に伸びたかを返す。なぜ売れたか、バズったかを聞かれたら必ず使う。',
+  inputSchema: { type: 'object', required: ['data', 'code'], properties: { data: common.data, code: { type: 'string', description: '品番。シリーズのどれか1つ' } } },
+  execute: i => run(() => { const k = i.data === 'maker' ? 'maker' : 'own', p = Engine.D[k].products.find(p => p.c.toLowerCase() === String(i.code).trim().toLowerCase()); if (!p) throw new Error('その品番はありません。find_products で調べてください'); return Engine.signs({ data: k, name: p.n, category: p.cat, maker: k === 'maker' ? p.m : '' }); }, ev, busy),
 }];
 function run(fn, ev, busy) {
   const r = fn(), { _, ...out } = r;
@@ -421,7 +453,7 @@ function rules() {
 ${ctx ? `【引き継いだ条件】販売アプリで見ていた条件：${ctxText()}
 道具に渡す形：${JSON.stringify(ctxArgs(ctx))}
 質問に指定がなければ、この分類・期間・店舗で調べる（道具の categories・makers・stores・from・to に、この値をそのまま入れる）。質問に期間・店舗・分類の指定があれば、指定されたものだけ質問に合わせる。店舗どうしを比べる質問では店舗で絞らない。別の分類についての質問なら分類で絞らない。どの条件で調べたかを答えに書く。
-` : ''}最後の販売日は ${E().last}。「今日」「今月」「最近」はこの日を基準にする。月の途中までの数字を、まる1か月の数字と比べない。
+` : ''}${notes.length ? `【社内で分かっている話題】社員が書いたメモ。関係する商品の説明に使う。日付や投稿が書いてなければ未確認と書く\n${notes.slice(0, 40).map(n => `- ${n.name}：${n.text}`).join('\n')}\n` : ''}最後の販売日は ${E().last}。「今日」「今月」「最近」はこの日を基準にする。月の途中までの数字を、まる1か月の数字と比べない。
 
 【数字の決まり】
 - 数字は必ず道具で調べた結果から書く。覚えている数字や、暗算で足した数字は書かない。必要な合計や割合が無ければ、条件を変えてもう一度調べる。
@@ -462,7 +494,7 @@ function rich(box, text) {
   }
   box.replaceChildren(...out);
 }
-const NUM = /個数$|見込み$|何倍か|金額$|%|差$|上代|倍率/;
+const NUM = /個数$|見込み$|何倍か|日の数$|金額$|%|差$|上代|倍率/;
 function evidence(r, open) {
   const de = el('details'), sm = el('summary', '', title(r)); sm.append(el('small', '', condText(r.条件))); de.append(sm); de.open = open;
   const b = el('div'); de.append(b); let made = false;
@@ -470,13 +502,13 @@ function evidence(r, open) {
     const T = r.合計, dim = r._.dims[0], time = ['month', 'week', 'day'].includes(dim), met = r._.met === 'amount' ? '金額' : '個数', cmp = r.条件.比較, pk = met === '金額' ? '比較の金額' : '比較の個数';
     if (r.注意) b.append(el('p', 'tot', r.注意));
     if (T) b.append(el('p', 'tot', `合計 ${fmt(T.個数)}個、${fmt(T.金額)}円` + (cmp ? `（比較 ${fmt(T.比較の個数)}個、${fmt(T.比較の金額)}円。個数 ${pct(T['個数の増減%'])}、金額 ${pct(T['金額の増減%'])}）` : '') + (T['仕入金額（概算）'] != null ? `　仕入金額（概算） ${fmt(T['仕入金額（概算）'])}円` : '')));
-    if (r._.dims.length === 1 && !['find', 'forecast', 'spike'].includes(r._.sort)) {
+    if (r._.dims.length === 1 && !['find', 'forecast', 'spike', 'sign'].includes(r._.sort)) {
       if (time && r._.sort === 'label') { const s = sv('svg', { class: 'bars', role: 'img', 'aria-label': title(r) }); b.append(s); const k = Engine.LABEL[dim]; bars(s, r.行.map(x => ({ l: dim === 'month' ? +x[k].slice(5) + '月' : +x[k].slice(5, 7) + '/' + +x[k].slice(8), t: x[k], q: x[met], p: x[pk] || 0 })), !!cmp); }
       else { const ul = el('ul', 'rank'), top = r.行.slice(0, 10), mx = Math.max(1, ...top.flatMap(x => [x[met], x[pk] || 0])); for (const x of top) { const li = el('li'); li.append(el('span', '', x.商品名 ? x.商品名.replace(/^.*?月始まり\s*/, '') + '（' + x.品番 + '）' : x[Engine.LABEL[dim]])); const g = el('span', 'b'); if (cmp) { const p = el('i', 'p'); p.style.width = x[pk] / mx * 100 + '%'; g.append(p); } const c = el('i', 'c'); c.style.width = x[met] / mx * 100 + '%'; g.append(c); li.append(g, el('b', '', fmt(x[met]) + (met === '金額' ? '円' : '個') + (cmp && /up|down/.test(r._.sort) ? `（${x[met] >= x[pk] ? '+' : '−'}${fmt(Math.abs(x[met] - x[pk]))}）` : ''))); ul.append(li); } b.append(ul); }
     }
     const ks = [...new Set(r.行.flatMap(Object.keys))], w = el('div', 'scroll'), t = el('table'), h = el('tr'); ks.forEach(k => h.append(el('th', NUM.test(k) ? 'num' : '', k)));
     const th = el('thead'); th.append(h); const tb = el('tbody');
-    for (const x of r.行) { const tr = el('tr'); ks.forEach(k => { const v = x[k], n = typeof v === 'number', d = /差|増減/.test(k); tr.append(el('td', (n || NUM.test(k) ? 'num' : k === '商品名' || k === '店舗別の個数' ? 'wide' : '') + (d && v ? v > 0 ? ' up' : ' down' : ''), v == null ? (k === '増減%' ? '比較なし' : '') : k === '増減%' ? pct(v) : k === '個数の差' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v)) : n ? fmt(v) : v)); }); tb.append(tr); }
+    for (const x of r.行) { const tr = el('tr'); ks.forEach(k => { const v = x[k], n = typeof v === 'number', d = /差|増減/.test(k); tr.append(el('td', (n || NUM.test(k) ? 'num' : k === '商品名' || k === '店舗別の個数' || k === '広まり方の手がかり' || k === '補足' ? 'wide' : '') + (d && v ? v > 0 ? ' up' : ' down' : ''), v == null ? (k === '増減%' ? '比較なし' : '') : k === '増減%' ? pct(v) : k === '個数の差' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v)) : n ? fmt(v) : v)); }); tb.append(tr); }
     t.append(th, tb); w.append(t); b.append(w, el('p', 'note', r.件数)); };
   if (open) make(); de.addEventListener('toggle', () => de.open && make());
   return de;
@@ -571,7 +603,9 @@ const start = async d => {
   let old = d && d.log; if (!old) try { old = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
   try { restore(Array.isArray(old) ? old : []); } catch {}
   const c = window.claude?.use ? window.claude.use('sample') : Promise.resolve(null);
+  const dbp = window.claude?.use ? window.claude.use('db').catch(() => null) : Promise.resolve(null);
   try { await loadAll(); setCtx(d && 'ctx' in d ? d.ctx : readHash(location.hash)); } catch { $('head').textContent = '販売データを読み込めませんでした'; $('lead').textContent = 'ページを読み直してください。'; return off('販売データが読み込めないため、質問できません。'); }
+  dbp.then(d => { if (!d) return; store = d; d.collection('buzz').onSnapshot(q => { notes = q.docs.map(x => ({ id: x.id, ...x.data() })).filter(n => n.key && n.text).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); drawNotes(); }, () => {}); if (ready) hotList(); });
   lock(false);
   const s = await c.catch(() => null), lim = s && await s.limits().catch(() => null);
   if (!s) return off('質問するには、claude.ai にログインして、このページを claude.ai かClaudeのアプリで開いてください。上のグラフはこのまま見られます。');
