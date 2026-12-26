@@ -58,6 +58,9 @@ button:disabled{cursor:default}
 .hs-chip:hover,.hs-chip:active{border-color:var(--ac);color:var(--ac-ink);background:var(--ac-soft)}
 .hd-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ink2);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;flex-shrink:0}
 .hd-btn:hover{background:var(--paper2)}
+/* 「AIで分析」だけは、ほかのボタンと見分けられるように紫で塗る（両アプリ同じ色。2026-12-26 ユーザー指示） */
+.ai-link.hd-btn,.ai-link.btn-block{background:#5b34c9;border-color:#5b34c9;color:#fff;padding:0 14px}
+.ai-link.hd-btn:hover,.ai-link.btn-block:hover{background:#47259f;border-color:#47259f;color:#fff}
 .hd-pos{display:none}
 
 /* ── 骨組み ── */
@@ -464,7 +467,8 @@ input[type=file]{display:none}
 
 /* ── 幅ごとの調整 ──
    ドロワー（左メニューを隠して ☰ とスワイプで出す）: 幅768px以下／縦持ち900px以下／スマホ横持ち。JS の isDrawerMode() と同じ条件 */
-@media(max-width:1360px){.hd-title-box{display:none}#hd-search{width:var(--sw,300px)}.hd-btn .lbl{display:none}}
+@media(max-width:1360px){.hd-title-box{display:none}#hd-search{width:var(--sw,300px)}.hd-btn:not(.ai-link) .lbl{display:none}}
+@media(max-width:1023px){.ai-link.hd-btn .lbl{display:none}.ai-link.hd-btn{padding:0 9px}}
 @media(max-width:1160px){:root{--pad:22px}.kpi{padding:0 22px}.kpi-v{font-size:28px}}
 @media(max-width:1100px){#hd-search{width:300px}}
 @media(max-width:768px),(max-width:900px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
@@ -531,7 +535,7 @@ input[type=file]{display:none}
 /* ── スマホ縦（600px以下）: 表の1行を、画像と数字がひと目で入るカードに変える ── */
 @media(max-width:600px){
   :root{--pad:16px}
-  .hd-date,.hd-spacer,.hdr>.hd-btn{display:none}
+  .hd-date,.hd-spacer,.hdr>.hd-btn:not(.ai-link){display:none}
   .app-sw>*{padding:0 10px;height:32px}
   .search-wrap{flex:1 1 auto}
   #hd-search{width:100%;font-size:16px;padding:0 28px 0 34px}

@@ -18,36 +18,41 @@ const Engine = (() => {
     }
     if (i !== n) throw new Error('販売データを最後まで読み込めませんでした');
     d.byCode = {}; products.forEach((x, j) => { x.k = kata([x.c, x.n, x.cat, x.g, x.m, x.f, x.tag].join(' ')); (d.byCode[x.c] = d.byCode[x.c] || []).push(j); });
+    d.first = new Int32Array(products.length).fill(1e9); for (let k = 0; k < n; k++) if (d.qty[k] > 0 && d.day[k] < d.first[d.prod[k]]) d.first[d.prod[k]] = d.day[k];
     // 前年版の品番 → 今年の商品
     d.next = {}; products.forEach((x, j) => (x.prev || []).forEach(c => (d.next[c] = d.next[c] || []).push(j)));
     return d;
   }
 
-  const LABEL = { store: '店舗', group: '大分類', category: 'カテゴリ', maker: 'メーカー', format: '手帳・カレンダーの種類', product: '商品', month: '月', week: '週', day: '日', weekday: '曜日' };
+  const LABEL = { store: '店舗', group: '大分類', category: 'カテゴリ', maker: 'メーカー', format: '手帳・カレンダーの種類', product: '商品', price: '価格帯', month: '月', week: '週', day: '日', weekday: '曜日' };
+  const BAND = [500, 1000, 1500, 2000, 3000, 5000, 10000], band = v => { const i = BAND.findIndex(x => v < x); return i === 0 ? '500円未満' : i < 0 ? '10,000円以上' : `${BAND[i - 1].toLocaleString()}〜${(BAND[i] - 1).toLocaleString()}円`; };
   const TIME = ['month', 'week', 'day'];
   const isEdition = c => /^\d{4}年.*(ダイアリー|カレンダー)/.test(c);
   const nextYearCat = c => String(+c.slice(0, 4) + 1) + c.slice(4);
   const list = v => v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)];
   const alts = w => [...(syn[kata(w)] || [kata(w)])];
 
+  const TOP = kata('大分類:');                    // 「大分類:ファッション」のように書くと、必ず大分類として絞る（同じ名前のカテゴリがあるとき用）
   function matcher(d, o) {
     const cats = list(o.categories).map(kata), mk = list(o.makers).map(kata), codes = list(o.codes).map(kata);
+    const mx = new Set(d.products.map(p => kata(p.m)));
     const words = list(o.words).filter(Boolean).map(alts), not = list(o.exclude).filter(Boolean).map(alts);
-    const bad = cats.filter(c => !d.products.some(p => kata(p.cat).includes(c) || kata(p.g).includes(c) || kata(p.f).includes(c)));
+    const bad = cats.filter(c => !d.products.some(p => TOP + kata(p.g) === c || kata(p.cat).includes(c) || kata(p.g).includes(c) || kata(p.f).includes(c)));
     if (bad.length) throw new Error('そのカテゴリはありません: ' + bad.join('、') + '。カテゴリの一覧から選んでください');
     // 名前がぴったり同じ分類があればそれだけ（「ノート」で「バーチカルノート」を拾わない）。無いときだけ、一部が同じ分類を探す（「手帳 1月始まり」など）
     // 同じ名前が2段階にあるとき（「その他」）は カテゴリ → 大分類 → 種類 の順で1つに決める
-    const lv = {}; for (const q of cats) for (const [i, f] of ['cat', 'g', 'f'].entries()) if (!(q in lv) && d.products.some(p => kata(p[f]) === q)) lv[q] = i;
-    return d.products.map(p => {
+    const lv = {}; for (const q of cats) if (q.startsWith(TOP)) lv[q] = 1; else for (const [i, f] of ['cat', 'g', 'f'].entries()) if (!(q in lv) && d.products.some(p => kata(p[f]) === q)) lv[q] = i;
+    const ff = /^\d{4}-\d\d-\d\d$/.test(o.first_sold_from || '') ? (ms(o.first_sold_from) - ms(d.base)) / DAY : null;
+    return d.products.map((p, j) => {
       const c = [kata(p.cat), kata(p.g), kata(p.f)];
-      return (!cats.length || cats.some(q => q in lv ? c[lv[q]] === q : c.some(x => x && x.includes(q)))) && (!mk.length || mk.some(m => kata(p.m).includes(m))) &&
+      return (ff == null || d.first[j] >= ff) && (!cats.length || cats.some(q => q in lv ? c[lv[q]] === q.replace(TOP, '') : c.some(x => x && x.includes(q)))) && (!mk.length || mk.some(m => mx.has(m) ? kata(p.m) === m : kata(p.m).includes(m))) &&
         (!codes.length || codes.includes(kata(p.c))) && words.every(a => a.some(w => p.k.includes(w))) && !not.some(a => a.some(w => p.k.includes(w)));
     });
   }
   function period(d, o) {
     const ok = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(ms(s));
     let to = ok(o.to) ? o.to : d.last, from = ok(o.from) ? o.from : add(shiftY(to, 1), 1);
-    if (to > d.last) to = d.last; if (from < d.base) from = d.base;
+    if (to > d.last && !o._future) to = d.last; if (from < d.base) from = d.base;
     if (from > to) throw new Error(`期間が正しくありません。データは ${d.base}〜${d.last} です`);
     return { from, to, days: Math.round((ms(to) - ms(from)) / DAY) + 1 };
   }
@@ -83,13 +88,14 @@ const Engine = (() => {
         case 'group': return p.g; case 'maker': return p.m; case 'format': return p.f || '（手帳・カレンダー以外）';
         case 'category': return prev && editions && isEdition(p.cat) ? nextYearCat(p.cat) : p.cat;
         case 'product': return prod;
-        case 'weekday': return wd(d.day[i]);
+        case 'price': return band(p.p); case 'weekday': return wd(d.day[i]);
         default: return timeKey(dim, d.day[i], prev);
       }
     };
     const put = (i, prod, prev) => {
       const ks = dims.map(x => val(x, i, prod, prev)), k = ks.join('\t');
       let g = G.get(k); if (!g) G.set(k, g = { ks, qty: 0, amount: 0, prev_qty: 0, prev_amount: 0 });
+      if (o.by_store && !prev) { const s = d.stores[d.store[i]]; (g.s = g.s || {})[s] = (g.s[s] || 0) + d.qty[i]; }
       if (prev) { g.prev_qty += d.qty[i]; g.prev_amount += d.amt[i]; } else { g.qty += d.qty[i]; g.amount += d.amt[i]; }
     };
     for (let i = 0; i < d.day.length; i++) {
@@ -106,13 +112,14 @@ const Engine = (() => {
       }
     }
     let rows = [...G.values()];
-    if (prodDim && editions) rows = rows.filter(r => { const p = d.products[r.ks[dims.indexOf('product')]]; return r.qty || !isEdition(p.cat); });
+    if (prodDim && editions && !o._future) rows = rows.filter(r => { const p = d.products[r.ks[dims.indexOf('product')]]; return r.qty || !isEdition(p.cat); });
     const met = o.metric === 'amount' ? 'amount' : 'qty', pm = 'prev_' + met, time = dims.length && TIME.includes(dims[0]);
     const min = +o.min_qty || 0; if (min) rows = rows.filter(r => Math.max(r.qty, r.prev_qty) >= min);
     const sort = o.sort || (time ? 'label' : 'top'), pct = (a, b) => b > 0 ? Math.round((a - b) / b * 1000) / 10 : null;
     const by = { top: (a, b) => b[met] - a[met], up: (a, b) => (b[met] - b[pm]) - (a[met] - a[pm]), down: (a, b) => (a[met] - a[pm]) - (b[met] - b[pm]), label: (a, b) => String(a.ks[0]) < String(b.ks[0]) ? -1 : String(a.ks[0]) > String(b.ks[0]) ? 1 : b[met] - a[met] }[sort];
     if (!by) throw new Error('sort は top / up / down / label のどれかです');
-    rows.sort(by); if (dims[0] === 'weekday') rows.sort((a, b) => '月火水木金土日'.indexOf(a.ks[0]) - '月火水木金土日'.indexOf(b.ks[0]));
+    rows.sort(by); if (dims[0] === 'price') { const lo = r => /未満/.test(r.ks[0]) ? 0 : parseInt(r.ks[0].replace(/,/g, '')); rows.sort((a, b) => lo(a) - lo(b)); }
+    if (dims[0] === 'weekday') rows.sort((a, b) => '月火水木金土日'.indexOf(a.ks[0]) - '月火水木金土日'.indexOf(b.ks[0]));
     const all = rows.length, lim = o._all ? 1e9 : Math.min(Math.max(+o.limit || (time ? 60 : 20), 1), 80); rows = rows.slice(0, lim);
     const out = rows.map(r => {
       const x = {}; dims.forEach((dim, k) => {
@@ -121,6 +128,8 @@ const Engine = (() => {
         if (p.so) x['欠品日'] = p.so; if (editions && p.prev) x['比べた前年版'] = p.prev.length ? p.prev.join('・') : 'なし（新しいデザイン）';
       });
       x['個数'] = r.qty; x['金額'] = r.amount; x['構成比%'] = T[met] ? Math.round(r[met] / T[met] * 1000) / 10 : 0;
+      if (r.s) x['店舗別の個数'] = Object.entries(r.s).sort((a, b) => b[1] - a[1]).map(([s, q]) => `${s} ${q}`).join('、');
+      if (prodDim && !(TIME.includes(dims[0]))) x['最初に売れた日'] = iso(b0 + d.first[r.ks[dims.indexOf('product')]] * DAY);
       if (C) { x['比較の個数'] = r.prev_qty; x['比較の金額'] = r.prev_amount; x['個数の差'] = r.qty - r.prev_qty; x['増減%'] = pct(r[met], r[pm]); }
       return x;
     });
@@ -138,7 +147,7 @@ const Engine = (() => {
     const nc = nextYearCat(p.cat); if (m[nc] && !m['!' + nc]) return true;                 // 翌年版のカテゴリ全部が対象 → 前年版も全部
     if (m[nc]) return p.nx.some(n => inP[n] && d.products[n].cat === nc);                     // 一部だけが対象 → 対応する商品だけ
     return inP[j] && !d.products.some(x => x.cat === nc); }
-  function cond(o) { const r = {}; for (const [k, l] of [['categories', '分類'], ['makers', 'メーカー'], ['words', '検索語'], ['exclude', '除いた語'], ['codes', '品番']]) if (list(o[k]).length) r[l] = list(o[k]).join('、'); return r; }
+  function cond(o) { const r = {}; for (const [k, l] of [['categories', '分類'], ['makers', 'メーカー'], ['words', '検索語'], ['exclude', '除いた語'], ['codes', '品番'], ['first_sold_from', 'この日以降に売れ始めた商品']]) if (list(o[k]).length) r[l] = list(o[k]).join('、'); return r; }
 
   function find(o) {
     const key = o.data === 'maker' ? 'maker' : 'own', d = D[key], ok = matcher(d, o), S = new Map(), end = (ms(d.last) - ms(d.base)) / DAY;
@@ -147,7 +156,19 @@ const Engine = (() => {
     return { 条件: { データ: key === 'own' ? '自社商品' : '仕入れ（メーカー）商品', 期間: `全期間（〜${d.last}）`, ...cond(o) }, 件数: `${rows.length}件中 ${Math.min(lim, rows.length)}件（直近1年の個数順）`,
       行: rows.slice(0, lim).map(([j, s]) => { const p = d.products[j]; return { 品番: p.c, 商品名: p.n.normalize('NFKC'), 分類: p.cat, ...(p.m && { メーカー: p.m }), 上代: p.p, 発売からの個数: s.q, 直近1年の個数: s.y, 直近28日の個数: s.m, 最初に売れた日: iso(b0 + s.a * DAY), 最後に売れた日: iso(b0 + s.b * DAY), ...(p.so && { 欠品日: p.so }), ...(p.prev && { 前年版の品番: p.prev.join('・') || 'なし' }) }; }), _: { dims: ['product'], met: 'qty', key, sort: 'find' } };
   }
+  // これからの見込み：去年の同じ時期（これから先の days 日）の個数 × いまの勢い（直近28日 ÷ 去年の同じ28日）。
+  // 去年の28日が20個未満のものは勢いが当てにならないので、対象全体の勢いを使う。勢いは 0.3〜3 倍に収める
+  function forecast(o) {
+    const key = o.data === 'maker' ? 'maker' : 'own', d = D[key], days = Math.min(Math.max(Math.round(+o.days) || 90, 7), 180), dim = ['group', 'category', 'maker', 'format', 'product', 'store'].includes(o.group_by) ? o.group_by : 'category';
+    const f = { ...o, group_by: dim, compare: 'prev_year', metric: 'qty', sort: 'top', _all: 1, by_store: false };
+    const N = query({ ...f, _future: 1, from: add(d.last, 1), to: add(d.last, days) }), R = query({ ...f, _future: 1, from: add(d.last, -27), to: d.last });
+    const id = x => dim === 'product' ? x.品番 + x.分類 : x[LABEL[dim]], now = new Map(R.行.map(x => [id(x), x])), clip = v => Math.min(3, Math.max(.3, v)), pace = R.合計.比較の個数 >= 20 ? clip(R.合計.個数 / R.合計.比較の個数) : 1;
+    let rows = N.行.filter(x => x.比較の個数 > 0).map(x => { const n = now.get(id(x)), a = n ? n.個数 : 0, b = n ? n.比較の個数 : 0, own = b >= 20, k = own ? clip(a / b) : pace; const { 個数, 金額, '構成比%': _1, 比較の個数, 比較の金額, 個数の差, '増減%': _2, ...base } = x; return { ...base, [`去年の同じ${days}日間の個数`]: 比較の個数, 直近28日の個数: a, 去年の同じ28日の個数: b, 勢い倍率: Math.round(k * 100) / 100, 勢いの元: own ? 'この行' : '対象全体', 見込みの個数: Math.round(比較の個数 * k) }; }).sort((a, b) => b.見込みの個数 - a.見込みの個数);
+    const n = rows.length, lim = o._all ? 1e9 : Math.min(+o.limit || 20, 60);
+    return { 条件: { ...N.条件, 期間: `${add(d.last, 1)}〜${add(d.last, days)}（これから${days}日間）`, 比較: `去年の同じ時期 ${shiftY(add(d.last, 1), 1)}〜${shiftY(add(d.last, days), 1)}（手帳・カレンダーは前年版）` }, 注意: '見込み＝去年の同じ時期の個数 × 勢い倍率（直近28日 ÷ 去年の同じ28日）。欠品・値下げ・新商品は考えに入れていない目安',
+      全体: { 去年の同じ時期の個数: N.合計.比較の個数, 直近28日の個数: R.合計.個数, 去年の同じ28日の個数: R.合計.比較の個数, 全体の勢い倍率: Math.round(pace * 100) / 100 }, 件数: `${n}件中 上位${Math.min(lim, n)}件（見込みの多い順）`, 行: rows.slice(0, lim), _: { dims: [dim], met: 'qty', key, sort: 'forecast' } };
+  }
   const catalog = key => { const m = {}; for (const p of D[key].products) (m[p.g] = m[p.g] || new Set()).add(p.cat); return Object.entries(m).map(([g, s]) => { const c = [...s].filter(x => !isEdition(x) || +x.slice(0, 4) >= +D[key].last.slice(0, 4) - 1); return g + ': ' + c.join('、'); }).join('\n'); };
-  return { D, load, setDict, query, find, catalog, shiftY, add, iso, LABEL };
+  return { D, load, setDict, query, find, forecast, catalog, shiftY, add, iso, LABEL };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

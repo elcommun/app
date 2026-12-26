@@ -419,3 +419,11 @@ function watchPanels(){
   document.getElementById('trend-panel')?.addEventListener('toggle',()=>{renderTrendPanel();saveUiState();});
   document.getElementById('split-panel')?.addEventListener('toggle',()=>{renderSplitPanel();saveUiState();});
 }
+// 「AIで分析」：押したときに見ているカテゴリ・期間・店舗を、リンクの # の後ろに付けて引き継ぐ。
+// # に使えるのは英数字とハイフンだけなので、名前は短い番号（aiKey）にする。受け取る側は ai-analysis/page/index.html（同じ aiKey。変えるときは両方そろえる）
+function aiKey(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36);}
+for(const ev of ['pointerdown','focusin','click'])document.addEventListener(ev,e=>{
+  const a=e.target.closest&&e.target.closest('a.ai-link'); if(!a||!UI.app||!UI.app.view)return;
+  const v=UI.app.view(), d=s=>s.replace(/-/g,'');
+  a.href=a.href.split('#')[0]+'#'+[v.data,d(v.from),d(v.to),v.name&&v.kind+aiKey(v.name),v.store&&'s'+aiKey(UI.storeName(v.store))].filter(Boolean).join('-');
+},true);

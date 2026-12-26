@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#2B6CB0">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=4">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=5">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -94,7 +94,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v226</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v227</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -104,7 +104,7 @@
     <button type="button" id="hd-search-clear" aria-label="検索をクリア" title="検索をクリア">×</button>
     <div id="hd-suggest" class="hd-suggest" role="listbox" aria-label="検索の候補"></div>
   </div>
-  <a href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup#maker" target="_blank" rel="noopener" class="hd-btn" aria-label="AIで分析" title="AIで分析（claude.ai が開きます）"><i data-ic="ai"></i><span class="lbl">AIで分析</span></a>
+  <a href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup#maker" target="_blank" rel="noopener" class="hd-btn ai-link" aria-label="AIで分析" title="いま見ている条件でAIに聞く（claude.ai が開きます）"><i data-ic="ai"></i><span class="lbl">AIで分析</span></a>
   <a href="manual.html" target="_blank" class="hd-btn" aria-label="使い方" title="使い方"><i data-ic="book"></i><span class="lbl">使い方</span></a>
   <button class="hd-btn" id="hd-update-btn" onclick="openModal()" aria-label="データ更新" title="データ更新"><i data-ic="upload"></i><span class="lbl">データ更新</span></button>
   <button type="button" class="hd-pos" id="hd-pos" aria-label="メニューバーを下に移動" title="メニューバーを下に移動">↓</button>
@@ -169,7 +169,7 @@
         <button id="catalog-btn" class="btn-block" onclick="openCatalog()" disabled><i data-ic="catalog"></i>カタログPDF</button>
       </div>
       <div class="sb-links">
-        <a class="btn-block btn-ghost" href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup#maker" target="_blank" rel="noopener" style="text-decoration:none"><i data-ic="ai"></i>AIで分析</a>
+        <a class="btn-block btn-ghost ai-link" href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup#maker" target="_blank" rel="noopener" style="text-decoration:none"><i data-ic="ai"></i>AIで分析</a>
         <a class="btn-block btn-ghost" href="manual.html" target="_blank" style="text-decoration:none"><i data-ic="book"></i>使い方</a>
         <button class="btn-block btn-ghost" onclick="openModal()"><i data-ic="upload"></i>データ更新</button>
       </div>
@@ -305,7 +305,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=4"></script>
+<script src="../ranking-ui/ui.js?v=5"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -2974,6 +2974,12 @@ function restoreUiState(){
 
 // ── 棚・伸びている商品・詳細パネルに渡す数字（描くのは ../ranking-ui/ui.js） ──
 UI.app={
+  // 「AIで分析」に引き継ぐ、いま見ている条件（検索中は期間と店舗だけ）
+  view(){
+    const store=document.getElementById('f-store').value, g=currentGroup&&document.getElementById('search-view').style.display==='none'?currentGroup:'';
+    return {data:'maker',from:document.getElementById('f-date-from').value||PRELOADED.date_from,to:document.getElementById('f-date-to').value||PRELOADED.date_to,
+      kind:!g?'':groupMode==='maker'?'m':MACRO_GROUPS.some(m=>m.name===g)?'g':'c',name:g,store:store==='all'?'':store};
+  },
   metric:()=>rankMetric,
   latest:()=>PRELOADED.date_to,
   onView:()=>refreshVisibleTableWidth(),

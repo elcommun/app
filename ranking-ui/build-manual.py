@@ -188,8 +188,10 @@ def build(own):
            '<p style="margin:0 0 8px;font-weight:700">1月始まり手帳は去年より良い？</p><p style="margin:0 0 10px;font-size:13px">答えの文章と、調べた数字の表・グラフが出ます</p>'
            '<div style="display:grid;gap:5px;margin-bottom:12px"><i style="display:block;height:9px;width:88%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:61%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:37%;background:var(--ac-fill);border-radius:2px"></i></div>'
            + row('<span class="m-in" style="flex:1">質問を入れる</span>', '<span class="m-btn">質問する</span>') + '</div>'),
-        steps("右上の<strong>「AIで分析」</strong>を押します（スマホは ☰ の中）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "30秒〜1分半ほどで答えが出ます。続けて質問もできます"),
-        "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごとの特徴", "これから3か月に売れそうな商品"),
+        steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "30秒〜1分半ほどで答えが出ます。続けて質問もできます"),
+        "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごと・価格帯ごとの特徴、新商品の立ち上がり", "これから3か月の見込み、多めに用意したい商品", "SNSのトレンドに合う商品、これからの行事に合う商品、SNSの投稿のネタ"),
+        tip("見ていた条件を引き継ぎます", "アプリで選んでいる<strong>" + ("カテゴリ" if own else "メーカーかカテゴリ") + "・期間・店舗</strong>のまま開きます。条件は上に出て、「条件を外す」で全体に戻せます。検索しているときは、期間と店舗だけを引き継ぎます。"),
+        tip("トレンドの分析", "ネットの記事などに出ている話題を検索してから、販売データと照らし合わせます。SNSの投稿を1件ずつ数えたものではありません。"),
         tip("数字は表で確かめられます", "数字はページが販売データから数えたもので、答えの下の<strong>「調べた数字」</strong>に期間と条件が出ます。理由の説明には、推測が入ることがあります。"),
         note("使う前に", "claude.ai へのログインが必要で、質問すると自分のClaudeの利用枠を使います。在庫数・広告費・アクセス数は入っていないので、聞いても分かりません。"))
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
