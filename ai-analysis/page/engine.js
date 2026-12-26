@@ -168,7 +168,35 @@ const Engine = (() => {
     return { 条件: { ...N.条件, 期間: `${add(d.last, 1)}〜${add(d.last, days)}（これから${days}日間）`, 比較: `去年の同じ時期 ${shiftY(add(d.last, 1), 1)}〜${shiftY(add(d.last, days), 1)}（手帳・カレンダーは前年版）` }, 注意: '見込み＝去年の同じ時期の個数 × 勢い倍率（直近28日 ÷ 去年の同じ28日）。欠品・値下げ・新商品は考えに入れていない目安',
       全体: { 去年の同じ時期の個数: N.合計.比較の個数, 直近28日の個数: R.合計.個数, 去年の同じ28日の個数: R.合計.比較の個数, 全体の勢い倍率: Math.round(pace * 100) / 100 }, 件数: `${n}件中 上位${Math.min(lim, n)}件（見込みの多い順）`, 行: rows.slice(0, lim), _: { dims: [dim], met: 'qty', key, sort: 'forecast' } };
   }
+  // 急に伸びた商品：直近 days 日の個数が、その前の8週間のペースから見込まれる数より大きく上回った商品。
+  // 見込み＝前8週間の1日平均 × days × 分類全体の伸び（季節で分類ごと増えた分を差し引くため）。伸びの大きさは 差 ÷ √見込み で比べる（少ない個数のぶれを拾わない）
+  function spikes(o) {
+    const key = o.data === 'maker' ? 'maker' : 'own', d = D[key], days = Math.min(Math.max(Math.round(+o.days) || 14, 7), 42), to = period(d, { to: o.to }).to, from = add(to, 1 - days), b1 = add(from, -56), b2 = add(from, -1), fresh = add(from, -21);
+    if (b1 < d.base) throw new Error('比べる前の8週間のデータがありません');
+    const f = { ...o, from, to, group_by: 'product', _all: 1, first_sold_from: undefined }, now = query({ ...f, compare: 'prev_year', by_store: true }), base = query({ ...f, from: b1, to: b2, compare: 'prev_year' });
+    const all = { data: key, stores: o.stores, _all: 1, group_by: 'category' }, cn = query({ ...all, from, to }), cb = new Map(query({ ...all, from: b1, to: b2 }).行.map(x => [x.カテゴリ, x.個数])), grow = {}, clip = v => Math.min(4, Math.max(.5, v)), sum = q => q.行.reduce((a, x) => a + x.個数, 0);
+    const tb = [...cb.values()].reduce((a, x) => a + x, 0), tot = tb ? clip(sum(cn) / tb * 56 / days) : 1;
+    for (const x of cn.行) { const b = cb.get(x.カテゴリ) || 0; grow[x.カテゴリ] = b >= 40 ? clip(x.個数 / b * 56 / days) : tot; }
+    const id = x => x.品番 + '\t' + x.分類, bm = new Map(base.行.map(x => [id(x), x])), rows = [];
+    for (const x of now.行) {
+      const B = bm.get(id(x)) || {}, b = B.個数 || 0, isNew = x.最初に売れた日 >= fresh, exp = b / 56 * days * grow[x.分類], z = (x.個数 - exp) / Math.sqrt(exp + 1);
+      if (x.個数 < 8 || x.個数 < exp * 1.8 || z < 2.5 || (isNew && !o.include_new) || /ギフトラッピング|福袋/.test(x.商品名)) continue;
+      // 去年も同じ時期に、その前の8週間のペースの1.8倍以上に増えていれば、毎年の動き（季節）とみて順番を下げる
+      const y = x.比較の個数 || 0, season = y >= 5 && y >= (B.比較の個数 || 0) / 56 * days * 1.8;
+      rows.push({ x, b, exp, z: season ? z / 2 : z, isNew, season });
+    }
+    rows.sort((a, b) => b.z - a.z); const n = rows.length, lim = Math.min(+o.limit || 12, 30), b0 = ms(d.base);
+    const out = rows.slice(0, lim).map(({ x, b, exp, isNew, season }) => {
+      // いつ伸びたか（いちばん多い日）と、1日・1店への偏り（まとめ買いの見分け用）
+      const byDay = {}, js = new Set((d.byCode[x.品番] || []).filter(j => d.products[j].cat === x.分類)), a1 = (ms(from) - b0) / DAY, a2 = (ms(to) - b0) / DAY, ws = list(o.stores).map(kata);
+      const own = key === 'maker' ? new Set(d.products.map((p, j) => p.c === x.品番 && p.cat === x.分類 && p.n.normalize('NFKC') === x.商品名 ? j : -1)) : js;
+      for (let i = 0; i < d.day.length; i++) if (d.day[i] >= a1 && d.day[i] <= a2 && own.has(d.prod[i]) && (!ws.length || ws.some(w => kata(d.stores[d.store[i]]).includes(w)))) byDay[d.day[i]] = (byDay[d.day[i]] || 0) + d.qty[i];
+      const [pd, pq] = Object.entries(byDay).sort((p, q) => q[1] - p[1])[0];
+      return { 品番: x.品番, 商品名: x.商品名, 分類: x.分類, ...(x.メーカー && { メーカー: x.メーカー }), [`直近${days}日の個数`]: x.個数, ふだんの見込み: Math.round(exp * 10) / 10, ...(exp >= 1 && { 何倍か: Math.round(x.個数 / exp * 10) / 10 }), 前の8週間の個数: b, 去年の同じ時期の個数: x.比較の個数 || 0, いちばん売れた日: iso(b0 + pd * DAY), その日の個数: pq, 店舗別の個数: x.店舗別の個数, 去年もこの時期に増えたか: season ? 'はい' : 'いいえ', ...(isNew && { 新商品: 'はい' }), ...(x.欠品日 && { 欠品日: x.欠品日 }) };
+    });
+    return { 条件: { データ: now.条件.データ, 期間: `${from}〜${to}（${days}日間）`, 比較: `${b1}〜${b2}（その前の8週間のペース。分類全体の伸びを差し引く）`, 店舗: now.条件.店舗, ...cond({ ...o, first_sold_from: undefined }) }, 注意: '日付は出荷日（注文はその1〜3日前）。1日に集中しているものは、まとめ買いやセールの影響かもしれない', 件数: `急に伸びた商品 ${n}件のうち${out.length}件（伸びの大きい順）`, 行: out, _: { dims: ['product'], met: 'qty', key, sort: 'spike', days, from, to, z: rows.slice(0, lim).map(r => r.z) } };
+  }
   const catalog = key => { const m = {}; for (const p of D[key].products) (m[p.g] = m[p.g] || new Set()).add(p.cat); return Object.entries(m).map(([g, s]) => { const c = [...s].filter(x => !isEdition(x) || +x.slice(0, 4) >= +D[key].last.slice(0, 4) - 1); return g + ': ' + c.join('、'); }).join('\n'); };
-  return { D, load, setDict, query, find, forecast, catalog, shiftY, add, iso, LABEL };
+  return { D, load, setDict, query, find, forecast, spikes, catalog, shiftY, add, iso, LABEL };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
