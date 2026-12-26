@@ -126,7 +126,7 @@ textarea:focus{border-color:var(--ac);outline:0}
   <h2 class="ask-h">よく使う分析</h2>
   <div class="pre-g" id="pre"></div>
   <main id="log"></main>
-  <p class="lim">質問すると、あなたのClaudeの利用枠を使います。在庫数、広告費、アクセス数、自社商品の原価はこのデータに入っていないため、答えられません。「じっくり調べる」を付けると、よく考えるClaudeを使い、ネットの検索も言葉を変えて最大3回行います。そのぶん時間と利用枠を多く使います。ネットの検索には、商品名と柄やテーマの言葉を使います。店舗名や販売数は使いません。SNSや楽天ROOMの投稿は検索にほとんど出ないので、売れ方の形（楽天だけが先に伸びた、など）からも広まり方を推測します。知っている話題を書いておくと、次からの分析とネットの検索の手がかりに使います。理由の説明には推測が含まれます。数字は「調べた数字」の表で確かめられます。</p>
+  <p class="lim">質問や「理由を調べる」を使うと、Claudeのトークンを使用します。</p>
 
   <div class="box">
     <form id="f" hidden>
@@ -134,7 +134,7 @@ textarea:focus{border-color:var(--ac);outline:0}
       <button id="go" type="submit" disabled>質問する</button>
     </form>
     <div class="opt"><label class="net-c" id="net-l" hidden><input type="checkbox" id="net">ネットの話題も調べて答える</label>
-    <label class="net-c" id="deep-l" hidden><input type="checkbox" id="deep" checked><span>じっくり調べる<small>（時間とClaudeの利用枠を多く使います）</small></span></label></div>
+    <label class="net-c" id="deep-l" hidden><input type="checkbox" id="deep" checked><span>じっくり調べる<small>（トークンを多く使用します）</small></span></label></div>
     <p class="note" id="note">Claudeにつないでいます</p>
   </div>
 </div>
