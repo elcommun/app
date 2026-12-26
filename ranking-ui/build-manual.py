@@ -152,7 +152,7 @@ def build(own):
         mk(row('<span class="m-sw">前年比較</span>', '<span class="m-arr">→</span>', '<span class="m-sw on">前年比較</span>') + '<div style="height:12px"></div>' + table(cmp=True), f'<span class="up">+</span> は増えた、<span class="dn">−</span> は減った。' + ("比べる商品がないときは「-」です" if own else "前年に売れていなかった商品は「NEW」です")),
         "<h3>どの期間と比べるか</h3>",
         ul(f"<strong>1年以内の期間</strong>：1年前の同じ期間{'（前々期は2年前）' if own else ''}<br><span class=cap>例）2026年1月1日〜9月28日 → 2025年1月1日〜9月28日</span>", f"<strong>1年を超える期間</strong>（2年・3年・全期間）：最後の日から1年ずつ区切って、<strong>直近1年</strong>と、その前の1年を比べます。数字の下に「前年比は直近1年」と出ます"),
-        tip("手帳・カレンダーは前年版と比べます", "同じ品番ではなく、<strong>前年版の同じデザイン</strong>の商品と比べます（例：DR-MH-520 は DR-MH-445 と比べます）。前年版がない新しいデザインは「-」です。") if own else "",
+        tip("手帳・カレンダーは前年版と比べます", "同じ品番ではなく、<strong>前年版の同じデザイン</strong>の商品と比べます（例：DR-MH-520 は DR-MH-445 と比べます）。<strong>干支の柄</strong>は、同じシリーズの前年の干支と比べます（例：Minimini Sheep は Minimini Pony と比べます）。前年版がない新しいデザインは「-」です。") if own else "",
         tip("上の数字の増減", f"個数と税抜金額の横の増減は、「前年比較」を入れなくても、いつも出ています。{P}にその{G}で売れた<strong>全商品の合計</strong>と比べています（いまは売れていない商品も含みます）。"))
     # 10
     sec("heatmap", "ヒートマップ", f"<p>「ヒートマップ」を入れると、多く売れた商品ほど{'個数と金額' if own else '個数'}のマスの色が濃くなります。</p>",
