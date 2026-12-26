@@ -27,7 +27,7 @@ const own = () => {
     return { c: code, n: p[0], p: p[1], cat, g: groupOf(cat), f: t === '手帳' ? getDiaryFormat(code) : t === 'カレンダー' ? getCalendarFormat(code, p[0]) : '',
       prev: isYearGroupCat(cat) ? ed[code] || [] : null, so: t ? STOCKOUT[code] || '' : '', tag: CODE_SEARCH_TAGS[code] || '' };
   });
-  return { stores, products, rows, last: Object.keys(PRELOADED.by_store).sort().pop() };
+  return { stores: stores.map(UI.storeName), products, rows, last: Object.keys(PRELOADED.by_store).sort().pop() };
 };
 const maker = () => {
   const names = [], idx = {}, stores = [], rows = [];
@@ -38,7 +38,7 @@ const maker = () => {
     let s = stores.indexOf(st); if (s < 0) s = stores.push(st) - 1;
     rows.push([day, s, idx[pid], q, a]);
   }
-  return { stores, rows, last: PRELOADED.date_to, rates: ALL_MAKERS,
+  return { stores: stores.map(UI.storeName), rows, last: PRELOADED.date_to, rates: ALL_MAKERS,
     products: names.map(p => ({ c: dispCode(p[3]), n: p[1] + (p[2] ? ' ' + p[2] : ''), p: p[4], cat: p[5], g: mg[p[5]] || p[5], m: p[0], prev: null, tag: p[6] || '' })) };
 };
 
