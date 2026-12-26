@@ -44,6 +44,18 @@ EC（楽天・Amazon等）の販売データをExcelでインポートし、カ�
 
 ---
 
+## 販売データAI分析（`ai-analysis/`。2026-12-26 新規）
+
+- 販売データを日本語で質問して調べるページ。**本体は claude.ai のアーティファクト**（https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup 。非公開。だれが見られるかはユーザーが「共有」で決める）。`sample`（ページからClaudeに聞く機能）を使うので、**APIキーも課金も要らず、質問した人のClaudeの利用枠で動く**。GitHub Pages の `ai-analysis/index.html` は、そこを開くための入口だけ
+- 両アプリのヘッダーの「AIで分析」ボタン（スマホは左メニューの中）から開く。仕入れ商品アプリは `#maker` 付き
+- **販売データを取り込んだら（自社・メーカーどちらでも）、毎回このページのデータも更新する**：
+  1. `node ai-analysis/build-data.js <スクラッチパッド>/aidata`（playwright で両アプリを開き、アプリと同じカテゴリ・前年版の対応で書き出す。出力はリポジトリに入れない）
+  2. Artifact ツールで `url` に上のURLを指定して読んでから、`<出力>/index.html` を `files`（`engine.js`・`search-dict.js`・`meta.json`・`own.csv`・`own-products.json`・`maker.csv`・`maker-products.json`）と一緒に公開し直す（`url` を忘れると別のページができる。`capabilities` は渡さなければ今の設定のまま）
+- `page/index.html`＝画面、`page/engine.js`＝数える部分。**計算はすべて `engine.js` がして、Claudeには数えた結果だけを渡す**（Claudeに暗算させない）。期間のずらし方・手帳の前年版の対応は販売アプリと同じ。数え方を変えたら、アプリの画面と `data.js` から別に数えた値の両方と照合する（作成時：アプリと約4.4万件・`data.js` と92件で一致）
+- 在庫数・広告費・アクセス数・自社の原価は入っていない（ページにもそう書いてある）
+
+---
+
 ## バージョン番号（重要）
 
 - ヘッダーの `.hd-sub` 内に `<span>v77</span>` のようなバージョン番号がある（line ~330）

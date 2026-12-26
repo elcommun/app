@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#E85D26">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=3">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=4">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（メーカー側と共通）。ここにはカタログPDFの見た目と、自社アプリの色だけを置く */
 :root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA;--ac-mid:#F4B59A;--ac-fill:#D24B16;--r1:#E85D26;--r2:#888;--r3:#a07040}
@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v421</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v422</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -121,6 +121,7 @@
     <button type="button" id="hd-search-clear" aria-label="検索をクリア" title="検索をクリア">×</button>
     <div id="hd-suggest" class="hd-suggest" role="listbox" aria-label="検索の候補"></div>
   </div>
+  <a href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup" target="_blank" rel="noopener" class="hd-btn" aria-label="AIで分析" title="AIで分析（claude.ai が開きます）"><i data-ic="ai"></i><span class="lbl">AIで分析</span></a>
   <a href="manual.html" target="_blank" class="hd-btn" aria-label="使い方" title="使い方"><i data-ic="book"></i><span class="lbl">使い方</span></a>
   <button class="hd-btn" id="hd-update-btn" aria-label="設定" title="設定"><i data-ic="gear"></i><span class="lbl">設定</span></button>
   <button type="button" class="hd-pos" id="hd-pos" aria-label="メニューバーを下に移動" title="メニューバーを下に移動">↓</button>
@@ -180,6 +181,7 @@
         <button id="pdf-btn" class="btn-block" onclick="openCatalog()" disabled title="手帳・カレンダーを含むすべてのカテゴリをカタログPDFにできます"><i data-ic="catalog"></i>カタログPDF</button>
       </div>
       <div class="sb-links">
+        <a class="btn-block btn-ghost" href="https://claude.ai/artifact/9tfSBdrTHuQwqvmBpvKgup" target="_blank" rel="noopener" style="text-decoration:none"><i data-ic="ai"></i>AIで分析</a>
         <a class="btn-block btn-ghost" href="manual.html" target="_blank" style="text-decoration:none"><i data-ic="book"></i>使い方</a>
         <button class="btn-block btn-ghost" onclick="document.getElementById('hd-update-btn').click()"><i data-ic="gear"></i>設定</button>
       </div>
@@ -314,7 +316,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=3"></script>
+<script src="../ranking-ui/ui.js?v=4"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){

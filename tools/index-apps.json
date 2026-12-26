@@ -3,6 +3,7 @@
     {"id": "sales", "title": "📊 販売データ・ランキング", "apps": [
       {"dir": "ranking", "name": "EC 販売ランキング（自社商品）", "desc": "自社商品の売上ランキング"},
       {"dir": "supplier-ranking", "name": "EC 販売ランキング（メーカー商品）", "desc": "仕入れ（メーカー）商品の売上ランキング"},
+      {"dir": "ai-analysis", "name": "販売データAI分析", "desc": "自社・仕入れの販売データを日本語で質問して調べる（claude.ai で開く）"},
       {"dir": "ec-sales-split", "name": "EC販売データ振り分け（集計App取込用）", "desc": "自社／メーカー変換データを同時生成"},
       {"dir": "ec-category", "name": "ECカテゴリ別販売数"},
       {"dir": "ec-monthly", "name": "EC月次販売データ"}

@@ -183,6 +183,15 @@ def build(own):
             ul("<span class=m-so>1/上</span> 1月上旬に欠品", "<span class=m-so>5/中</span> 5月中旬に欠品", "<span class=m-so>11/下</span> 11月下旬に欠品", "空欄は、欠品の登録がない商品です"))
     foot = lambda b: f'<div class="m-in" style="padding:10px 12px;gap:8px"><span class="m-btn{" w" if b else ""}">Excel</span><span class="m-btn{"" if b else " w"}">カタログPDF</span></div>'
     ck = ("カレンダー", "ステーショナリー") if own else ("APJ", "MDS")
+    sec("ai", "AIで分析する", "<p>知りたいことを日本語で書くと、Claudeが販売データを調べて答えます。</p>",
+        mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:420px">'
+           '<p style="margin:0 0 8px;font-weight:700">1月始まり手帳は去年より良い？</p><p style="margin:0 0 10px;font-size:13px">答えの文章と、調べた数字の表・グラフが出ます</p>'
+           '<div style="display:grid;gap:5px;margin-bottom:12px"><i style="display:block;height:9px;width:88%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:61%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:37%;background:var(--ac-fill);border-radius:2px"></i></div>'
+           + row('<span class="m-in" style="flex:1">質問を入れる</span>', '<span class="m-btn">質問する</span>') + '</div>'),
+        steps("右上の<strong>「AIで分析」</strong>を押します（スマホは ☰ の中）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "30秒〜1分半ほどで答えが出ます。続けて質問もできます"),
+        "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごとの特徴", "これから3か月に売れそうな商品"),
+        tip("数字は表で確かめられます", "数字はページが販売データから数えたもので、答えの下の<strong>「調べた数字」</strong>に期間と条件が出ます。理由の説明には、推測が入ることがあります。"),
+        note("使う前に", "claude.ai へのログインが必要で、質問すると自分のClaudeの利用枠を使います。在庫数・広告費・アクセス数は入っていないので、聞いても分かりません。"))
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
         steps(f"左のメニューで、書き出したい{'カテゴリ' if own else 'メーカーやカテゴリ'}に<strong>チェック</strong>を入れます（いくつでも選べます）", "左のメニューの下にある<strong>「Excel」</strong>を押します", "ファイルがダウンロードされます"),
         "<h3>ファイルの中身</h3>", ul("カテゴリごとにシートが分かれます", "左に<strong>目録</strong>（品番順）、右に<strong>ランキング</strong>（個数順）が並びます") if own else ul("メーカー別のときはメーカーとカテゴリごと、カテゴリ別のときはカテゴリごとに、シートが分かれます", "ランキング順に並び、上位3点に色が付きます", "開いてすぐ、並べ替えと絞り込みができます"),
