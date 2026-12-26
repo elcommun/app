@@ -46,7 +46,7 @@ svg.bars .v{fill:var(--ink);font-weight:600}
 .hot .x{font-size:22px;font-weight:700;color:var(--up);text-align:right;line-height:1.2;white-space:nowrap}.hot .x small{font-weight:400}
 .sns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px;align-items:center}.sns a{color:var(--ai);min-height:36px;display:inline-flex;align-items:center}.sns span{color:var(--sub);font-size:13.5px}.sns p{margin:0;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0 16px}.sns button{border:1px solid var(--line);background:none;border-radius:8px;min-height:34px;padding:2px 12px;font-size:13.5px;margin:4px 0}.sns [aria-pressed=true]{border-color:var(--ai);color:var(--ai);background:var(--ai-soft);font-weight:600}.sns{gap:0 8px}
 .ai-b{border:0;border-radius:8px;height:44px;padding:0 18px;background:var(--ai);color:#fff;font-size:14.5px;font-weight:700;white-space:nowrap}.ai-b.sub{background:var(--ai-soft);color:var(--ai)}.ai-b:disabled{opacity:.45;cursor:default}
-.clue,.memo{grid-column:1/-1;margin:6px 0 0;font-size:14px;line-height:1.65}.clue{background:var(--ai-soft);border-radius:8px;padding:9px 14px}.hot .clue b{display:inline}.memo p{margin:0 0 4px}.memo button{border:0;background:none;color:var(--ai);font-size:13.5px;padding:0;min-height:34px;text-decoration:underline}.memo form{display:flex;gap:8px;flex-wrap:wrap}.memo input{flex:1 1 16em;border:1.5px solid var(--was);border-radius:8px;height:44px;padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:inherit}.memo form button{border:1px solid var(--line);border-radius:8px;height:44px;padding:0 16px;text-decoration:none;font-weight:600}
+.clue,.memo{grid-column:1/-1;margin:6px 0 0;font-size:14px;line-height:1.65}.clue{background:var(--ai-soft);border-radius:8px;padding:9px 14px}.hot .clue b{display:inline}.memo p{margin:0 0 4px;overflow-wrap:anywhere}.memo a{color:var(--ai)}.memo button{border:0;background:none;color:var(--ai);font-size:13.5px;padding:0;min-height:34px;text-decoration:underline}.memo form{display:flex;gap:8px;flex-wrap:wrap}.memo input{flex:1 1 16em;border:1.5px solid var(--was);border-radius:8px;height:44px;padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:inherit}.memo form button{border:1px solid var(--line);border-radius:8px;height:44px;padding:0 16px;text-decoration:none;font-weight:600}
 .hot-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 0 18px;border-top:1px solid var(--line)}.hot-f label{display:inline-flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
 .src{font-size:14px;margin:18px 0 0}.src b{display:block}.src ul{margin:4px 0 0;padding-left:1.3em}.src a{color:var(--ai);overflow-wrap:anywhere}
 .opt{display:flex;flex-wrap:wrap;gap:0 24px}.opt small{font-size:13px;color:var(--sub)}
@@ -283,13 +283,16 @@ const signOf = t => { const x = t.items[0]; if (!t.sign) t.sign = Engine.signs({
 const near = t => signOf(t).行.filter(s => s.終わった日 >= Engine.add(t.r._.from, -7));
 // ── 知っている話題（社内のメモ）。楽天ROOMなどの投稿はネット検索に出ないので、人が知っていることを書きとめ、次からの分析に使う ──
 let store = null, notes = []; const spots = new Map(), notesOf = k => notes.filter(n => n.key === k);
+// メモの中の @アカウント名。検索では、その人のほかの公開アカウント（楽天ROOM・YouTubeなど）までたどる手がかりにする
+const accounts = t => [...String(t).matchAll(/[@＠]([A-Za-z0-9._]{3,30})/g)].map(m => m[1].replace(/\.+$/, ''));
+function linked(p, t) { String(t).split(/([@＠][A-Za-z0-9._]{3,30})/).forEach(x => { const a = accounts(x)[0]; if (!a) return p.append(x); const l = el('a', '', x); l.href = 'https://www.instagram.com/' + encodeURIComponent(a) + '/'; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.title = 'Instagramで開く'; p.append(l); }); return p; }
 function drawNotes() {
   for (const [box, key] of spots) { if (!box.isConnected && box.dataset.on) { spots.delete(box); continue; } box.dataset.on = 1;
-    box.replaceChildren(...notesOf(key).map(n => { const p = el('p', '', `${n.at ? jd(n.at) + 'のメモ：' : ''}${n.text}`), x = el('button', '', '消す'); x.type = 'button'; x.onclick = async () => { if (x.textContent === '消す') { x.textContent = '本当に消す'; return; } x.disabled = true; try { await store.collection('buzz').doc(n.id).delete(); } catch { x.disabled = false; x.textContent = '消せませんでした'; } }; if (store) p.append(' ', x); return p; })); }
+    box.replaceChildren(...notesOf(key).map(n => { const p = linked(el('p', '', n.at ? jd(n.at) + 'のメモ：' : ''), n.text), x = el('button', '', '消す'); x.type = 'button'; x.onclick = async () => { if (x.textContent === '消す') { x.textContent = '本当に消す'; return; } x.disabled = true; try { await store.collection('buzz').doc(n.id).delete(); } catch { x.disabled = false; x.textContent = '消せませんでした'; } }; if (store) p.append(' ', x); return p; })); }
 }
 function noteBox(key, name) {
   const w = el('div', 'memo'), list = el('div'), add = el('button', '', '知っている話題を書く'); add.type = 'button'; spots.set(list, key); w.append(list);
-  add.onclick = () => { const f = el('form'), i = el('input'), s = el('button', '', '残す'); i.type = 'text'; i.maxLength = 400; i.placeholder = '例：12月8日ごろ、楽天ROOMで○○さんが紹介'; i.setAttribute('aria-label', `${name}について知っている話題`); s.type = 'submit'; f.append(i, s); add.replaceWith(f); i.focus();
+  add.onclick = () => { const f = el('form'), i = el('input'), s = el('button', '', '残す'); i.type = 'text'; i.maxLength = 400; i.placeholder = '例：12月8日ごろ、Instagramで @アカウント名 が紹介'; i.setAttribute('aria-label', `${name}について知っている話題`); s.type = 'submit'; f.append(i, s); add.replaceWith(f); i.focus();
     f.onsubmit = async e => { e.preventDefault(); const text = i.value.trim(); if (!text) return i.focus(); s.disabled = true; const n = new Date(), at = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; try { await store.collection('buzz').add({ key, name, text, at }); f.replaceWith(add); } catch { s.disabled = false; s.textContent = '残せませんでした。もう一度押す'; } }; };
   if (store) w.append(add); return w;
 }
@@ -326,7 +329,8 @@ const VERDICT = `書き方：
 function buzzRounds(t) {
   const k = keysOf(t), x = t.items.reduce((a, b) => b.その日の個数 > a.その日の個数 ? b : a), d = x.いちばん売れた日, when = `${+d.slice(0, 4)}年${+d.slice(5, 7)}月`, mk = t.key === 'maker' && k.maker ? `。メーカー・ブランド：${k.maker}` : '', q = l => l.map(w => `「${w}」`).join(' ');
   const who = `シリーズ・商品：${k.main[0]}（${k.kind || t.cat}${mk}）`, br = k.brand.length ? k.brand : k.main;
-  const known = notesOf(k.main[0]).map(n => n.text).join('／'), hint = known ? `\n社内で分かっていること（検索の手がかりにする）：${known}` : '';
+  const known = notesOf(k.main[0]).map(n => n.text).join('／'), who1 = [...new Set(accounts(known))], who2 = [...new Set(notes.flatMap(n => accounts(n.text)))].filter(a => !who1.includes(a)).slice(0, 6),
+    hint = (known ? `\n社内で分かっていること（検索の手がかりにする）：${known}` : '') + (who1.length ? `\n紹介した人のアカウント名：${who1.join('、')}。まずこの名前だけで検索し、プロフィールに同じ名前が書かれた本人のほかの公開アカウント（楽天ROOM、YouTube、TikTok、X、ブログ）を探して、そこでこの商品や特徴の言葉が出てこないかを調べる。名前が似ているだけの別人は使わない。本人の私生活のことは調べない` : '') + (who2.length ? `\n前にうちの商品を紹介したことがある人のアカウント名：${who2.join('、')}。時間があれば、この人たちも紹介していないかを見る` : '');
   return [
 `次の商品が、${when}ごろ（その前後の数か月も含む）にネットで紹介されたり話題になったりしていないかを調べてください。
 ${who}${hint}
