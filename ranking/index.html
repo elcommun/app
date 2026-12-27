@@ -14,6 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
 <link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
+<link rel="stylesheet" href="../ranking-ui/sheet.css?v=1">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（メーカー側と共通）。ここにはカタログPDFの見た目と、自社アプリの色だけを置く */
 :root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA;--ac-mid:#F4B59A;--ac-fill:#D24B16;--r1:#E85D26;--r2:#888;--r3:#a07040}
@@ -111,7 +112,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v427</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v428</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -317,6 +318,7 @@
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
 <script src="../ranking-ui/ui.js?v=8"></script>
+<script src="../ranking-ui/sheet.js?v=1"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -1551,16 +1553,18 @@ function fitCatalogZoom(){
   const cont=document.getElementById('catalog-print'); if(!cont)return;
   cont.style.zoom='';
   if(!document.getElementById('catalog-modal').classList.contains('open'))return;
-  const pg=cont.querySelector('.cat-page'), sc=cont.parentElement; if(!pg||!sc)return;
+  const pg=cont.querySelector('.cat-page,.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
   const cs=getComputedStyle(sc), avail=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), w=pg.offsetWidth;
   if(w>avail&&avail>0)cont.style.zoom=(avail/w).toFixed(4);
 }
 window.addEventListener('resize',()=>{if(document.getElementById('catalog-modal').classList.contains('open'))fitCatalogZoom();});
 // カタログのプレビューを開く（ブロックを2カラムのA4横ページに分配し、画像の読み込みを待ってから印刷できるようにする）
 let CAT_LOAD_SEQ=0;
-function showCatalog(blocks){
+// render を渡すと、ブロックの分配の代わりに render(入れ物) でページを作る（検索結果のカタログ＝../ranking-ui/sheet.js）
+function showCatalog(blocks,render){
   const {dateFrom,dateTo}=getFilterPeriod();
   document.getElementById('catalog-period').textContent=catalogPeriodStr();
+  SHEET.bar(document.querySelector('.cat-tb-r'),!!render,'品番');
   document.getElementById('catalog-modal').classList.add('open');
   document.body.classList.add('catalog-open');
   const cont=document.getElementById('catalog-print');
@@ -1571,7 +1575,7 @@ function showCatalog(blocks){
   // モーダルを開いてレイアウトを確定させてから、列の高さを実測してページ分配する
   setTimeout(()=>{
     if(seq!==CAT_LOAD_SEQ)return;
-    paginateCatalog(blocks,cont);
+    if(render)render(cont); else paginateCatalog(blocks,cont);
     fitCatalogZoom();
     waitCatalogImages(seq);
   },30);
@@ -1621,10 +1625,19 @@ function openSearchCatalog(){
   const diaryKey=cat=>{const m=cat.match(/(\d{4})年\s*(\d{1,2})月始まり/);return m?(+m[1])*100+(+m[2]):-1;};
   const cl=Object.entries(byCat).map(([cat,arr])=>({cat,items:catalogRank(arr),diary:getCatType(cat)==='手帳'}))
     .sort((a,b)=>(a.diary-b.diary)||(a.diary?(diaryKey(b.cat)-diaryKey(a.cat)||qtyOf(b)-qtyOf(a)):qtyOf(b)-qtyOf(a)));
-  const all=cl.flatMap(c=>c.items);
-  const blocks=[{type:'sec',html:catalogSecHdr('🔍','検索結果「'+S.q+'」',all.length,all.reduce((s,i)=>s+i.qty,0),all.reduce((s,i)=>s+i.amount,0))}];
-  for(const c of cl)blocks.push(...catalogCatBlocks(c.cat,c.items,cl.length>1));   // 通常のカタログと同じ形（カテゴリごとに品番順＋売上ランキング表）
-  showCatalog(blocks);
+  const cols=13;
+  // 手帳・カレンダーはカテゴリの中を分けず、種類（B6マンスリーなど）を名前の下に書く。ほかは、1行に収まらない大きいカテゴリだけシリーズに分ける
+  const cats=cl.map(({cat,items})=>{
+    const type=getCatType(cat), sum=k=>items.reduce((s,i)=>s+i[k],0);
+    const card=(it,name,v)=>({code:it.code,name,v,price:it.price,qty:it.qty,amount:it.amount,rank:it.rank,so:type?STOCKOUT[it.code]:'',img:UI.app.brief(it.code).img});
+    const series=type?[{label:'',items:items.map(it=>{const f=type==='手帳'?getDiaryFormat(it.code):getCalendarFormat(it.code,it.name);return card(it,splitProdName(it.name,f).main,f==='その他'?'':f);})}]
+      :items.length<=cols?[{label:'',items:items.map(it=>card(it,it.name))}]
+      :catalogSeriesOf(items).map((sr,i,a)=>({label:a.length>1?sr.label:'',items:sr.items.map(it=>card(it,a.length>1?it.cardName||it.name:it.name))}));
+    return {name:cat,tail:type==='手帳',n:items.length,qty:sum('qty'),amount:sum('amount'),series};
+  });
+  const tot=k=>cats.reduce((s,c)=>s+c[k],0), str=document.getElementById('f-store').value;
+  SHEET.open({q:S.q,sub:[catalogPeriodStr(),str==='all'?'すべての店舗':UI.storeName(str)],n:tot('n'),qty:tot('qty'),amount:tot('amount'),metric:'qty',cols,maxH:88,extra:[],so:cats.some(c=>c.series.some(s=>s.items.some(i=>i.so))),cmp:(a,b)=>codeCompare(a.code,b.code),cats},
+    render=>showCatalog(null,render));
 }
 function closeCatalog(){
   CAT_LOAD_SEQ++;

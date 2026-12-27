@@ -1,0 +1,71 @@
+/* 検索結果のカタログPDF（自社 ranking・メーカー supplier-ranking 共通。描くのは sheet.js）。
+   A4横1枚に多くの商品を、枠線や帯を使わず「画像・棚の線・数字」だけで読めるように並べる。カテゴリ・メーカーのカタログ（cat-／cg-）には影響しない */
+.sh-page{width:297mm;height:210mm;padding:8mm;box-sizing:border-box;margin:0 auto 16px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.2);overflow:hidden;display:flex;flex-direction:column;
+  font-family:'Hanken Grotesk','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Meiryo',sans-serif;font-size:8px;line-height:1.3;color:#22272a;font-variant-numeric:tabular-nums;text-align:left;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;--ink2:#5b656b;--ink3:#87919a;--line:#d5dbdf}
+.sh-page *{box-sizing:border-box}
+/* 1ページ目の表題と、2ページ目からの細い見出し */
+.sh-top{flex:0 0 auto;display:flex;align-items:flex-end;gap:26px;padding-bottom:9px;border-bottom:1.5px solid #22272a}
+.sh-t{flex:1 1 auto;min-width:0}
+.sh-t small{display:block;font-size:9px;color:var(--ink2)}
+.sh-t b{display:block;font-size:25px;font-weight:700;line-height:1.2;letter-spacing:.01em;overflow-wrap:anywhere}
+.sh-k{flex:0 0 auto;font-size:8.5px;color:var(--ink2);line-height:1.3}
+.sh-k b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2;color:#22272a}
+.sh-k b i{font-style:normal;font-size:10px;font-weight:600;letter-spacing:0;margin-left:1px}
+.sh-run{flex:0 0 auto;display:flex;justify-content:space-between;font-size:8.5px;color:var(--ink2);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.sh-run b{color:#22272a;font-weight:700}
+.sh-body{flex:1 1 auto;min-height:0;overflow:hidden}
+.sh-foot{flex:0 0 auto;display:flex;justify-content:space-between;font-size:7.5px;color:var(--ink3);padding-top:8px}
+/* カテゴリが2つ以上あるときの、内訳と載っているページ */
+.sh-idx{display:grid;grid-auto-flow:column;gap:0 24px;padding:8px 0 0}
+.sh-ix{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 17px;gap:5px;align-items:center;height:14px;font-size:8.5px;white-space:nowrap}
+.sh-ix span:first-child{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.sh-ix u{display:block;height:4px;background:#edf0f2;text-decoration:none}
+.sh-ix u i{display:block;height:4px;background:var(--ac)}
+.sh-ix em{font-style:normal;text-align:right;min-width:38px}
+.sh-ix q{quotes:none;color:var(--ink3);text-align:right}
+/* 行＝カテゴリのまとまり（.sh-c）を横に並べたもの。下端（商品の文字の下）でそろえる */
+.sh-row{display:flex;align-items:flex-end;padding-top:var(--rg,11px)}
+.sh-row:first-child{padding-top:11px}
+.sh-c,.sh-s{flex:0 0 auto}
+.sh-in{display:flex;align-items:flex-end}
+.sh-ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding-bottom:3px;border-bottom:1.5px solid var(--ac);margin-bottom:7px;font-size:8.5px;color:var(--ink2);line-height:1.25}
+.sh-ch b{font-size:12.5px;font-weight:700;color:#22272a;overflow-wrap:anywhere}
+.sh-ch.sm b{font-size:10px}
+.sh-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;padding-bottom:2px;border-bottom:1px solid var(--line);margin-bottom:6px;color:var(--ink3);line-height:1.25}
+.sh-sh b{font-size:9.5px;font-weight:700;color:#3c4549;overflow-wrap:anywhere}
+/* 商品1点。画像の下の線（棚）が、そのまま販売数の棒になる */
+.sh-p{flex:0 0 auto;min-height:var(--ph,0)}
+.sh-im{display:flex;align-items:flex-end;justify-content:center;height:var(--ih)}
+.sh-im img{display:block}
+.sh-no{display:flex;align-items:center;justify-content:center;width:70%;height:34px;color:#a5aeb4;font-size:7px;background:#f4f6f7}
+.sh-bar{height:3px;background:#e6eaec;margin-top:3px}
+.sh-bar i{display:block;height:3px;background:var(--ac)}
+.sh-bar.one i{background:#c3cbd0}
+.sh-q{display:flex;align-items:center;gap:4px;height:17px;margin-top:2px;white-space:nowrap}
+.sh-q b{font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+.sh-q b small{font-size:8px;font-weight:600;margin-left:.5px;letter-spacing:0}
+.sh-q em{font-style:normal;font-size:7.5px;color:var(--ink2);margin-left:auto}
+.sh-q.tt{gap:2px}
+.sh-q.tt em{font-size:6.6px;letter-spacing:-.02em}
+.sh-q.t2 b{font-size:11px;letter-spacing:-.03em}
+.sh-q.t2 em{font-size:6px;letter-spacing:-.03em}
+.sh-q.am b{font-size:11px}.sh-q.am.tt b{font-size:10px;letter-spacing:-.03em}.sh-q.am.t2 b{font-size:9px}
+.sh-r{flex:0 0 auto;min-width:13px;height:13px;line-height:13px;text-align:center;font-size:8.5px;font-weight:600;color:var(--ink3)}
+.sh-r.r1,.sh-r.r2,.sh-r.r3{border-radius:50%;color:#fff;font-weight:700;background:var(--ac)}
+.sh-r.r2{background:#888}.sh-r.r3{background:#a07040}
+.sh-tx{min-height:var(--th,0)}
+.sh-n{font-size:8.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.sh-v,.sh-cd,.sh-so{font-size:7.5px;line-height:1.3;color:var(--ink2);overflow-wrap:anywhere}
+.sh-v,.sh-cd{display:flex;justify-content:space-between;gap:3px}
+.sh-cd{margin-top:1px;letter-spacing:-.015em}
+.sh-v span+span,.sh-cd span+span{flex:0 0 auto}
+.sh-so{color:#c0392b;font-weight:700;height:10px}
+/* プレビューの上の帯に出す、並び順の切り替え */
+.sh-ord{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:5px;overflow:hidden}
+.sh-ord button{border:0;background:none;color:#fff;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+.sh-ord button.on{background:#fff;color:#22272a;font-weight:700}
+@media print{
+  .sh-page{width:281mm;height:193.5mm;padding:0;margin:0;box-shadow:none;break-after:page;break-inside:avoid}
+  .sh-page:last-child{break-after:auto}
+}
