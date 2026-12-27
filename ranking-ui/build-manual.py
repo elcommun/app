@@ -138,12 +138,13 @@ def build(own):
         "<p>スマホでは、画像を押したまま指を下にずらしても大きく出ます。</p>",
         "" if own else "<h3>列の幅を変える</h3><p>メーカー・商品番号・商品名の見出しの右端を引っ張ると、幅が変わります。右端を2回押すと元に戻ります。</p>")
     # 8
-    dt = f'''<div class="m-dt"><div style="display:flex;gap:14px;align-items:flex-end">{im(rows[0][0], 96)}<div><strong style="font-size:15px">{rows[0][2]}</strong><br><span class="cap">{CD} {rows[0][1]}</span></div></div>
+    dt = f'''<div class="m-dt"><div style="display:flex;gap:14px;align-items:flex-end">{im(rows[0][0], 96)}<div><strong style="font-size:15px">{rows[0][2]}</strong><br><span class="cap">{CD} {rows[0][1]}</span><br><span style="font-size:13px;color:var(--ac-ink)">{" › ".join(f"<u>{c}</u>" for c in (("手帳", "1月始まり") if own else ("ファブリック", "クッションカバー")))}</span></div></div>
 <div class="m-kpi" style="margin-top:10px">{"".join(f'<span class="cap">{a}<b style="color:var(--ink)">{b}</b></span>' for a, b in [("個数", f"{rows[0][4]}個"), ("金額", rows[0][5]), (PR, rows[0][3])])}</div>
 <h4>月ごとの販売数</h4>{chart(ac, 264, 84, (20, 16, 24, 12, 22, 8, 30, 18, 40, 52, 86, 74), (14, 26, 20, 22, 26, 30, 26, 20, 34, 60, 70, 66), months=[str(i) for i in range(1, 13)]).replace('font-size="12"', 'font-size="9"')}
 <h4>店舗別の個数</h4><div class="m-st">''' + "".join(f'<span>{s}</span><i style="width:{w}%;background:{c}"></i><strong>{q}</strong>' for (s, c), w, q in zip(STORES[:3], (100, 24, 9), ("131個", "29個", "8個"))) + "</div></div>"
     sec("detail", "商品の詳しい画面", "<p><strong>商品名</strong>か、棚の商品を押すと、右側に開きます。</p>",
         mk(f'<div class="m-two">{dt}' + ul("選んだ期間の個数と金額", "月ごとの販売数（最近12か月・全店舗）。灰色は1年前です" + ("。手帳とカレンダーは、<strong>前年版の同じデザイン</strong>と比べます" if own else ""), "店舗別の個数", "最初に売れた日と、最後に売れた日", "長期欠品（60日以上売れていない期間）", *([] if own else ["楽天市場の商品ページへのリンク"])) + "</div>"),
+        "<h3>同じカテゴリの商品を見る</h3>", "<p>" + ("商品名の下の<strong>カテゴリ</strong>" if own else "商品名の下の<strong>メーカー</strong>か<strong>カテゴリ</strong>") + "を押すと、詳しい画面が閉じて、そのランキングが開きます。</p>",
         "<h3>前後の商品に移る・閉じる</h3>", ul("右上の <strong>‹</strong> <strong>›</strong>、またはキーボードの <kbd>←</kbd> <kbd>→</kbd> で、前後の商品に移ります", "右上の <strong>×</strong>、外側を押す、<kbd>Esc</kbd> のどれかで閉じます"),
         "" if own else "<h3>楽天のページを開く</h3><p>表の<strong>商品番号</strong>を押しても、楽天市場の商品ページが開きます。</p>",
         note("長期欠品について", "欠品の記録ではなく、販売データで売れていない日が続いた期間から出しています。あまり売れない商品の自然な空きも入ります。最後に売れた日より後は、販売終了と区別がつかないので出しません。"))

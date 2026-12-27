@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#E85D26">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=7">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（メーカー側と共通）。ここにはカタログPDFの見た目と、自社アプリの色だけを置く */
 :root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA;--ac-mid:#F4B59A;--ac-fill:#D24B16;--r1:#E85D26;--r2:#888;--r3:#a07040}
@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v426</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v427</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -316,7 +316,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=7"></script>
+<script src="../ranking-ui/ui.js?v=8"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -4319,6 +4319,17 @@ UI.app={
     const fmt=/^CAL-/.test(code)?getCalendarFormat(code,p[0]):getDiaryFormat(code);
     return {name:UI.disp(p[0]),short:UI.disp(dc?splitProdName(p[0],fmt).main:p[0]),img:d?{thumb:`thumbs/${k}.jpg`,full:`images/${k}.jpg`,w:d[0],h:d[1]}:null};
   },
+  // 左メニューと同じ道順（手帳 › 1月始まり › 2027年…／インテリア › ポスター）
+  catPath(cat){
+    const g=CAT_GROUPS.find(g=>g.match(cat)), s=g&&g.subs.find(s=>s.match(cat)), m=!g&&MACRO_GROUPS.find(m=>m.cats.includes(cat));
+    return [g&&[g.name,g.name],s&&[g.name+':'+s.name,s.name],m&&[m.name,m.name],[cat,cat]].filter(Boolean).map(([key,name])=>({kind:'c',key,name}));
+  },
+  // 詳細パネルのカテゴリのリンク: 左メニューの上の階層を開いてから、そのカテゴリを表示する
+  goTo(kind,key){
+    const up=key.includes(':')?[{key:key.split(':')[0]}]:this.catPath(key).slice(0,-1);
+    for(const {key:k}of up)(k.includes(':')?expandedSubs:CAT_GROUPS.some(g=>g.name===k)?expandedGroups:expandedMacros).add(k);
+    showCategory(key); renderSidebar();
+  },
   detail(code){
     const p=DATA.products[code]; if(!p)return null;
     const {dateFrom,dateTo}=getFilterPeriod(), str=document.getElementById('f-store').value, la=window._periodLatest;
@@ -4337,7 +4348,7 @@ UI.app={
     const pts=pk.map((_,i)=>pc.reduce((s,c)=>s+mon(c,pk)[i],0));
     const b=this.brief(code), dc=getCatType(cat), sp=dc?splitProdName(p[0],dc==='手帳'?getDiaryFormat(code):getCalendarFormat(code,p[0])):{main:p[0],prefix:''};
     const f=d=>d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
-    return {name:UI.disp(sp.main),sub:UI.disp(sp.prefix),meta:['品番 '+x(code),x(cat),p[2]?'楽天の管理番号 '+x(p[2]):''],stockout:dc?STOCKOUT[code]:'',
+    return {name:UI.disp(sp.main),sub:UI.disp(sp.prefix),meta:['品番 '+x(code),cat?UI.crumb(this.catPath(cat)):'',p[2]?'楽天の管理番号 '+x(p[2]):''],stockout:dc?STOCKOUT[code]:'',
       qty,amount,price:p[1],priceLabel:'上代',keys,cur:mon(code,keys),prev:pts.some(v=>v)?{label,points:pts}:null,
       stores:Object.entries(st).map(([store,v])=>({store,qty:v[0],amount:v[1]})).filter(r=>r.qty).sort((a,b)=>b.qty-a.qty),
       period:f(dateFrom)+'〜'+f(dateTo),history:x(getSalePeriodText(code))+outageHtml(code),img:b.img};
