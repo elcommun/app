@@ -1,15 +1,16 @@
-/* 検索結果のカタログPDF（自社 ranking・メーカー supplier-ranking 共通。見た目は sheet.css）。
-   商品は見出しごとに売れた順（または品番順）で1回だけ載せ、順位・画像・販売数・品番をまとめて読めるようにする。
-   小さいカテゴリは同じ行に並べ、行の高さはその行の画像に合わせる（空白を減らして1枚の情報量を保つ）。
+/* カタログPDF（自社 ranking・メーカー supplier-ranking 共通。検索結果・カテゴリ・メーカー・手帳のすべて。見た目は sheet.css）。
+   標準は「品番順の一覧＋売れ筋TOP10」（見出しごとに、上に細い売れ筋の帯、下に品番順の商品。各商品にも順位が付く）。プレビューの上で「売れた順」だけの並びにも切り替えられる。
+   小さい見出しは同じ行に並べ、行の高さはその行の画像に合わせる（空白を減らして1枚の情報量を多くする）。
 
    SHEET.open(model, show)
-     model = {q, sub:[期間, 店舗…], n, qty, amount, metric:'qty'|'amount', cols:1行の商品数の標準, maxH:縦長の画像の高さの上限, extra:['amount']（個数の横に金額も出す）, so:欠品の行を出すか, cmp(a,b)=品番順,
-              cats:[{name, n, qty, amount, tail:後ろにまとめるか（手帳）, series:[{label, items:[{code,name,v,maker,price,qty,amount,rank,so,img:{thumb,full,w,h}}]}]}]}
+     model = {sub:[期間, 店舗…], metric:'qty'|'amount', cols:1行の商品数の標準, maxH:縦長の画像の高さの上限, extra:['amount']（個数の横に金額も出す）, cmp(a,b)=品番順, sections:[…]}
+     section（新しいページから始まる1まとまり）= {kind:'検索結果'|'カテゴリ'|'メーカー', title, cats:[…]}
+     cat = {name, tail:後ろにまとめるか（手帳）, series:[{label, items:[{code,name,v,maker,price,qty,amount,rank,so:欠品,img:{thumb,full,w,h}}]}]}
      show(render) = アプリのプレビューを開き、render(入れ物) でページを作らせる関数 */
 const SHEET=(()=>{
-  const GAP=9, ROWW=281/25.4*96, KEY='ec_sheet_order_v1';
-  let order='rank', cur=null;
-  try{if(localStorage.getItem(KEY)==='code')order='code';}catch(e){}
+  const GAP=8, ROWW=281/25.4*96, KEY='ec_sheet_order_v2', TOP=10;
+  let order='code', cur=null;
+  try{if(localStorage.getItem(KEY)==='rank')order='rank';}catch(e){}
   const num=v=>Math.round(v).toLocaleString();
   const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;};
 
@@ -20,7 +21,7 @@ const SHEET=(()=>{
   // 右側が空くときは、後ろにある小さい見出しのうち、そこに丸ごと入るものを先に置いて埋める（tail の違うもの＝手帳の前後は入れ替えない）
   function layout(m,cols){
     const rows=[]; let row=null, left=0;
-    const next=()=>{row=[];rows.push(row);left=cols;};
+    const next=()=>{if(row&&!row.length)return;row=[];rows.push(row);left=cols;};   // 空の行は作らない
     const take=(list,size,ok)=>{   // 次に置くもの。先頭が入ればそれ、入らなければ残りに一番ぴったり入るもの
       if(left<cols&&size(list[0])>left){let k=-1;list.forEach((c,n)=>{if(size(c)<=left&&ok(c,list[0])&&(k<0||size(c)>size(list[k])))k=n;});if(k>0)return list.splice(k,1)[0];}
       return list.shift();
@@ -37,7 +38,7 @@ const SHEET=(()=>{
         for(let i=0;i<list.length;){
           if(!left)next();
           const part=list.slice(i,i+left);
-          row.push({c,s,items:part,catHead:head,serHead:!!s.label&&i===0}); head=false;
+          row.push({c,s,items:part,catHead:head,serHead:!!s.label&&i===0,top:i===0&&order==='code'&&list.length>cols}); head=false;
           i+=part.length; left-=part.length;
         }
       }
@@ -47,18 +48,25 @@ const SHEET=(()=>{
   // 画像の大きさ。幅いっぱいを基本に、縦長は高さの上限で止める
   const fit=(im,w,maxH)=>{const r=im.w&&im.h?im.h/im.w:1.4, k=Math.min(w,maxH/r);return {w:Math.round(k),h:Math.round(k*r)};};
   // 商品番号は、長いものだけ字を少し小さくして1行に収める（それでも入らないほど長いものは折り返す）
-  const codeHtml=(c,w)=>{const z=Math.max(6.3,Math.min(7.5,w/(String(c).length*.6)));return `<span${z<7.5?` style="font-size:${z.toFixed(1)}px"`:''}>${x(c)}</span>`;};
+  const codeHtml=(c,w)=>{const n=[...String(c)].reduce((s,h)=>s+(/[MWmw]/.test(h)?.84:/[A-Z]/.test(h)?.66:.54),0), z=Math.max(6.3,Math.min(7.5,w/n));return `<span style="${z<7.5?`font-size:${z.toFixed(1)}px;`:''}${n*z<=w+1?'white-space:nowrap':''}">${x(c)}</span>`;};
+  // 見出しの売れ筋TOP10（2行以上になる見出しだけ。1行の見出しは、商品に付く順位の丸ですぐ分かる）
+  function topHtml(s,m){
+    const V=i=>m.metric==='amount'?i.amount:i.qty, top=[...s.items].filter(i=>V(i)>0).sort((a,b)=>a.rank-b.rank).slice(0,TOP);
+    return top.length?`<div class="sh-top10"><span class="sh-tl">売れ筋<b>TOP${top.length}</b></span><div>${top.map(i=>`<div class="sh-tr"><span class="sh-r r${i.rank}">${i.rank}</span>${i.img?`<img data-src="${i.img.thumb}" alt="">`:'<i></i>'}<span class="sh-tn">${x(UI.disp(i.name))}${i.v?' '+x(UI.disp(i.v)):''}</span>${String(i.code).length<11?`<span class="sh-tc">${x(i.code)}</span>`:''}<b>${m.metric==='amount'?'¥'+num(i.amount):num(i.qty)+'個'}</b></div>`).join('')}</div></div>`:'';
+  }
   function card(it,s,c,m,W){
     const amt=m.metric==='amount', v=amt?it.amount:it.qty, z=it.z;
-    const main=amt?`<b>¥${num(it.amount)}</b>`:`<b>${num(it.qty)}<small>個</small></b>`, sub=!m.extra.includes('amount')?'':amt?`<em>${num(it.qty)}個</em>`:`<em>¥${num(it.amount)}</em>`, len=sub?(num(it.qty)+num(it.amount)).length+(it.rank>99?1:0)+(amt?1.5:0):0, tight=len>11?' tt t2':len>8?' tt':'';
+    const main=amt?`<b>¥${num(it.amount)}</b>`:`<b>${num(it.qty)}<small>個</small></b>`, sub=!m.extra.includes('amount')?'':amt?`<em>${num(it.qty)}個</em>`:`<em>¥${num(it.amount)}</em>`, big=num(v).length+(amt?1:0), sml=num(amt?it.qty:it.amount).length+1;
+    // 個数と金額を横に並べて幅を超えるときは、はみ出す分だけ字を小さくする
+    const room=W-(s.items.length>1?(it.rank>99?21:18):0)-(sub?4:0), need=big*(amt?6.6:7.4)+(amt?0:8.5)+(sub?sml*4.4+(amt?4:0):0), k=need>room?Math.max(.5,room/need-.02):1;
     // メーカー名は、カテゴリの中がすべて同じメーカーなら見出しに1回だけ書く。単価は、カテゴリの商品番号が短ければその横、長ければメーカー名（無ければバリエーション名）の横
-    const mk=c.maker?'':it.maker, at=!it.maker||!c.long?'c':mk?'m':it.v?'v':'c', price=`<span>¥${num(it.price||0)}</span>`;
-    return `<div class="sh-p" style="width:${W}px"><div class="sh-im">${z?`<img data-src="${it.img.thumb}" width="${z.w}" height="${z.h}" alt="" onerror="this.onerror=null;this.src='${it.img.full}'">`:'<span class="sh-no">画像なし</span>'}</div>`
+    const mk=c.maker?'':it.maker, at=!c.long?'c':mk?'m':it.v?'v':'c', price=`<span>¥${num(it.price||0)}</span>`;
+    return `<div class="sh-p${W<66?' nr':''}" style="width:${W}px"><div class="sh-im">${z?`<img data-src="${z.w>78||z.h>104?it.img.full:it.img.thumb}" width="${z.w}" height="${z.h}" alt="" onerror="this.onerror=null;this.src='${it.img.thumb}'">`:'<span class="sh-no">画像なし</span>'}</div>`
       +`<div class="sh-bar${c.n>1?'':' one'}"><i style="width:${Math.max(v>0?2:0,v/(c.max||1)*100).toFixed(1)}%"></i></div>`
-      +`<div class="sh-q${amt?' am':''}${tight}">${s.items.length>1?`<span class="sh-r r${it.rank}">${it.rank}</span>`:''}${main}${sub}</div>`
-      +`<div class="sh-tx"><div class="sh-n">${x(UI.disp(it.name))}</div>`
+      +`<div class="sh-q${amt?' am':''}"${k<1?` style="--k:${k.toFixed(2)}"`:''}>${s.items.length>1&&v>0?`<span class="sh-r r${it.rank}">${it.rank}</span>`:''}${main}${sub}</div>`
+      +`<div class="sh-tx"><div class="sh-n${it.name.length>30?' ln':''}">${x(UI.disp(it.name))}</div>`
       +(it.v?`<div class="sh-v"><span>${x(UI.disp(it.v))}</span>${at==='v'?price:''}</div>`:'')+'</div>'
-      +(mk?`<div class="sh-cd"><span>${x(mk)}</span>${at==='m'?price:''}</div>`:'')+`<div class="sh-cd">${codeHtml(it.code,at==='c'?W-28:W)}${at==='c'?price:''}</div>`
+      +(mk?`<div class="sh-cd"><span>${x(mk)}</span>${at==='m'?price:''}</div>`:'')+`<div class="sh-cd">${codeHtml(it.code,at==='c'?W-2-(String(num(it.price||0)).length+1)*(W<66?3.6:4.3):W)}${at==='c'?price:''}</div>`
       +(m.so?`<div class="sh-so">${it.so?'欠品 '+x(it.so):''}</div>`:'')+'</div>';
   }
   // 幅の狭い見出し（1〜2点）は、手帳の「ダイアリー」を省き、はみ出す長さなら字を少し小さくする
@@ -73,35 +81,58 @@ const SHEET=(()=>{
     return `<div class="sh-row" style="--ih:${ih}px;gap:${GAP}px">${cats.map((gs,ci)=>{
       const c=gs[0].c, n=gs.reduce((t,g)=>t+g.items.length,0), ct=cont&&ci===0&&!gs[0].catHead;
       const ch=gs[0].catHead||ct?`<div class="sh-ch${n<3?' sm':''}"><b${n<3?headSize(c,span(n)):''}>${x(headName(c,n))}</b>${ct?more:n>2?`<span>${c.n.toLocaleString()}種</span><span>${num(c.qty)}個</span><span>¥${num(c.amount)}</span>${c.maker?`<span>${x(c.maker)}</span>`:''}`:c.n>1?`<span>${num(c.qty)}個</span>`:''}</div>`:'';
-      return `<div class="sh-c" style="width:${span(n)}px">${m.cats.length>1||c.name!==m.q?ch:''}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
+      return `<div class="sh-c" style="width:${span(n)}px">${m.head?ch:''}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
         const k=g.items.length, sc=ct&&gi===0&&g.s.label&&!g.serHead;
         const sh=g.serHead||sc?`<div class="sh-sh"><b>${x(UI.disp(g.s.label))}</b>${sc?more:k>2?`<span>${g.s.items.length}種</span><span>${num(g.s.items.reduce((t,i)=>t+i.qty,0))}個</span>`:''}</div>`:'';
-        return `<div class="sh-s" style="width:${span(k)}px">${sh}<div class="sh-in" style="gap:${GAP}px">${g.items.map(it=>card(it,g.s,c,m,W)).join('')}</div></div>`;}).join('')}</div></div>`;}).join('')}</div>`;
+        return `<div class="sh-s" style="width:${span(k)}px">${sh}${g.top?topHtml(g.s,m):''}<div class="sh-in" style="gap:${GAP}px">${g.items.map(it=>card(it,g.s,c,m,W)).join('')}</div></div>`;}).join('')}</div></div>`;}).join('')}</div>`;
+  }
+  // まとまりの中の合計・一番多い数などを先に求める
+  function prep(sec,M){
+    const m={...M,...sec}, sum=(l,k)=>l.reduce((s,i)=>s+i[k],0), V=i=>M.metric==='amount'?i.amount:i.qty;
+    m.cats.forEach(c=>{
+      const all=c.series.flatMap(s=>s.items), mks=new Set(all.map(i=>i.maker||''));
+      c.items=c.n=all.length; c.qty=sum(all,'qty'); c.amount=sum(all,'amount'); c.max=Math.max(1,...all.map(V));
+      c.maker=mks.size===1&&c.n>2?[...mks][0]:''; c.long=all.some(i=>String(i.code).length>13);
+    });
+    m.n=sum(m.cats,'n'); m.qty=sum(m.cats,'qty'); m.amount=sum(m.cats,'amount'); m.so=m.cats.some(c=>c.series.some(s=>s.items.some(i=>i.so)));
+    m.head=m.cats.length>1||m.cats[0].name!==m.title;   // 題名と同じ見出しは繰り返さない
+    if(!m.head)m.maker=m.cats[0].maker;
+    return m;
   }
   function render(box){
-    const m=cur.model, C=m.cols, H=m.maxH;
-    m.cats.forEach(c=>{const mks=new Set(c.series.flatMap(s=>s.items.map(i=>i.maker||'')));c.items=c.series.reduce((t,s)=>t+s.items.length,0);c.maker=mks.size===1&&c.items>2?[...mks][0]:'';c.long=c.series.some(s=>s.items.some(i=>String(i.code).length>13));c.max=Math.max(1,...c.series.flatMap(s=>s.items.map(i=>m.metric==='amount'?i.amount:i.qty)));});
-    // 点数が少なく1枚に収まるときは、画像を大きくして紙いっぱいに使う。
-    // 多いときは、画像の高さと1行の点数を少しずつ変えて組んでみて、紙の下が一番空かないものにする（小さくする分は少し不利にして、必要なときだけ縮める。点数がとても多いときは試さない）
-    let best=[C,H-12], min=1e9, area=0;
-    if(m.n<=C*4)for(let c=Math.max(C-5,8);c<=C;c++)for(const k of [1.8,1.6,1.4,1.2,1]){
+    box.innerHTML=''; const secs=cur.model.sections.map(s=>prep(s,cur.model)), total=secs.reduce((t,m)=>t+m.n,0), pgs=[];
+    for(const m of secs){
+      const div=document.createElement('div'); div.className='sh-sec'; box.appendChild(div);
+      compose(div,m,total<=1500);
+      const base=pgs.length; pgs.push(...div.children);
+      div.querySelectorAll('.sh-ix q').forEach((q,i)=>{q.textContent='p.'+(base+m.cats[i].page);});
+    }
+    pgs.forEach((p,i)=>{p.querySelector('.sh-pn').textContent=`${i+1} ／ ${pgs.length}`;});
+    box.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;});
+  }
+  // 1まとまりを、読みやすさと枚数のつり合いが一番よい大きさで組む
+  function compose(box,m,tryAll){
+    const C=m.cols, H=m.maxH; let best=[C+1,H-8], min=1e9, area=0;
+    // 点数が少なく1枚に収まるときは、画像を大きくして紙いっぱいに使う
+    if(m.n<=C*4)for(let c=Math.max(C-6,8);c<=C;c++)for(const k of [2,1.7,1.45,1.2,1]){
       if(pages(box,m,c,H*k)>1)continue;
       const a=m.cats.reduce((t,c)=>t+c.series.reduce((u,s)=>u+s.items.reduce((v,i)=>v+(i.z?i.z.w*i.z.h:0),0),0),0);
       if(a>area){area=a;best=[c,H*k];} break;
     }
-    if(!area&&m.n<=600)[[C,H],[C,H-6],[C,H-12],[C,H-18],[C+1,H-6],[C+1,H-14]].forEach((b,i)=>{const n=pages(box,m,...b)+i*.05;if(n<min){min=n;best=b;}});
+    // 多いときは、画像の高さと1行の点数を少しずつ変えて組み、枚数が一番少ないものにする（同じ枚数なら大きい方。点数がとても多いときは試さず、詰めた大きさにする）
+    if(!area&&tryAll)[[C,H],[C,H-6],[C+1,H-2],[C+1,H-8],[C-1,H-16],[C+1,H-14],[C+2,H-8],[C+2,H-14],[C+1,H-20]].forEach((b,i)=>{
+      const n=pages(box,m,...b), s=Math.ceil(n)+(n%1)*.2+i*.03; if(s<min){min=s;best=b;}});
     pages(box,m,...best);
-    box.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;});
   }
-  // 1行の点数と画像の高さを決めて全ページを組み、使った枚数（最後のページは埋まった割合）を返す
+  // 1行の点数と画像の高さを決めて全ページを組み、使った枚数（最後のページは埋まった割合）を返す。c.page＝見出しが載るページ（まとまりの中で何枚目か）
   function pages(box,m,cols,maxH){
     const W=Math.floor((ROWW-GAP*(cols-1))/cols*100)/100, rows=layout(m,cols);
     box.innerHTML=''; const pg=[]; let body=null;
     m.cats.forEach(c=>{c.page=0;});
     const newPage=()=>{
-      const first=!pg.length, p=el(`<div class="sh-page">${first?`<div class="sh-top"><div class="sh-t"><small>検索結果</small><b>${x(m.q)}</b></div>
+      const first=!pg.length, p=el(`<div class="sh-page">${first?`<div class="sh-top"><div class="sh-t"><small>${x(m.kind)}</small><b>${x(UI.disp(m.title))}</b>${m.maker&&m.maker!==m.title?`<small>${x(m.maker)}</small>`:''}</div>
         <div class="sh-k"><b>${m.n.toLocaleString()}<i>種</i></b>商品</div><div class="sh-k"><b>${num(m.qty)}<i>個</i></b>個数</div><div class="sh-k"><b>¥${num(m.amount)}</b>税抜金額</div></div>${indexHtml(m)}`
-        :`<div class="sh-run"><span>検索結果　<b>${x(m.q)}</b></span><span>${m.sub.map(x).join('　')}</span></div>`}<div class="sh-body"></div>
+        :`<div class="sh-run"><span>${x(m.kind)}　<b>${x(UI.disp(m.title))}</b></span><span>${m.sub.map(x).join('　')}</span></div>`}<div class="sh-body"></div>
         <div class="sh-foot"><span>${first?m.sub.map(x).join('　')+'　　':''}順位は見出しごと。画像の下の線は、カテゴリで一番売れた商品と比べた${m.metric==='amount'?'金額':'個数'}</span><span class="sh-pn"></span></div></div>`);
       box.appendChild(p); pg.push(p); body=p.querySelector('.sh-body');
     };
@@ -111,15 +142,13 @@ const SHEET=(()=>{
       nd.style.setProperty('--th',tall(nd,'.sh-tx')); nd.style.setProperty('--ph',tall(nd,'.sh-p')); return nd;};
     // 余った高さは行の間に少しずつ配る
     const spread=()=>{const n=body.childElementCount, free=body.clientHeight-body.scrollHeight+(body.lastElementChild?Math.max(0,body.getBoundingClientRect().bottom-body.lastElementChild.getBoundingClientRect().bottom):0);
-      if(n>1&&free>0)body.style.setProperty('--rg',(11+Math.min(15,free/(n-1)-.5))+'px');};
+      if(n>1&&free>0)body.style.setProperty('--rg',(10+Math.min(14,free/(n-1)-.5))+'px');};
     newPage();
     for(const row of rows){
       const nd=put(row,!body.childElementCount&&pg.length>1);
       if(body.scrollHeight>body.clientHeight+1&&body.childElementCount>1){nd.remove();spread();newPage();put(row,true);}
       row.forEach(g=>{if(!g.c.page)g.c.page=pg.length;});
     }
-    pg.forEach((p,i)=>{p.querySelector('.sh-pn').textContent=`${i+1} ／ ${pg.length}`;});
-    pg[0].querySelectorAll('.sh-ix q').forEach((q,i)=>{q.textContent='p.'+m.cats[i].page;});
     return pg.length-1+(body.lastElementChild.offsetTop+body.lastElementChild.offsetHeight-body.offsetTop)/body.clientHeight;
   }
   function indexHtml(m){
@@ -127,10 +156,10 @@ const SHEET=(()=>{
     const v=c=>m.metric==='amount'?c.amount:c.qty, max=Math.max(...m.cats.map(v)), cols=5, rows=Math.ceil(m.cats.length/cols);
     return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${m.metric==='amount'?'¥'+num(c.amount):num(c.qty)+'個'}</em><q></q></div>`).join('')}</div>`;
   }
-  // プレビューの上の帯（tools＝ボタンの並び）に、並び順の切り替えを出す。検索結果のカタログ以外では消す
+  // プレビューの上の帯（tools＝ボタンの並び）に、並び順の切り替えを出す。on でないときは消す
   function bar(tools,on,codeLabel){
     let o=tools.querySelector('.sh-ord'); if(o)o.remove(); if(!on)return;
-    o=el(`<span class="sh-ord" role="group" aria-label="商品の並び順"><button type="button" data-o="rank">売れた順</button><button type="button" data-o="code">${codeLabel}順</button></span>`);
+    o=el(`<span class="sh-ord" role="group" aria-label="商品の並び順"><button type="button" data-o="code">${codeLabel}順＋売れ筋</button><button type="button" data-o="rank">売れた順</button></span>`);
     o.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.o===order);b.addEventListener('click',()=>{if(b.dataset.o!==order)setOrder(b.dataset.o);});});
     tools.insertBefore(o,tools.querySelector('button'));
   }
