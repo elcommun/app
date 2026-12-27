@@ -14,6 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
 <link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
+<link rel="stylesheet" href="../ranking-ui/sheet.css?v=1">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -94,7 +95,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v230</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v231</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -308,6 +309,7 @@
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
 <script src="../ranking-ui/ui.js?v=8"></script>
+<script src="../ranking-ui/sheet.js?v=1"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -2108,13 +2110,15 @@ function fitCatalogZoom(){
   const cont=document.getElementById('catalog-print'); if(!cont)return;
   cont.style.zoom='';
   if(!document.getElementById('catalog-modal').classList.contains('open'))return;
-  const pg=cont.querySelector('.cg-page'), sc=cont.parentElement; if(!pg||!sc)return;
+  const pg=cont.querySelector('.cg-page,.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
   const cs=getComputedStyle(sc), avail=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), w=pg.offsetWidth;
   if(w>avail&&avail>0)cont.style.zoom=(avail/w).toFixed(4);
 }
 window.addEventListener('resize',()=>{if(document.getElementById('catalog-modal').classList.contains('open'))fitCatalogZoom();});
-function showCatalog(blocks){
+// render を渡すと、ブロックの分配の代わりに render(入れ物) でページを作る（検索結果のカタログ＝../ranking-ui/sheet.js）
+function showCatalog(blocks,render){
   document.getElementById('catalog-period').textContent=cgPeriodStr();
+  SHEET.bar(document.querySelector('.cg-tb-r'),!!render,'商品番号');
   document.getElementById('catalog-modal').classList.add('open');
   document.body.classList.add('catalog-open');
   const cont=document.getElementById('catalog-print');
@@ -2125,7 +2129,7 @@ function showCatalog(blocks){
   // モーダルを開いてレイアウトを確定させてから、列の高さを実測してページ分配する
   setTimeout(()=>{
     if(seq!==CG_SEQ)return;
-    cgPaginate(blocks,cont);
+    if(render)render(cont); else cgPaginate(blocks,cont);
     fitCatalogZoom();
     cgWaitImages(seq);
   },30);
@@ -2165,8 +2169,9 @@ function openSearchCatalog(){
   const m=cgMetric(),by=new Map();
   S.rows.forEach(r=>{if(!by.has(r.category))by.set(r.category,[]);by.get(r.category).push(r);});
   const subs=[...by.entries()].map(([c,rows])=>({label:c,rows:cgRank(rows)})).sort((a,b)=>cgSum(b.rows)[m]-cgSum(a.rows)[m]);
-  const t=cgSum(S.rows);
-  showCatalog(cgBlocks(cgSecHtml('🔍','検索結果「'+S.q+'」',t.n,t.qty,t.amount),subs,true,subs.length>1));
+  const t=cgSum(S.rows), store=document.getElementById('f-store').value;
+  const cats=subs.map(s=>({name:s.label,...cgSum(s.rows),series:[{label:'',items:s.rows.map(r=>({code:dispCode(r.code),name:r.name,v:String(r.varName||'').replace(/（[\w.-]+）$|-\d{8,}$/,''),maker:r.maker,price:r.price,qty:r.qty,amount:r.amount,rank:r.rank,img:UI.app.brief(r.pid).img}))}]}));
+  SHEET.open({q:S.q,sub:[cgPeriodStr(),store==='all'?'すべての店舗':UI.storeName(store)],...t,metric:m,cols:12,maxH:78,extra:['amount'],cmp:cgCodeCmp,cats},render=>showCatalog(null,render));
 }
 function closeCatalog(){
   CG_SEQ++;
