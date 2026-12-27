@@ -1,5 +1,5 @@
 /* カタログPDF（自社 ranking・メーカー supplier-ranking 共通。検索結果・カテゴリ・メーカー・手帳のすべて。見た目は sheet.css）。
-   標準は「品番順の一覧＋売れ筋TOP10」（見出しごとに、上に細い売れ筋の帯、下に品番順の商品。各商品にも順位が付く）。プレビューの上で「売れた順」だけの並びにも切り替えられる。
+   標準の並びは、検索結果＝「売れた順」、カテゴリ・メーカー・手帳など＝「品番順の一覧＋売れ筋TOP10」（見出しごとに、上に細い売れ筋の帯、下に品番順の商品）。どちらも各商品に順位が付き、プレビューの上で切り替えられる。
    小さい見出しは同じ行に並べ、行の高さはその行の画像に合わせる（空白を減らして1枚の情報量を多くする）。
 
    SHEET.open(model, show)
@@ -8,14 +8,19 @@
      cat = {name, tail:後ろにまとめるか（手帳）, series:[{label, items:[{code,name,v,maker,price,qty,amount,rank,so:欠品,img:{thumb,full,w,h}}]}]}
      show(render) = アプリのプレビューを開き、render(入れ物) でページを作らせる関数 */
 const SHEET=(()=>{
-  const GAP=8, ROWW=281/25.4*96, KEY='ec_sheet_order_v2', TOP=10;
+  const GAP=8, ROWW=281/25.4*96, KEY='ec_sheet_order_v3_', TOP=10;
   let order='code', cur=null;
-  try{if(localStorage.getItem(KEY)==='rank')order='rank';}catch(e){}
   const num=v=>Math.round(v).toLocaleString();
   const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;};
 
-  function open(model,show){cur={model,show};show(render);}
-  function setOrder(o){order=o;try{localStorage.setItem(KEY,o);}catch(e){} if(cur)cur.show(render);}
+  // 並び順の標準: 検索結果は売れた順、カテゴリ・メーカーなどは品番順＋売れ筋（切り替えた方を、それぞれ別に端末に覚える）
+  const group=()=>cur.model.sections[0].kind==='検索結果'?'search':'list';
+  function open(model,show){
+    cur={model,show}; order=group()==='search'?'rank':'code';
+    try{const s=localStorage.getItem(KEY+group());if(s==='rank'||s==='code')order=s;}catch(e){}
+    show(render);
+  }
+  function setOrder(o){order=o;try{localStorage.setItem(KEY+group(),o);}catch(e){} if(cur)cur.show(render);}
 
   // 見出しごとの商品を、行（最大 cols 点）に割り付ける。いまの行の残りに丸ごと入る見出しだけ同じ行に続け、入らなければ次の行から始める。
   // 右側が空くときは、後ろにある小さい見出しのうち、そこに丸ごと入るものを先に置いて埋める（tail の違うもの＝手帳の前後は入れ替えない）
@@ -47,12 +52,22 @@ const SHEET=(()=>{
   }
   // 画像の大きさ。幅いっぱいを基本に、縦長は高さの上限で止める
   const fit=(im,w,maxH)=>{const r=im.w&&im.h?im.h/im.w:1.4, k=Math.min(w,maxH/r);return {w:Math.round(k),h:Math.round(k*r)};};
-  // 商品番号は、長いものだけ字を少し小さくして1行に収める（それでも入らないほど長いものは折り返す）
-  const codeHtml=(c,w)=>{const n=[...String(c)].reduce((s,h)=>s+(/[MWmw]/.test(h)?.84:/[A-Z]/.test(h)?.66:.54),0), z=Math.max(6.3,Math.min(7.5,w/n));return `<span style="${z<7.5?`font-size:${z.toFixed(1)}px;`:''}${n*z<=w+1?'white-space:nowrap':''}">${x(c)}</span>`;};
+  // 商品番号・メーカー名などは、長いものだけ字を少し小さくして1行に収める（それでも入らないほど長いものは、元の大きさで折り返す）
+  const ctx=document.createElement('canvas').getContext('2d');
+  const textW=(s,wt=400)=>{ctx.font=wt+" 100px 'Hanken Grotesk','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Meiryo',sans-serif";return ctx.measureText(s).width/100;};   // 1pxの字での幅
+  const fitHtml=(c,w,min=5.8)=>{
+    const n=(textW(String(c))-.015*String(c).length)*1.01, z=Math.min(7.5,w/n);   // 字間（-.015em）の分も引く
+    return z>=min?`<span style="${z<7.5?`font-size:${z.toFixed(2)}px;`:''}white-space:nowrap">${x(c)}</span>`:`<span>${x(c)}</span>`;
+  };
   // 見出しの売れ筋TOP10（2行以上になる見出しだけ。1行の見出しは、商品に付く順位の丸ですぐ分かる）
   function topHtml(s,m){
     const V=i=>m.metric==='amount'?i.amount:i.qty, top=[...s.items].filter(i=>V(i)>0).sort((a,b)=>a.rank-b.rank).slice(0,TOP);
-    return top.length?`<div class="sh-top10"><span class="sh-tl">売れ筋<b>TOP${top.length}</b></span><div>${top.map(i=>`<div class="sh-tr"><span class="sh-r r${i.rank}">${i.rank}</span>${i.img?`<img data-src="${i.img.thumb}" alt="">`:'<i></i>'}<span class="sh-tn">${x(UI.disp(i.name))}${i.v?' '+x(UI.disp(i.v)):''}</span>${String(i.code).length<11?`<span class="sh-tc">${x(i.code)}</span>`:''}<b>${m.metric==='amount'?'¥'+num(i.amount):num(i.qty)+'個'}</b></div>`).join('')}</div></div>`:'';
+    if(!top.length)return '';
+    // 全部に共通する出だし（「FIT FRAME」など）は省いて、違いが見えるようにする
+    const nm=top.map(i=>UI.disp(i.name).trim()); let p=nm[0]; nm.forEach(n=>{while(!n.startsWith(p))p=p.slice(0,-1);});
+    const kind=h=>/[A-Za-z0-9]/.test(h)?1:/[ァ-ヶー]/.test(h)?2:/[ぁ-ん一-龠]/.test(h)?3:0, cut=nm.some(n=>kind(p.slice(-1))&&kind(p.slice(-1))===kind(n[p.length]||''));   // 語の途中では切らない
+    if(cut)p=p.slice(0,p.lastIndexOf(' ')+1); if(nm.length<2||nm.some(n=>n.trim()===p.trim()))p='';
+    return `<div class="sh-top10"><span class="sh-tl">売れ筋<b>TOP${top.length}</b></span><div>${top.map((i,k)=>`<div class="sh-tr"><span class="sh-r r${i.rank}">${i.rank}</span>${i.img?`<img data-src="${i.img.thumb}" alt="">`:'<i></i>'}<span class="sh-tn">${x(nm[k].slice(p.length))}${i.v?' '+x(UI.disp(i.v)):''}</span>${String(i.code).length<11?`<span class="sh-tc">${x(i.code)}</span>`:''}<b>${m.metric==='amount'?'¥'+num(i.amount):num(i.qty)+'個'}</b></div>`).join('')}</div></div>`;
   }
   function card(it,s,c,m,W){
     const amt=m.metric==='amount', v=amt?it.amount:it.qty, z=it.z;
@@ -60,18 +75,18 @@ const SHEET=(()=>{
     // 個数と金額を横に並べて幅を超えるときは、はみ出す分だけ字を小さくする
     const room=W-(s.items.length>1?(it.rank>99?21:18):0)-(sub?4:0), need=big*(amt?6.6:7.4)+(amt?0:8.5)+(sub?sml*4.4+(amt?4:0):0), k=need>room?Math.max(.5,room/need-.02):1;
     // メーカー名は、カテゴリの中がすべて同じメーカーなら見出しに1回だけ書く。単価は、カテゴリの商品番号が短ければその横、長ければメーカー名（無ければバリエーション名）の横
-    const mk=c.maker?'':it.maker, at=!c.long?'c':mk?'m':it.v?'v':'c', price=`<span>¥${num(it.price||0)}</span>`;
+    const mk=c.maker?'':it.maker, at=!c.long?'c':mk?'m':it.v?'v':'c', price=`<span>¥${num(it.price||0)}</span>`, pw=W-3-(num(it.price||0).length+1)*(W<66?3.6:4.3);
     return `<div class="sh-p${W<66?' nr':''}" style="width:${W}px"><div class="sh-im">${z?`<img data-src="${z.w>78||z.h>104?it.img.full:it.img.thumb}" width="${z.w}" height="${z.h}" alt="" onerror="this.onerror=null;this.src='${it.img.thumb}'">`:'<span class="sh-no">画像なし</span>'}</div>`
       +`<div class="sh-bar${c.n>1?'':' one'}"><i style="width:${Math.max(v>0?2:0,v/(c.max||1)*100).toFixed(1)}%"></i></div>`
       +`<div class="sh-q${amt?' am':''}"${k<1?` style="--k:${k.toFixed(2)}"`:''}>${s.items.length>1&&v>0?`<span class="sh-r r${it.rank}">${it.rank}</span>`:''}${main}${sub}</div>`
       +`<div class="sh-tx"><div class="sh-n${it.name.length>30?' ln':''}">${x(UI.disp(it.name))}</div>`
-      +(it.v?`<div class="sh-v"><span>${x(UI.disp(it.v))}</span>${at==='v'?price:''}</div>`:'')+'</div>'
-      +(mk?`<div class="sh-cd"><span>${x(mk)}</span>${at==='m'?price:''}</div>`:'')+`<div class="sh-cd">${codeHtml(it.code,at==='c'?W-2-(String(num(it.price||0)).length+1)*(W<66?3.6:4.3):W)}${at==='c'?price:''}</div>`
+      +(it.v?`<div class="sh-v">${fitHtml(UI.disp(it.v),at==='v'?pw:W,6.3)}${at==='v'?price:''}</div>`:'')+'</div>'
+      +(mk?`<div class="sh-cd">${fitHtml(mk,at==='m'?pw:W)}${at==='m'?price:''}</div>`:'')+`<div class="sh-cd">${fitHtml(it.code,at==='c'?pw+1:W)}${at==='c'?price:''}</div>`
       +(m.so?`<div class="sh-so">${it.so?'欠品 '+x(it.so):''}</div>`:'')+'</div>';
   }
   // 幅の狭い見出し（1〜2点）は、手帳の「ダイアリー」を省き、はみ出す長さなら字を少し小さくする
   const headName=(c,n)=>n<3?UI.disp(c.name).replace(/ダイアリー$/,''):UI.disp(c.name);
-  const headSize=(c,w)=>{const l=[...headName(c,1)].reduce((t,ch)=>t+(ch.charCodeAt(0)<256?.58:1.02),0);return l*10>w?` style="font-size:${Math.max(8,w/l).toFixed(1)}px"`:'';};
+  const headSize=(c,w)=>{const l=textW(headName(c,1),700)*1.02;return l*10>w?` style="font-size:${Math.max(8,w/l*.97).toFixed(1)}px"`:'';};
   function rowHtml(row,m,W,maxH,cont){
     const span=n=>n*W+(n-1)*GAP; let ih=34;
     for(const g of row)for(const it of g.items){it.z=it.img?fit(it.img,W-4,maxH):null;if(it.z)ih=Math.max(ih,it.z.h);}
@@ -120,8 +135,8 @@ const SHEET=(()=>{
       if(a>area){area=a;best=[c,H*k];} break;
     }
     // 多いときは、画像の高さと1行の点数を少しずつ変えて組み、枚数が一番少ないものにする（同じ枚数なら大きい方。点数がとても多いときは試さず、詰めた大きさにする）
-    if(!area&&tryAll)[[C,H],[C,H-6],[C+1,H-2],[C+1,H-8],[C-1,H-16],[C+1,H-14],[C+2,H-8],[C+2,H-14],[C+1,H-20]].forEach((b,i)=>{
-      const n=pages(box,m,...b), s=Math.ceil(n)+(n%1)*.2+i*.03; if(s<min){min=s;best=b;}});
+    if(!area&&tryAll)[[C-1,H+18],[C,H+14],[C,H+7],[C,H],[C,H-6],[C+1,H-2],[C+1,H-8],[C-1,H-16],[C+1,H-14],[C+2,H-8],[C+2,H-14],[C+1,H-20],[C+2,H-20]].forEach((b,i)=>{
+      const n=pages(box,m,...b), s=Math.ceil(n)+(n%1)*.05+i*.03; if(s<min){min=s;best=b;}});
     pages(box,m,...best);
   }
   // 1行の点数と画像の高さを決めて全ページを組み、使った枚数（最後のページは埋まった割合）を返す。c.page＝見出しが載るページ（まとまりの中で何枚目か）
@@ -142,7 +157,7 @@ const SHEET=(()=>{
       nd.style.setProperty('--th',tall(nd,'.sh-tx')); nd.style.setProperty('--ph',tall(nd,'.sh-p')); return nd;};
     // 余った高さは行の間に少しずつ配る
     const spread=()=>{const n=body.childElementCount, free=body.clientHeight-body.scrollHeight+(body.lastElementChild?Math.max(0,body.getBoundingClientRect().bottom-body.lastElementChild.getBoundingClientRect().bottom):0);
-      if(n>1&&free>0)body.style.setProperty('--rg',(10+Math.min(14,free/(n-1)-.5))+'px');};
+      if(n>1&&free>0)body.style.setProperty('--rg',(7+Math.min(11,free/(n-1)-.5))+'px');};
     newPage();
     for(const row of rows){
       const nd=put(row,!body.childElementCount&&pg.length>1);
