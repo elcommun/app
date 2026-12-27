@@ -42,8 +42,22 @@
 .sh-tr{display:flex;align-items:center;gap:4px;height:16px;font-size:8px}
 .sh-tr img,.sh-tr>i{flex:0 0 auto;width:16px;height:16px;object-fit:contain;mix-blend-mode:multiply}
 .sh-tn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-tc{flex:0 0 auto;color:var(--ink3);font-size:7.5px}
+.sh-tc{flex:0 0 auto;color:var(--ink2);font-size:7.5px;white-space:nowrap}
+.sh-tr.two{height:20px}
+.sh-t2{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.sh-t2 .sh-tc{font-size:7px;letter-spacing:-.01em}
 .sh-tr>b{flex:0 0 auto;margin-left:auto;font-size:9px;font-weight:700}
+/* 種類別の売れ筋TOP5（手帳） */
+.sh-t5{display:grid;gap:4px 12px;background:#f5f7f8;padding:5px 8px 4px;margin-bottom:7px}
+.sh-t5>div{min-width:0}
+.sh-t5>div>b{display:block;font-size:8px;line-height:11px;font-weight:700;color:#3c4549;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:1px;margin-bottom:1px;border-bottom:1px solid var(--line)}
+.sh-t5.t10>div>div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:0 14px}
+.sh-t5 .sh-tr{height:13px;font-size:7.5px;gap:3px}
+.sh-t5 .sh-tr.two{height:19px}
+.sh-t5 .sh-tr.two img,.sh-t5 .sh-tr.two>i{width:14px;height:17px}
+.sh-t5 .sh-tr>b{font-size:8px}
+.sh-t5 .sh-r{min-width:11px;height:11px;line-height:11px;font-size:7.5px}
+.sh-t5 .sh-tr img,.sh-t5 .sh-tr>i{width:12px;height:12px}
 /* 商品1点。画像の下の線（棚）が、そのまま販売数の棒になる */
 .sh-p{flex:0 0 auto;min-height:var(--ph,0)}
 .sh-im{display:flex;align-items:flex-end;justify-content:center;height:var(--ih)}
