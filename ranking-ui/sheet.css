@@ -73,7 +73,7 @@
 .sh-ord{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:5px;overflow:hidden}
 .sh-ord button{border:0;background:none;color:#fff;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
 .sh-ord button.on{background:#fff;color:#22272a;font-weight:700}
-@media(max-width:600px){.sh-ord button{padding:6px 7px;font-size:11px;white-space:nowrap}.cat-tb-r,.cg-tb-r{flex-wrap:nowrap!important}.cat-tb-r>button,.cg-tb-r>button{padding:6px 8px!important;white-space:nowrap}}
+@media(max-width:600px){.sh-ord button{padding:6px 7px;font-size:11px;white-space:nowrap}.cat-tb-r>button,.cg-tb-r>button{padding:6px 8px!important;white-space:nowrap}}
 @media print{
   .sh-page{width:281mm;height:193.5mm;padding:0;margin:0;box-shadow:none;break-after:page;break-inside:avoid}
   .sh-sec:last-child>.sh-page:last-child{break-after:auto}

@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
 <link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
-<link rel="stylesheet" href="../ranking-ui/sheet.css?v=2">
+<link rel="stylesheet" href="../ranking-ui/sheet.css?v=3">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（メーカー側と共通）。ここにはカタログPDFの見た目と、自社アプリの色だけを置く */
 :root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA;--ac-mid:#F4B59A;--ac-fill:#D24B16;--r1:#E85D26;--r2:#888;--r3:#a07040}
@@ -55,7 +55,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v429</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v430</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -261,7 +261,7 @@
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
 <script src="../ranking-ui/ui.js?v=8"></script>
-<script src="../ranking-ui/sheet.js?v=2"></script>
+<script src="../ranking-ui/sheet.js?v=3"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
