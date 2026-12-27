@@ -583,7 +583,7 @@ input[type=file]{display:none}
   .tw,.tw.tw-scroll{overflow:visible}
   body:not(.as-grid) .tbl,body:not(.as-grid) .tbl tbody{display:block;width:auto!important}
   .tbl thead{display:none}
-  body:not(.as-grid) .tbl tbody tr[data-qty]{display:grid;grid-template-columns:30px 58px minmax(0,1fr) auto;grid-template-areas:"rk img nm qty" "rk img cd amt" "rk img cm so";column-gap:11px;row-gap:2px;align-items:start;padding:12px 0;border-bottom:1px solid var(--border2)}
+  body:not(.as-grid) .tbl tbody tr[data-qty]{display:grid;grid-template-columns:30px 58px minmax(0,1fr) auto;grid-template-areas:"rk img nm qty" "rk img cd amt" "rk img cm so" "rk img cp so";column-gap:11px;row-gap:2px;align-items:start;padding:12px 0;border-bottom:1px solid var(--border2)}
   body:not(.as-grid) .tbl tbody tr[data-qty] td{display:none;padding:0;border:0;text-align:left}
   body:not(.as-grid) .tbl tr[data-qty] td.rank-col{display:block;grid-area:rk;align-self:center;text-align:center}
   body:not(.as-grid) .tbl tr[data-qty] td.img-col{display:block;grid-area:img;align-self:center}
@@ -599,8 +599,9 @@ input[type=file]{display:none}
   .tbl td.cc .code-link{margin-right:9px}.tbl td.cc .code-link+.m-price{margin-left:0}
   body:not(.as-grid) .tbl tr[data-qty] td.amount-col,body:not(.as-grid) .tbl tr[data-qty] td.s-amount-col,body:not(.as-grid) .tbl tr[data-qty] td.amt-col{display:block;grid-area:amt;justify-self:end;align-self:end;font-size:13px;color:var(--ink3);text-align:right;padding:0 4px;margin-right:-4px;border-radius:4px}
   body:not(.as-grid) .tbl.show-cmp tr[data-qty] td.c1{display:block!important;grid-area:cm;font-size:12px;color:var(--ink2)}
-  .tbl td.c1 br{display:none}
-  .tbl td.c1::before{content:attr(data-l) ' ';color:var(--ink3)}
+  body:not(.as-grid) .tbl.show-cmp tr[data-qty] td.c1+td.num:is(.cmp-col,.s-cmp-col){display:block!important;grid-area:cp;font-size:12px;color:var(--ink2)}
+  .tbl td.c1 br,.tbl td.c1+td br{display:none}
+  .tbl td.c1::before,.tbl td.c1+td:is(.cmp-col,.s-cmp-col)::before{content:attr(data-l) ' ';color:var(--ink3)}
   body:not(.as-grid) .tbl.show-so tr[data-qty] td.so-col{display:block;grid-area:so;justify-self:end}
   body:not(.as-grid) .tbl tr.fmt-hdr,body:not(.as-grid) .tbl tr:has(td[colspan]){display:block}
   body:not(.as-grid) .tbl tr.fmt-hdr td,body:not(.as-grid) .tbl td[colspan]{display:block;padding:20px 0 8px}

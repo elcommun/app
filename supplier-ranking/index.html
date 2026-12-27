@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#2B6CB0">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=5">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=6">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -94,7 +94,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v227</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v228</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -263,7 +263,8 @@
           <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:146px">商品番号<span class="sort-ind" data-sind="code"></span></th>
           <th class="th-sort r price-col" tabindex="0" role="button" onclick="setSort('price')" style="width:82px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
           <th class="th-sort r qty-col" tabindex="0" role="button" onclick="setSort('qty')" style="width:76px">個数<span class="sort-ind" data-sind="qty"></span></th>
-          <th class="r cmp-col" id="th-prev" style="width:84px" title="前年同期">前年</th>
+          <th class="r cmp-col" id="th-prev" style="width:84px">前期</th>
+          <th class="r cmp-col" id="th-prev2" style="width:84px">前々期</th>
           <th class="th-sort r amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:108px">合計金額<span class="sort-ind" data-sind="amount"></span></th>
           <th class="rate-col" style="width:108px">売上比</th>
         </tr></thead>
@@ -295,7 +296,8 @@
           <th class="th-sort code-col" tabindex="0" role="button" onclick="setSort('code')" style="width:146px">商品番号<span class="sort-ind" data-sind="code"></span></th>
           <th class="th-sort r price-col" tabindex="0" role="button" onclick="setSort('price')" style="width:82px">税抜単価<span class="sort-ind" data-sind="price"></span></th>
           <th class="th-sort r qty-col" tabindex="0" role="button" onclick="setSort('qty')" style="width:76px">個数<span class="sort-ind" data-sind="qty"></span></th>
-          <th class="r s-cmp-col" style="width:84px">前年</th>
+          <th class="r s-cmp-col" style="width:84px">前期</th>
+          <th class="r s-cmp-col" style="width:84px">前々期</th>
           <th class="th-sort r amt-col" tabindex="0" role="button" onclick="setSort('amount')" style="width:108px">合計金額<span class="sort-ind" data-sind="amount"></span></th>
         </tr></thead>
         <tbody id="search-tbody"></tbody>
@@ -305,7 +307,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=5"></script>
+<script src="../ranking-ui/ui.js?v=6"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -755,10 +757,11 @@ buildData();
 
 // ── 状態 ──────────────────────────────────────────────────
 let AGG={}; // group(メーカー名 or カテゴリ名) -> {qty,amount,items:{pid:{qty,amount}}}
-let PREV_AGG={}; // pid -> {qty,amount}（前年同期。KPIの前年比・推移グラフでも使うので常に計算する）
+let PREV_AGG={}; // pid -> {qty,amount}（前期＝前年同期。KPIの前年比・推移グラフでも使うので常に計算する）
+let PREV2_AGG={}; // 同じく前々期（2年前の同じ期間。1年超の期間では 前期のさらに前の1年）。自社商品アプリと同じ区切り
 // 選択期間が1年を超えるとき（2年・3年・全期間など）は、期間の最終日から1年ごとに区切り、
 // 今期＝最終日までの直近1年（CUR1_AGG）と 前年＝その前の1年（PREV_AGG）を比べる。1年以内は CUR1_AGG=null（選択期間そのものと比べる）
-let CUR1_AGG=null, CMP_CUR_STR='', CMP_PREV_STR='';
+let CUR1_AGG=null, CMP_CUR_STR='', CMP_PREV_STR='', CMP_PREV2_STR='';
 // 月別推移・店舗別内訳用のバケット。applyFilter の既存の走査に相乗りして集計するので、
 // グラフの数字は必ず上のKPI・見出しと一致する
 let mCur={}, mPrev={}, sSplit={};   // ym→グループ→[qty,amount] / 前年窓の同じもの / store→グループ→[qty,amount]
@@ -1059,7 +1062,8 @@ function applyFilter(){
   }
   // 前年同期は KPI の前年比・推移グラフでも使うので常に計算する（全件走査でも十数ミリ秒）
   PREV_AGG = buildPrevAgg(dF,dT,store,mPrev);
-  const thPrev=document.getElementById('th-prev'); if(thPrev) thPrev.title=cmpTitle();
+  document.getElementById('th-prev').title=`前期 ${CMP_PREV_STR}`;
+  document.getElementById('th-prev2').title=`前々期 ${CMP_PREV2_STR}`;
   updateHeaderDate(dF,dT);
   updateSidebarTotal(dF,dT);
   renderSidebar();
@@ -1098,20 +1102,24 @@ function shiftYear(dateStr,offset,days=0){
 }
 function buildPrevAgg(dF,dT,store,mOut){
   // 1年以内: 1年前の同じ期間（例: 2026/1/1〜9/28 → 2025/1/1〜9/28）
-  // 1年超 : 最終日から1年ごとに区切る（今期=最終日の1年前の翌日〜最終日 / 前年=その前の1年）
+  // 1年超 : 最終日から1年ごとに区切る（今期=最終日の1年前の翌日〜最終日 / 前期=その前の1年 / 前々期=さらに前の1年）
   const long=dF<shiftYear(dT,-1,1);
   const pF=long?shiftYear(dT,-2,1):shiftYear(dF,-1);
   const pT=shiftYear(dT,-1);
+  const p2F=long?shiftYear(dT,-3,1):shiftYear(dF,-2), p2T=shiftYear(dT,-2);
   const cF=long?shiftYear(dT,-1,1):null;
   CUR1_AGG=long?{}:null;
   const sl=d=>d.slice(2).replace(/-0?/g,'/');
   CMP_CUR_STR=long?`${sl(cF)}〜${sl(dT)}`:'';
   CMP_PREV_STR=`${sl(pF)}〜${sl(pT)}`;
+  CMP_PREV2_STR=`${sl(p2F)}〜${sl(p2T)}`;
+  PREV2_AGG={};
   const agg={};
   for(const rec of ALL_RECORDS){
     const [date,rStore,pid,qty,amount]=rec;
     if(store!=='all'&&rStore!==store) continue;
     if(long&&date>=cF&&date<=dT){const c=CUR1_AGG[pid]||(CUR1_AGG[pid]={qty:0,amount:0});c.qty+=qty;c.amount+=amount;}
+    if(date>=p2F&&date<=p2T){const c=PREV2_AGG[pid]||(PREV2_AGG[pid]={qty:0,amount:0});c.qty+=qty;c.amount+=amount;}
     if(date<pF||date>pT) continue;
     const it=agg[pid]||(agg[pid]={qty:0,amount:0});
     it.qty+=qty; it.amount+=amount;
@@ -1395,8 +1403,8 @@ async function buildExportBlob(){
     const rows=task.rows;
     const totalQty=rows.reduce((s,r)=>s+r.qty,0), totalAmt=rows.reduce((s,r)=>s+r.amount,0);
     const ct=comparisonMode ? cmpTotals(rows, groupPidFilter(task.title, task.subtitle)) : null;
-    const prevQty=ct?ct.qty:0, prevAmt=ct?ct.amount:0;
-    const hasPrev=comparisonMode && (prevQty>0 || prevAmt>0);
+    const prevQty=ct?ct.qty:0, prevAmt=ct?ct.amount:0, prev2Qty=ct?ct.qty2:0, prev2Amt=ct?ct.amount2:0;
+    const hasPrev=comparisonMode && (prevQty>0 || prevAmt>0 || prev2Qty>0 || prev2Amt>0);
     // 増減率の今期側（1年を超える期間では直近1年の値）
     const cmpQty=ct?ct.curQty:totalQty, cmpAmt=ct?ct.curAmount:totalAmt;
 
@@ -1439,11 +1447,10 @@ async function buildExportBlob(){
     const sumCell=ws.getCell(3,1);
     let sumText=`販売数 ${totalQty.toLocaleString()}個　|　合計金額 ¥${Math.round(totalAmt).toLocaleString()}`;
     if(hasPrev){
-      const qRatio = prevQty>0 ? Math.round(cmpQty/prevQty*100) : null;
-      const aRatio = prevAmt>0 ? Math.round(cmpAmt/prevAmt*100) : null;
-      const arrow=r=>r==null?'-':(r>=100?'▲':'▼')+Math.abs(r-100)+'%';
+      const ratio=(cur,base)=>{ if(!(base>0)) return '-'; const r=Math.round(cur/base*100); return (r>=100?'▲':'▼')+Math.abs(r-100)+'%'; };
       if(CUR1_AGG) sumText += `　|　今期(${CMP_CUR_STR}) ${cmpQty.toLocaleString()}個`;
-      sumText += `　|　${CUR1_AGG?`前年(${CMP_PREV_STR})`:'前年同期'} ${prevQty.toLocaleString()}個（${arrow(qRatio)}）　|　前年金額 ¥${Math.round(prevAmt).toLocaleString()}（${arrow(aRatio)}）`;
+      const add=(lbl,str,q,a)=>{ if(q>0||a>0) sumText += `　|　${lbl}(${str}) ${q.toLocaleString()}個（${ratio(cmpQty,q)}） ¥${Math.round(a).toLocaleString()}（${ratio(cmpAmt,a)}）`; };
+      add('前期',CMP_PREV_STR,prevQty,prevAmt); add('前々期',CMP_PREV2_STR,prev2Qty,prev2Amt);
     }
     sumCell.value=sumText;
     sumCell.font={bold:true,size:10,name:'Yu Gothic'};
@@ -1498,11 +1505,21 @@ const kpiDelta=(cur,base)=>UI.delta(cur,base,'kpi-d');
 // 前年比の合計: 前年は「その期間にそのグループで売れた全商品」の合計（今期に売れていない商品も含める）。
 // 今期側は 1年以内なら表示中の rows の合計、1年超なら直近1年（CUR1_AGG）の合計。inG(pid) でグループを絞る（null=全体）
 function cmpTotals(rows,inG){
-  let qty=0,amount=0,curQty=0,curAmount=0;
+  let qty=0,amount=0,qty2=0,amount2=0,curQty=0,curAmount=0;
   for(const pid in PREV_AGG){if(inG&&!inG(pid))continue;const pv=PREV_AGG[pid];qty+=pv.qty;amount+=pv.amount;}
+  for(const pid in PREV2_AGG){if(inG&&!inG(pid))continue;const pv=PREV2_AGG[pid];qty2+=pv.qty;amount2+=pv.amount;}
   if(CUR1_AGG){for(const pid in CUR1_AGG){if(inG&&!inG(pid))continue;const cv=CUR1_AGG[pid];curQty+=cv.qty;curAmount+=cv.amount;}}
   else for(const r of rows){curQty+=r.qty;curAmount+=r.amount;}
-  return {qty,amount,curQty,curAmount};
+  return {qty,amount,qty2,amount2,curQty,curAmount};
+}
+// 前年比較ONのとき見出しの下に出す、前期・前々期の合計（自社商品アプリと同じ書き方）。ct は cmpTotals の結果
+function cmpStatsHtml(ct){
+  if(!comparisonMode||!ct||!(ct.qty||ct.qty2)) return '';
+  const ym=str=>str.replace(/(\d+\/\d+)\/\d+/g,'$1');   // 24/12/26〜25/12/25 → 24/12〜25/12（スマホで折り返さないように。細かい日付は表の見出しに出る）
+  const n=v=>v.toLocaleString()+'個', y=v=>'¥'+Math.round(v).toLocaleString();
+  const one=(lbl,str,q,a)=>q?`<span class="cs">${lbl}（${ym(str)}） <b>${n(q)}</b> ${UI.delta(ct.curQty,q)}<span class="cs-sep">／</span><b>${y(a)}</b> ${UI.delta(ct.curAmount,a)}</span>`:'';
+  return (CUR1_AGG?`<span class="cs">今期（${ym(CMP_CUR_STR)}） <b>${n(ct.curQty)}</b><span class="cs-sep">／</span><b>${y(ct.curAmount)}</b></span>`:'')
+    +one('前期',CMP_PREV_STR,ct.qty,ct.amount)+one('前々期',CMP_PREV2_STR,ct.qty2,ct.amount2);
 }
 // グループ名（メーカー／カテゴリ／大分類）に属する商品かどうか
 function groupPidFilter(g,sub){
@@ -1513,7 +1530,7 @@ function prevTotalOf(rows,g){
   return cmpTotals(rows, g==null?null:groupPidFilter(g));
 }
 // 前年比の比較対象の説明（1年超の期間は 今期=直近1年 と 前年=その前の1年）
-function cmpTitle(){return CUR1_AGG?`前年比: 今期 ${CMP_CUR_STR} と 前年 ${CMP_PREV_STR} の比較`:`前年比: 前年同期 ${CMP_PREV_STR} との比較`;}
+function cmpTitle(){return CUR1_AGG?`前年比: 今期 ${CMP_CUR_STR} と 前期 ${CMP_PREV_STR} の比較`:`前年比: 前期 ${CMP_PREV_STR} との比較`;}
 // isAll=true は全商品TOP100の画面（ラベルに「（全商品）」を付ける。自社商品アプリと同じ表記）
 function renderKPI(qty,amount,cost,skuCount,prev,isAll){
   const on=!!prev;
@@ -1577,7 +1594,8 @@ function showAllGroups(){
   Object.keys(AGG).forEach(g=>Object.assign(items, AGG[g].items));
   const allRows=itemRows(items);
   const ranks=computeRanks(allRows);
-  renderKPI(ALL_TOTAL.qty, ALL_TOTAL.amount, costOf(allRows), allRows.length, prevTotalOf(allRows), true);   // KPI・前年比較は全商品の数字
+  const ct=prevTotalOf(allRows);
+  renderKPI(ALL_TOTAL.qty, ALL_TOTAL.amount, costOf(allRows), allRows.length, ct, true);   // KPI・前年比較は全商品の数字
   // 表は全商品の上位100（個数順／金額順は rankMetric）に絞ってから、今の並び替えで表示する
   const rows=allRows.filter(r=>ranks[r.pid]<=ALL_TOP_N);
   sortItems(rows);
@@ -1591,7 +1609,7 @@ function showAllGroups(){
   } else {
     cnt = Object.keys(AGG).length;
   }
-  document.getElementById('cat-stats').innerHTML=`<span class="cs">${cntLabel} <b>${cnt}</b></span>`;
+  document.getElementById('cat-stats').innerHTML=`<span class="cs">${cntLabel} <b>${cnt}</b></span>`+cmpStatsHtml(ct);
   document.getElementById('col-tog').style.display='flex';
   syncColTogButtons();
   renderRankTable(rows, ALL_TOTAL.amount, listCol==='maker', listCol==='category', ranks);
@@ -1612,17 +1630,18 @@ function showGroup(g){
     document.getElementById('cat-name').textContent = g;
     document.getElementById('cat-rate').textContent='';
     document.getElementById('cat-stats').innerHTML='';
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="12"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     renderKPI(0,0,0,0,null);
     UI.shelf([]);
     renderOverview(g,[]);
     return;
   }
   const rows=itemRows(agg.items);
-  renderKPI(agg.qty, agg.amount, costOf(rows), rows.length, prevTotalOf(rows,g));
+  const ct=prevTotalOf(rows,g);
+  renderKPI(agg.qty, agg.amount, costOf(rows), rows.length, ct);
   document.getElementById('cat-name').textContent = g;
   document.getElementById('cat-rate').textContent = (groupMode==='maker'&&ALL_MAKERS[g]!=null) ? '掛け率 '+ALL_MAKERS[g] : '';
-  document.getElementById('cat-stats').innerHTML=`<span class="cs">全体の <b>${(agg.amount/(ALL_TOTAL.amount||1)*100).toFixed(1)}%</b></span>`;
+  document.getElementById('cat-stats').innerHTML=`<span class="cs">全体の <b>${(agg.amount/(ALL_TOTAL.amount||1)*100).toFixed(1)}%</b></span>`+cmpStatsHtml(ct);
   if(groupMode==='maker'){
     renderRankTableGroupedByCategory(rows, agg.amount);
   } else {
@@ -1732,10 +1751,12 @@ function heatBg(val,maxVal){
 }
 function mainRowHtml(r, rank, totalAmount, maxAmt, maxQty, showMakerTag, search){
   const barPct=Math.round(r.amount/maxAmt*100), pct=(r.amount/(totalAmount||1)*100);
-  const prevQty=PREV_AGG[r.pid]?PREV_AGG[r.pid].qty:0;
-  // 1年を超える期間では、今期＝直近1年の数量と前年を比べる（直近1年に販売が無ければ NEW にしない）
+  const prevQty=PREV_AGG[r.pid]?.qty||0, prev2Qty=PREV2_AGG[r.pid]?.qty||0;
+  // 1年を超える期間では、今期＝直近1年の数量と前期・前々期を比べる（直近1年に販売が無ければ NEW にしない）
   const curQty=CUR1_AGG?(CUR1_AGG[r.pid]?.qty||0):r.qty;
-  const cmp=prevQty?`${prevQty.toLocaleString()}<br> ${UI.delta(curQty,prevQty)}`:curQty?'<span class="cmp-new">NEW</span>':'<span class="nil">-</span>';
+  // NEW は、前期にも前々期にも売れていない商品だけ（前期に売れていなくても、前々期に売れていれば新商品ではない）
+  const nil='<span class="nil">-</span>', cmpOf=q=>q?`${q.toLocaleString()}<br> ${UI.delta(curQty,q)}`:nil;
+  const cmp=!prevQty&&!prev2Qty&&curQty?'<span class="cmp-new">NEW</span>':cmpOf(prevQty), cc=search?'s-cmp-col':'cmp-col';
   return `<tr data-id="${x(r.pid)}" data-qty="${r.qty}" data-amt="${r.amount}">
     <td class="rank-col"><span class="rn${rank<=3?' r'+rank:''}">${rank}</span></td>
     <td class="img-col img-cell">${thumbHtml(r.code)}</td>
@@ -1745,7 +1766,7 @@ function mainRowHtml(r, rank, totalAmount, maxAmt, maxQty, showMakerTag, search)
     <td class="cc">${codeHtml(r.code)}<span class="m-price">¥${r.price.toLocaleString()}</span></td>
     <td class="num price-col">¥${r.price.toLocaleString()}</td>
     <td class="num qty-col"${heatmapMode?` style="${heatBg(r.qty,maxQty)}"`:''}>${r.qty.toLocaleString()}</td>
-    <td class="num ${search?'s-cmp-col':'cmp-col'} c1" data-l="前年">${cmp}</td>
+    <td class="num ${cc} c1" data-l="前期">${cmp}</td><td class="num ${cc}" data-l="前々期">${cmpOf(prev2Qty)}</td>
     <td class="num amt-col">¥${Math.round(r.amount).toLocaleString()}</td>`
     +(search?'':`<td class="rate-col"><div class="bb"><div class="bf" style="width:${barPct}%"></div></div><div class="pct">${pct.toFixed(1)}%</div></td>`)+'</tr>';
 }
@@ -1754,7 +1775,7 @@ function renderRankTable(rows, totalAmount, showMakerTag, showCatCol, ranks){
   document.getElementById('rank-tbl').classList.toggle('show-catcol', showCatCol);
   const note=document.getElementById('rank-note');
   if(!rows.length){
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="12"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     note.textContent='';
     return;
   }
@@ -1772,7 +1793,7 @@ function renderRankTableGroupedByCategory(rows, totalAmount){
   document.getElementById('rank-tbl').classList.toggle('show-catcol', false);
   const note=document.getElementById('rank-note');
   if(!rows.length){
-    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="11"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
+    document.getElementById('rank-tbody').innerHTML='<tr><td colspan="12"><div class="empty">この期間に売れた商品はありません</div></td></tr>';
     note.textContent='';
     return;
   }
@@ -1792,7 +1813,7 @@ function renderRankTableGroupedByCategory(rows, totalAmount){
     if(count>=ROW_LIMIT) break;
     const localRanks=computeRanks(items);
     sortItems(items);
-    parts.push(`<tr class="fmt-hdr" data-n="${x(cat)}"><td colspan="11">${x(cat)}<span class="fmt-n">${items.length}種</span></td></tr>`);
+    parts.push(`<tr class="fmt-hdr" data-n="${x(cat)}"><td colspan="12">${x(cat)}<span class="fmt-n">${items.length}種</span></td></tr>`);
     for(const r of items){
       if(count>=ROW_LIMIT) break;
       parts.push(mainRowHtml(r, localRanks[r.pid], totalAmount, maxAmt, maxQty, false));
@@ -2249,7 +2270,7 @@ function renderSearch(){
   window._lastSearch={q:searchQuery,rows};       // 検索結果のカタログPDF用
   document.getElementById('search-pdf').style.display=rows.length?'':'none';
   const searchNote=document.getElementById('search-note');
-  const colspan=9;
+  const colspan=10;
   refreshVisibleTableWidth();
   if(!rows.length){
     document.getElementById('search-tbody').innerHTML=`<tr><td colspan="${colspan}"><div class="empty">一致する商品は、この期間に売れていません。<br>期間を「全期間」にするか、別の言葉で探してみてください</div></td></tr>`;
@@ -2674,6 +2695,8 @@ try{ USER_COL_W=JSON.parse(localStorage.getItem(COL_W_KEY)||'{}')||{}; }catch(e)
 function saveUserColW(){ try{ localStorage.setItem(COL_W_KEY, JSON.stringify(USER_COL_W)); }catch(e){} }
 const FLEX_COLS=[['code-col',15,240],['cat-col',5,190],['tag-col',5,140]];
 const FLEX_NAME_WEIGHT=70, FLEX_NAME_MIN=158;
+// [列クラス, ふだんの幅px（HTMLの width と同じ）, 狭い画面で前年比較を出すときの幅px]
+const CMP_TIGHT_COLS=[['rank-col',62,46],['price-col',82,74],['qty-col',76,66],['cmp-col',84,66],['s-cmp-col',84,66],['amt-col',108,98]];
 function fillRemainingWidth(table){
   const wrapper=table.closest('.tw');
   const nameTh=table.querySelector('thead th.name-col');
@@ -2682,6 +2705,9 @@ function fillRemainingWidth(table){
   if(avail<=0) return; // 非表示のビュー（clientWidth=0）で計算すると商品名列が最小幅に潰れるためスキップ
   if(table.tHead&&getComputedStyle(table.tHead).display==='none') return; // スマホのカード表示中は列幅計算しない
   const visible=th=>getComputedStyle(th).display!=='none';
+  // 前年比較の2列（前期・前々期）を出すと、iPad の縦向きなどでは前々期が画面の右に隠れるので、数字の列を詰めて見えるようにする
+  const tight=comparisonMode&&avail<960;
+  for(const [sel,w,narrow] of CMP_TIGHT_COLS) table.querySelectorAll('thead th.'+sel).forEach(th=>{ th.style.width=(tight?narrow:w)+'px'; });
   const flex=[];
   for(const [cls,weight,max] of FLEX_COLS){
     const th=table.querySelector('thead th.'+cls);
@@ -2860,13 +2886,13 @@ function renderTrendPanel(){
   // 日別表示のときは前年同日との比較はブレが大きいので出さない
   const showPrev=tp.gran==='month'&&xKeys.length<=14&&prevTot>0;
   const series=[{key:'cur',label:'今期',points:cur}];
-  if(showPrev)series.unshift({key:'prev',label:'前年',points:prev});
+  if(showPrev)series.unshift({key:'prev',label:'前期',points:prev});
   const H=isPhoneView()?176:232;
   body.innerHTML=trendSvg(series,xKeys,{w:W,h:H,metric:trendMetric,gran:tp.gran})
     +'<div class="tc-tip" hidden></div>'
     +'<div class="tc-legend"><span class="tc-lg"><i></i>今期</span>'
-    +(showPrev?'<span class="tc-lg"><i class="pv"></i>前年 '+x(CMP_PREV_STR)+'</span>':'')
-    +'<span class="tc-note">'+(tp.gran==='day'?(trendBack?'日ごとの推移です':''):(xKeys.length>14?'期間が長いので、前年の棒は省いています':'月の棒を押すと、その月だけに絞り込みます'))+'</span></div>';
+    +(showPrev?'<span class="tc-lg"><i class="pv"></i>前期 '+x(CMP_PREV_STR)+'</span>':'')
+    +'<span class="tc-note">'+(tp.gran==='day'?(trendBack?'日ごとの推移です':''):(xKeys.length>14?'期間が長いので、前期の棒は省いています':'月の棒を押すと、その月だけに絞り込みます'))+'</span></div>';
   body._tc={xKeys,series,metric:trendMetric,gran:tp.gran};
   bindTrendEvents(body);
   if(sub)sub.textContent=(window._ovCat||'')+(tp.gran==='day'?'（日ごと）':'（月ごと）')+' 合計 '+tcFmtV(cur.reduce((a,b)=>a+b,0),trendMetric);
