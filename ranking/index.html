@@ -111,7 +111,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v424</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v425</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -2053,6 +2053,9 @@ function zodiacPrev(){
   _zodiacPrevOf=DATA.products;
   return _zodiacPrev=M;
 }
+// 福袋は年度ごとに品番が変わる（LBG-年度2桁01）ので、前の年度の福袋と比べる（2027年度 LBG-2701 ← 2026年度 LBG-2601 ← 2025年度 LBG-2501。2026-12-27 ユーザー指示）。
+// n 年度前の品番を返す。福袋でなければ ''
+function luckyPrevCode(code,n){const m=/^LBG-(\d\d)01$/.exec(code);return m?'LBG-'+String(+m[1]-n).padStart(2,'0')+'01':'';}
 function calcEditionPrev(rows){
   const itemPrevQA={},itemPrev2QA={},prevCodes={};   // prevCodes: 前年版のどの品番と比べたか
   function designName(n){const m=(n||'').match(/([A-Za-z][A-Za-z0-9 &]*)\s*$/);return m?m[1].trim():'';}
@@ -2156,6 +2159,13 @@ function calcEditionPrev(rows){
       }
       for(const it of unm)if(tgt[it.code]===undefined)tgt[it.code]=null;
     }
+  }
+  // 福袋（手帳・カレンダーのような年版カテゴリではないので、品番の年度で対応させる）
+  for(const{code}of rows){
+    const p1=luckyPrevCode(code,1); if(!p1)continue;
+    const qaOf=(idx,c)=>idx[c]&&idx[c][0]>0?[idx[c][0],idx[c][1]]:null;
+    itemPrevQA[code]=qaOf(prevByCode,p1); itemPrev2QA[code]=qaOf(prev2ByCode,luckyPrevCode(code,2));
+    prevCodes[code]=DATA.products[p1]?[p1]:[];
   }
   return {prev:itemPrevQA,prev2:itemPrev2QA,codes:prevCodes};
 }
@@ -4316,11 +4326,11 @@ UI.app={
     eachSaleOf(code,dateFrom,dateTo,(d,s,qa)=>{const e=st[s]||(st[s]=[0,0]);e[0]+=qa[0];e[1]+=qa[1];if(str==='all'||s===str){qty+=qa[0];amount+=qa[1];}});
     for(const[c,cd]of Object.entries(aggregated))if(cd[code]){cat=c;break;}
     if(!cat)outer:for(const bs of Object.values(PRELOADED.by_store).reverse())for(const cats of Object.values(bs))for(const[rc,cd]of Object.entries(cats))for(const r of [code,...(CODE_RAWS[code]||[])])if(cd[r]){cat=resolveCatOf(rc,r).cat;break outer;}
-    // 直近12か月の月別。手帳・カレンダーは前年版の商品、それ以外は同じ商品の1年前と比べる
+    // 直近12か月の月別。手帳・カレンダーは前年版の商品、福袋は前の年度の福袋、それ以外は同じ商品の1年前と比べる
     const keys=[]; for(let y=+la.slice(0,4),m=+la.slice(5,7),i=0;i<12;i++){keys.unshift(y+'-'+String(m).padStart(2,'0'));if(!--m){m=12;y--;}}
     const mon=(c,ks)=>{const e=allTimeMonthly()[c];return ks.map(k=>e&&e.m[k]?e.m[k][0]:0);};
     const pk=keys.map(k=>shiftYm(k,-1)); let pc=[code], label='前の1年';
-    if(isYearGroupCat(cat)){
+    if(isYearGroupCat(cat)||luckyPrevCode(code,1)){
       const rows=[...new Set([code,...Object.keys(aggregated[cat]||{})])].map(c=>({code:c,yc:cat}));
       pc=calcEditionPrev(rows).codes[code]||[]; label='前年版 '+pc.join('・');
     }
