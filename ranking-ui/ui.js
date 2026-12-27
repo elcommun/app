@@ -125,6 +125,8 @@ const UI=(()=>{
   }
 
   // ── 商品の詳細パネル ──
+  // カテゴリ（メーカー）への道順のリンク。steps=[{kind,key,name}]（大分類→小分類）。押すと UI.app.goTo(kind,key) で左メニューと同じ画面を開く
+  const crumb=steps=>`<span class="dt-crumb">${steps.map(s=>`<button type="button" class="dt-go" data-kind="${x(s.kind)}" data-key="${x(s.key)}">${x(s.name)}</button>`).join(ic('chev'))}</span>`;
   let dtIds=[], dtI=-1, dtBack=null;
   function openDetail(id,ids){
     dtIds=ids&&ids.length?ids:[id]; dtI=dtIds.indexOf(id);
@@ -160,6 +162,7 @@ const UI=(()=>{
     ch._tc={xKeys:p.keys,series:[...(p.prev?[{key:'prev',label:p.prev.label,points:p.prev.points}]:[]),{key:'cur',label:'この1年',points:p.cur}],metric:'qty',gran:'month',noFocus:true};
     bindTrendEvents(ch);
     if(im)$('dt-im').addEventListener('click',()=>openLightbox(im.full));
+    sc.querySelectorAll('.dt-go').forEach(b=>b.addEventListener('click',()=>{closeDetail();UI.app.goTo(b.dataset.kind,b.dataset.key);document.querySelector('.main').scrollTop=0;window.scrollTo(0,0);}));
   }
 
   // ── 骨組みに要る要素と、共通の操作の登録（HTMLの読み込み直後に1回呼ぶ） ──
@@ -204,7 +207,7 @@ const UI=(()=>{
   }
   // Esc で閉じる順番は各アプリの処理に任せる。閉じるものがあれば true
   const escClose=()=>{if(!$('dt').classList.contains('open'))return false;closeDetail();return true;};
-  return {ic,disp,delta,storeName,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
+  return {ic,crumb,disp,delta,storeName,shelf,drawShelf,movers,setView,sharpen,openDetail,closeDetail,escClose,mount,addDays,app:null};
 })();
 
 // 表の小さな画像を押したとき（画像で並べているときは、行ごと詳細を開くので何もしない）

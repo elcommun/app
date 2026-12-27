@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#2B6CB0">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
-<link rel="stylesheet" href="../ranking-ui/ui.css?v=7">
+<link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -94,7 +94,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v229</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v230</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -307,7 +307,7 @@
   </main>
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
-<script src="../ranking-ui/ui.js?v=7"></script>
+<script src="../ranking-ui/ui.js?v=8"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -3022,6 +3022,17 @@ UI.app={
     const p=ALL_PRODUCTS[pid], k=imgKey(p[3]), d=window.IMG_INDEX&&window.IMG_INDEX[k], n=UI.disp(p[1]), v=UI.disp(p[2]);
     return {name:n+(v?' '+v:''),short:n+(v?' '+v.replace(/（[\w.-]+）$/,''):''),img:d?{thumb:`thumbs/${k}.jpg`,full:`images/${k}.jpg`,w:d[0],h:d[1]}:null};
   },
+  // カテゴリ別の左メニューと同じ道順（インテリア小物 › フック・クリップ）
+  catPath(cat){
+    const m=MACRO_GROUPS.find(m=>m.cats.includes(cat));
+    return [...(m&&m.name!==cat?[m.name]:[]),cat].map(c=>({kind:'category',key:c,name:c}));
+  },
+  // 詳細パネルのメーカー・カテゴリのリンク: 要るときだけメーカー別／カテゴリ別を切り替えて、その画面を開く
+  goTo(kind,key){
+    if(groupMode!==kind) setGroupMode(kind);
+    if(kind==='category') this.catPath(key).slice(0,-1).forEach(s=>expandedMacros.add(s.key));
+    selectGroup(key);
+  },
   detail(pid){
     const p=ALL_PRODUCTS[pid]; if(!p)return null;
     const dF=document.getElementById('f-date-from').value||PRELOADED.date_from, dT=document.getElementById('f-date-to').value||PRELOADED.date_to, store=document.getElementById('f-store').value;
@@ -3035,7 +3046,7 @@ UI.app={
     for(let y=+la.slice(0,4),mo=+la.slice(5,7),i=0;i<12;i++){keys.unshift(y+'-'+String(mo).padStart(2,'0'));if(!--mo){mo=12;y--;}}
     const pts=keys.map(k=>m[shiftYm(k,-1)]||0), base=rakutenCodeBase(p[3]);
     const f=d=>d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
-    return {name:UI.disp(p[1]),sub:UI.disp(p[2]),meta:[x(p[0]),'商品番号 '+x(p[3]),x(p[5])],stockout:'',
+    return {name:UI.disp(p[1]),sub:UI.disp(p[2]),meta:[UI.crumb([{kind:'maker',key:p[0],name:p[0]}]),'商品番号 '+x(p[3]),UI.crumb(this.catPath(p[5]))],stockout:'',
       qty,amount,price:unitPriceOf(p,qty,amount),priceLabel:'税抜単価',keys,cur:keys.map(k=>m[k]||0),prev:pts.some(v=>v)?{label:'前の1年',points:pts}:null,
       stores:Object.entries(st).map(([s,v])=>({store:s,qty:v[0],amount:v[1]})).filter(r=>r.qty).sort((a,b)=>b.qty-a.qty),
       period:f(dF)+'〜'+f(dT),history:x(getSalePeriodText(pid))+outageHtml(pid),

@@ -377,6 +377,10 @@ details[open]>.tc-head::before{transform:rotate(45deg) translate(-2px,-2px)}
 .dt-nm{font-size:18px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 .dt-var{font-size:14px;color:var(--ink2);margin-top:2px;overflow-wrap:anywhere}
 .dt-meta{font-size:13px;color:var(--ink3);margin-top:8px;line-height:1.75;overflow-wrap:anywhere}
+.dt-crumb{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 3px}
+.dt-crumb .ic{width:13px;height:13px;color:var(--ink3)}
+.dt-go{border:0;background:none;padding:3px 0;font:inherit;text-align:left;color:var(--ac-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ac-mid);cursor:pointer}
+.dt-go:hover{text-decoration-color:currentColor}
 .dt-so{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--danger);background:var(--red-lt);border-radius:5px;padding:2px 9px}
 .dt-kpi{display:flex;gap:26px;padding:18px 0 4px}
 .dt-kpi div{font-size:12px;color:var(--ink3)}
