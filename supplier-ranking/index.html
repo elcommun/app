@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
 <link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
-<link rel="stylesheet" href="../ranking-ui/sheet.css?v=1">
+<link rel="stylesheet" href="../ranking-ui/sheet.css?v=2">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（自社側と共通）。ここにはカタログPDFの見た目と、メーカーアプリの色だけを置く */
 :root{--ac:#2B6CB0;--ac-ink:#1F5590;--ac-soft:#EDF4FB;--ac-mid:#9CC0E4;--sw:372px}
@@ -36,42 +36,7 @@
 .cg-tb-close:hover{background:rgba(255,255,255,.12)}
 .cg-scroll{flex:1 1 auto;overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start}
 #catalog-print{background:transparent}
-/* 横向きA4ページ。上部に全幅の見出し＋下部に2カラム。JSが列の高さを実測して分配する */
-.cg-page{width:281mm;height:194mm;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.2);box-sizing:border-box;margin:0 auto 16px;display:flex;flex-direction:column;overflow:hidden}
-.cg-cols{flex:1 1 auto;min-height:0;display:flex;gap:8mm}
-.cg-col{width:calc(50% - 4mm);height:100%;overflow:hidden;font-size:0}
-.cg-page>.cg-sec{margin:2px 0 6px;flex:0 0 auto}
-.cg-sec{font-size:14px;font-weight:700;color:#2c2c3a;border-bottom:2px solid #E85D26;padding-bottom:3px;margin:10px 0 5px}
-.cg-sec-cnt{font-size:10px;font-weight:400;color:#888}
-.cg-sub{display:block;font-size:11px;font-weight:700;color:#555;background:#f1ece4;border-left:3px solid #E85D26;padding:2px 7px;margin-top:3px}
-.cg-sub-cnt{font-weight:400;font-size:9px;color:#999}
-/* CSS Gridはページ跨ぎの印刷描画が不安定（空白ページが出る）ため、印刷に強い inline-block 方式で並べる。font-size:0 で余白を消す */
-.cg-card{display:inline-block;width:10.7%;margin:0.2%;vertical-align:top;box-sizing:border-box;position:relative;border:1px solid #e2ddd4;border-radius:4px;padding:2px 2px 3px;text-align:center;background:#fff;color:#2c2c3a}
-.cg-rank{position:absolute;top:2px;left:2px;min-width:15px;height:15px;line-height:15px;padding:0 3px;border-radius:8px;font-size:9px;font-weight:700;color:#fff;background:#9a948c;box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:1}
-.cg-rank.k1{background:#E85D26}.cg-rank.k2{background:#888}.cg-rank.k3{background:#a07040}
-.cg-rank.ko{background:#ece8e2;color:#8c867d;box-shadow:none;border:1px solid #ddd7cf;box-sizing:border-box;line-height:13px}
-.cg-imgbox{width:100%;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;margin:1px 0 2px}
-.cg-img{width:100%;height:100%;object-fit:contain}
-.cg-noimg{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:1px dashed #ddd7cf;border-radius:2px;box-sizing:border-box;font-size:6px;color:#b9b2a8;text-align:center}
-.cg-pname{font-size:6.5px;font-weight:600;line-height:1.12;height:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-.cg-var{font-size:5.5px;line-height:1.15;height:6.5px;color:#7a746b;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cg-mk{display:block;font-size:5.5px;color:#7a746b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cg-line{margin-top:1px;text-align:center}
-.cg-code{display:block;font-family:monospace;font-size:5.5px;line-height:1.1;max-height:12.5px;overflow:hidden;word-break:break-all}
-.cg-price{display:block;font-size:6px;white-space:nowrap}
-.cg-qty,.cg-amt{margin-top:1px;border-radius:3px;padding:1px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cg-qty{font-size:9px;font-weight:700}
-.cg-amt{font-size:6.5px;font-weight:600}
 .cg-wait{background:#fff;padding:40px 60px;border-radius:8px;font-size:14px;color:#555;box-shadow:0 4px 24px rgba(0,0,0,.2)}
-.cg-rt-wrap{font-size:10px;margin:8px 0 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cg-rt-title{font-size:10px;font-weight:700;color:#2c2c3a;border-bottom:2px solid #E85D26;padding-bottom:2px;margin:0 0 4px}
-.cg-rt-grid{column-count:2;column-gap:7px}
-.cg-rt-row{display:flex;align-items:center;gap:3px;font-size:8.5px;padding:1px 2px;border-bottom:1px solid #f0eae2;break-inside:avoid}
-.cg-rt-rk{flex:0 0 auto;width:12px;text-align:center;font-weight:700;color:#b3ada4}
-.cg-rt-rk.k1{color:#E85D26}.cg-rt-rk.k2{color:#888}.cg-rt-rk.k3{color:#a07040}
-.cg-rt-img{flex:0 0 auto;width:18px;height:25px;object-fit:contain}
-.cg-rt-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cg-rt-v{flex:0 0 auto;text-align:right;white-space:nowrap;font-weight:600}
 @media print{
   @page{size:A4 landscape;margin:8mm}
   body.catalog-open>*:not(#catalog-modal){display:none!important}
@@ -82,12 +47,6 @@
   .cg-toolbar{display:none!important}
   #catalog-print{width:auto;padding:0;box-shadow:none;background:#fff}
   #catalog-print{zoom:1!important}
-  /* JSで分配済みの各 .cg-page を1枚ずつ印刷（高さは内容に合わせ、ページ間で改ページ） */
-  .cg-page{width:auto!important;height:auto!important;box-shadow:none!important;margin:0!important;break-after:page;break-inside:avoid}
-  .cg-page:last-child{break-after:auto}
-  .cg-cols{height:auto!important}
-  .cg-col{height:auto!important;overflow:visible!important}
-  .cg-card,.cg-sub,.cg-sec{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -95,7 +54,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="メーカーとカテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v231</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v232</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><a href="https://elcommun.github.io/app/ranking/">自社<span class="long">商品</span></a><span aria-current="page">仕入れ<span class="long">商品</span></span></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -309,7 +268,7 @@
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
 <script src="../ranking-ui/ui.js?v=8"></script>
-<script src="../ranking-ui/sheet.js?v=1"></script>
+<script src="../ranking-ui/sheet.js?v=2"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -2013,91 +1972,9 @@ function cgGroupsOf(keys){
   }
   return groups.sort((a,b)=>b[m]-a[m]);
 }
-function cgHeat(val,maxVal){
-  if(!maxVal||!val)return {bg:'#ffffff',light:true};
-  const r=Math.min(val/maxVal,1);
-  return {bg:`rgb(${Math.round(232+23*(1-r))},${Math.round(93+150*(1-r))},${Math.round(38+200*(1-r))})`,light:r<=0.5};
-}
-function cgCardHtml(it,maxV,showMaker){
-  const m=cgMetric();
-  const heat=cgHeat(it[m],maxV);
-  const hs=`background:${heat.bg};color:${heat.light?'#7a3a16':'#fff'}`;
-  const rankCls=it.rank<=3?('k'+it.rank):'ko';
-  return `<div class="cg-card">
-          <div class="cg-rank ${rankCls}">${it.rank}</div>
-          <div class="cg-imgbox">${imgHas(it.code)?prodImgHtml(it.code,'cg-img',''):'<span class="cg-noimg">画像なし</span>'}</div>
-          <div class="cg-pname">${x(it.name)}</div>
-          <div class="cg-var">${x(it.varName||'')}</div>
-          <div class="cg-line">${showMaker?`<span class="cg-mk">${x(it.maker)}</span>`:''}<span class="cg-code">${x(dispCode(it.code))}</span><span class="cg-price">¥${(it.price||0).toLocaleString()}</span></div>
-          <div class="cg-qty" style="${m==='qty'?hs:''}">${it.qty.toLocaleString()}個</div>
-          <div class="cg-amt" style="${m==='amount'?hs:''}">¥${Math.round(it.amount).toLocaleString()}</div>
-        </div>`;
-}
-function cgSecHtml(icon,label,n,qty,amount){
-  return `<div class="cg-sec">${icon} ${x(label)} <span class="cg-sec-cnt">(${n.toLocaleString()}種 ／ ${qty.toLocaleString()}個 ／ ¥${Math.round(amount).toLocaleString()})</span></div>`;
-}
-function cgSubHtml(label,rows){
-  const s=cgSum(rows);
-  return `<div class="cg-sub">▌ ${x(label)} <span class="cg-sub-cnt">(${s.n}種 ／ ${s.qty.toLocaleString()}個)</span></div>`;
-}
 // 商品番号の自然順（数字は数として比較。ranking の品番順に相当）
 const CG_COLLATOR=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 function cgCodeCmp(a,b){return CG_COLLATOR.compare(a.code,b.code)||(a.code<b.code?-1:a.code>b.code?1:0);}
-// 小見出し内の売上ランキング表（TOP10。個数/金額は rankMetric どおり）。2種以上の小見出しすべてに付ける。rows は順位付き
-function cgTopTable(label,rows){
-  if(rows.length<2)return '';   // 2種以上の小見出しすべてに付ける（1種だけなら順位を付ける意味が無い）
-  const m=cgMetric(),top=rows.slice(0,10);
-  const row=r=>`<div class="cg-rt-row"><span class="cg-rt-rk ${r.rank<=3?'k'+r.rank:'ko'}">${r.rank}</span>${prodImgHtml(r.code,'cg-rt-img','')}<span class="cg-rt-nm">${x(r.name)}${r.varName?' '+x(r.varName):''}</span><span class="cg-rt-v">${m==='amount'?'¥'+Math.round(r.amount).toLocaleString():r.qty.toLocaleString()}</span></div>`;
-  return `<div class="cg-rt-wrap"><div class="cg-rt-title">${x(label)} ${m==='amount'?'金額':'個数'}ランキング（TOP${top.length}）</div><div class="cg-rt-grid">${top.map(row).join('')}</div></div>`;
-}
-// 1つのまとまり（見出し・小見出し・カード）→ ブロック配列。小見出しの直後に売上ランキング表、続けて小見出しごとに商品番号順のカード（バッジの順位は小見出し内の個数/金額順位）
-function cgBlocks(sec,subs,showMaker,multiSub){
-  const m=cgMetric(),blocks=[{type:'sec',html:sec}];
-  for(const s of subs){
-    if(!s.rows.length)continue;
-    if(multiSub)blocks.push({type:'sub',html:cgSubHtml(s.label,s.rows)});
-    const maxV=s.rows.reduce((a,r)=>Math.max(a,r[m]),1);
-    const rt=cgTopTable(s.label,s.rows);   // s.rows は個数/金額順（rank 付き）。小見出しの直後（カードの前）に置く
-    if(rt)blocks.push({type:'cgrank',html:rt});
-    for(const r of [...s.rows].sort(cgCodeCmp))blocks.push({type:'card',html:cgCardHtml(r,maxV,showMaker)});
-  }
-  return blocks;
-}
-function cgPaginate(blocks,container){
-  container.innerHTML='';
-  const tpl=document.createElement('div');
-  let page=null,cols=null,col=null,colIdx=0,curTitle=null;
-  const makeNode=h=>{tpl.innerHTML=h;return tpl.firstElementChild;};
-  const newCol=()=>{col=document.createElement('div');col.className='cg-col';cols.appendChild(col);};
-  const newPage=t=>{
-    page=document.createElement('div');page.className='cg-page';container.appendChild(page);
-    if(t)page.appendChild(makeNode(t));
-    cols=document.createElement('div');cols.className='cg-cols';page.appendChild(cols);
-    colIdx=0;newCol();
-  };
-  const advance=()=>{if(colIdx===0){colIdx=1;newCol();}else newPage(curTitle);};
-  const place=html=>{                                  // 追加し、列からあふれたら次カラムへ折り返す
-    const node=makeNode(html);
-    col.appendChild(node);
-    if(col.scrollHeight>col.clientHeight+1){
-      col.removeChild(node);
-      let orphan=null;                                 // 直前の小見出しが列末で孤立しないよう一緒に送る
-      const last=col.lastElementChild;
-      if(last&&last.classList.contains('cg-sub')){orphan=last;col.removeChild(last);}
-      advance();
-      if(orphan)col.appendChild(orphan);
-      col.appendChild(node);
-    }
-  };
-  for(const b of blocks){
-    if(b.type==='sec'){
-      curTitle=b.html;newPage(curTitle);               // まとまりごとに新ページ＋両カラムを突き抜ける全幅の見出し
-    }else{
-      if(!page)newPage(curTitle);
-      place(b.html);
-    }
-  }
-}
 let CG_SEQ=0;
 function cgPeriodStr(){
   const f=document.getElementById('f-date-from').value||PRELOADED.date_from,t=document.getElementById('f-date-to').value||PRELOADED.date_to;
@@ -2110,15 +1987,14 @@ function fitCatalogZoom(){
   const cont=document.getElementById('catalog-print'); if(!cont)return;
   cont.style.zoom='';
   if(!document.getElementById('catalog-modal').classList.contains('open'))return;
-  const pg=cont.querySelector('.cg-page,.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
+  const pg=cont.querySelector('.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
   const cs=getComputedStyle(sc), avail=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), w=pg.offsetWidth;
   if(w>avail&&avail>0)cont.style.zoom=(avail/w).toFixed(4);
 }
 window.addEventListener('resize',()=>{if(document.getElementById('catalog-modal').classList.contains('open'))fitCatalogZoom();});
-// render を渡すと、ブロックの分配の代わりに render(入れ物) でページを作る（検索結果のカタログ＝../ranking-ui/sheet.js）
-function showCatalog(blocks,render){
+function showCatalog(render){
   document.getElementById('catalog-period').textContent=cgPeriodStr();
-  SHEET.bar(document.querySelector('.cg-tb-r'),!!render,'商品番号');
+  SHEET.bar(document.querySelector('.cg-tb-r'),true,'商品番号');
   document.getElementById('catalog-modal').classList.add('open');
   document.body.classList.add('catalog-open');
   const cont=document.getElementById('catalog-print');
@@ -2129,7 +2005,7 @@ function showCatalog(blocks,render){
   // モーダルを開いてレイアウトを確定させてから、列の高さを実測してページ分配する
   setTimeout(()=>{
     if(seq!==CG_SEQ)return;
-    if(render)render(cont); else cgPaginate(blocks,cont);
+    render(cont);
     fitCatalogZoom();
     cgWaitImages(seq);
   },30);
@@ -2147,31 +2023,35 @@ function cgWaitImages(seq){
   note.textContent=`画像を読み込み中 0/${total}`;
   imgs.forEach(img=>{if(img.complete)tick();else{img.addEventListener('load',tick,{once:true});img.addEventListener('error',tick,{once:true});}});
 }
+// 1見出し分（カテゴリ1つ）を、../ranking-ui/sheet.js に渡す形にする。rows は順位（rank）付き。noMaker＝題名がメーカー名なので商品ごとには書かない
+function sheetCat(name,rows,noMaker){
+  // バリエーション名の後ろの番号（商品番号と同じ番号・APJの管理番号）は省く
+  return {name,series:[{label:'',items:rows.map(r=>({code:dispCode(r.code),name:r.name,v:String(r.varName||'').replace(/（[\w.-]+）$|-\d{8,}$/,''),maker:noMaker?'':r.maker,price:r.price||0,qty:r.qty,amount:r.amount,rank:r.rank,img:UI.app.brief(r.pid).img}))}]};
+}
+function openSheet(sections){
+  const store=document.getElementById('f-store').value;
+  SHEET.open({sub:[cgPeriodStr(),store==='all'?'すべての店舗':UI.storeName(store)],metric:cgMetric(),cols:13,maxH:70,extra:['amount'],cmp:cgCodeCmp,sections},showCatalog);
+}
 // 選んだメーカー（カテゴリ）のカタログ
 function openCatalog(keysArg){
   const keys=Array.isArray(keysArg)?keysArg:[...exportChecks];
-  const groups=cgGroupsOf(keys);
+  const groups=cgGroupsOf(keys), mk=groupMode!=='category';
   if(!groups.length){alert(groupMode==='category'?'カテゴリーを選択してください。':'メーカーを選択してください。');return;}
-  const blocks=[];   // 表紙は付けない（1ページ目からカード。自社商品と同じ）
-  const icon=groupMode==='category'?'📦':'🏭';
-  for(const g of groups)blocks.push(...cgBlocks(cgSecHtml(icon,g.name,g.n,g.qty,g.amount),g.subs,groupMode==='category',g.subs.length>1));
-  showCatalog(blocks);
+  openSheet(groups.map(g=>({kind:mk?'メーカー':'カテゴリ',title:g.name,cats:g.subs.map(s=>sheetCat(s.label,s.rows,mk))})));
 }
 // 今開いているメーカー／カテゴリ（親カテゴリなら中の小分類すべて）のカタログ
 function openGroupCatalog(){
   if(!currentGroup){alert(groupMode==='category'?'カテゴリーを選択してください。':'メーカーを選択してください。');return;}
   openCatalog(getGroupCats(currentGroup)||[currentGroup]);
 }
-// 検索結果のカタログ（画面の検索結果と同じ商品。カテゴリごとに区切り、カテゴリの合計が大きい順・小見出しごとに順位）
+// 検索結果のカタログ（画面の検索結果と同じ商品。カテゴリごとに区切り、カテゴリの合計が大きい順・見出しごとに順位）
 function openSearchCatalog(){
   const S=window._lastSearch;
   if(!S||!S.rows.length){alert('検索結果がありません。');return;}
   const m=cgMetric(),by=new Map();
   S.rows.forEach(r=>{if(!by.has(r.category))by.set(r.category,[]);by.get(r.category).push(r);});
   const subs=[...by.entries()].map(([c,rows])=>({label:c,rows:cgRank(rows)})).sort((a,b)=>cgSum(b.rows)[m]-cgSum(a.rows)[m]);
-  const t=cgSum(S.rows), store=document.getElementById('f-store').value;
-  const cats=subs.map(s=>({name:s.label,...cgSum(s.rows),series:[{label:'',items:s.rows.map(r=>({code:dispCode(r.code),name:r.name,v:String(r.varName||'').replace(/（[\w.-]+）$|-\d{8,}$/,''),maker:r.maker,price:r.price,qty:r.qty,amount:r.amount,rank:r.rank,img:UI.app.brief(r.pid).img}))}]}));
-  SHEET.open({q:S.q,sub:[cgPeriodStr(),store==='all'?'すべての店舗':UI.storeName(store)],...t,metric:m,cols:12,maxH:78,extra:['amount'],cmp:cgCodeCmp,cats},render=>showCatalog(null,render));
+  openSheet([{kind:'検索結果',title:S.q,cats:subs.map(s=>sheetCat(s.label,s.rows))}]);
 }
 function closeCatalog(){
   CG_SEQ++;

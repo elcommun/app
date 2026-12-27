@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="stylesheet" href="../fonts/hanken-grotesk.css">
 <link rel="stylesheet" href="../ranking-ui/ui.css?v=8">
-<link rel="stylesheet" href="../ranking-ui/sheet.css?v=1">
+<link rel="stylesheet" href="../ranking-ui/sheet.css?v=2">
 <style>
 /* 画面の見た目は ../ranking-ui/ui.css（メーカー側と共通）。ここにはカタログPDFの見た目と、自社アプリの色だけを置く */
 :root{--ac:#E85D26;--ac-ink:#BF420F;--ac-soft:#FDF0EA;--ac-mid:#F4B59A;--ac-fill:#D24B16;--r1:#E85D26;--r2:#888;--r3:#a07040}
@@ -34,61 +34,10 @@
 .cat-tb-close:hover{background:rgba(255,255,255,.12)}
 .cat-scroll{flex:1 1 auto;overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start}
 #catalog-print{background:transparent}
-/* 横向きA4ページ。上部に全幅メインタイトル＋下部に2カラム。JSが列の高さを実測して分配 */
-.cat-page{width:281mm;height:194mm;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.2);box-sizing:border-box;margin:0 auto 16px;display:flex;flex-direction:column;overflow:hidden}
-.cat-cols{flex:1 1 auto;min-height:0;display:flex;gap:8mm}
-.cat-col{width:calc(50% - 4mm);height:100%;overflow:hidden;font-size:0}
-.cat-page>.cat-sec-hdr{margin:2px 0 6px;flex:0 0 auto}
-.cat-sec-hdr{font-size:14px;font-weight:700;color:#2c2c3a;border-bottom:2px solid #E85D26;padding-bottom:3px;margin:10px 0 5px}
-.cat-sec-hdr.first{margin-top:0}
-.cat-sec-cnt{font-size:10px;font-weight:400;color:#888}
-/* CSS Gridはページ跨ぎの印刷描画が不安定（空白ページが出る）ため、印刷に強い
-   inline-block方式で8列を実現する。font-size:0でinline-block間の余白を消す。 */
-.cat-grid{display:block;font-size:0;margin-bottom:4px}
-.cat-fmt{display:block;font-size:11px;font-weight:700;color:#555;background:#f1ece4;border-left:3px solid #E85D26;padding:2px 7px;margin-top:3px}
-.cat-fmt-cnt{font-weight:400;font-size:9px;color:#999}
-.cat-ser{font-size:10.5px;background:#f7f4ee;border-left-color:#d9a58a}
-/* カレンダー：1年=1カラム（卓上+壁掛けを縦に重ね）。複数年は別カラムに並ぶ */
-.cal-col{font-size:0}
-.cal-yr{font-size:12px;font-weight:700;color:#2c2c3a;border-bottom:1.5px solid #E85D26;padding-bottom:2px;margin:0 0 4px}
-.cal-yr-cnt{font-size:9px;font-weight:400;color:#888}
-/* カレンダーのカードは1カラムに多く収めるため画像を小さめに */
-.cal-col .cat-imgbox{aspect-ratio:auto;height:44px}
-.cal-col .cat-img{width:auto;height:44px;max-width:100%}
-.cat-card{display:inline-block;width:10.7%;margin:0.2%;vertical-align:top;box-sizing:border-box;position:relative;border:1px solid #e2ddd4;border-radius:4px;padding:2px 2px 3px;text-align:center;background:#fff}
-.cat-rank{position:absolute;top:2px;left:2px;min-width:15px;height:15px;line-height:15px;padding:0 3px;border-radius:8px;font-size:9px;font-weight:700;color:#fff;background:#9a948c;box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:1}
-.cat-rank.r1{background:var(--r1)}.cat-rank.r2{background:var(--r2)}.cat-rank.r3{background:var(--r3)}
-.cat-rank.ro{background:#ece8e2;color:#8c867d;box-shadow:none;border:1px solid #ddd7cf;box-sizing:border-box;line-height:13px}
-.cat-so{position:absolute;top:2px;right:2px;background:var(--danger);color:#fff;font-size:7px;font-weight:700;border-radius:3px;padding:0 3px;white-space:nowrap;z-index:1}
-.cat-imgbox{width:100%;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;margin:1px 0 2px}
-.cat-img{width:100%;height:100%;object-fit:contain}
-.cat-pname{font-size:6.5px;font-weight:600;line-height:1.12;height:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-.cat-line{margin-top:1px;font-size:7px;text-align:center}
-.cat-code{display:block;font-family:monospace;font-weight:400;font-size:8px;white-space:nowrap}
-.cat-price{display:block;font-weight:400;white-space:nowrap;font-size:6px}
-.cat-qty{margin-top:1px;font-size:9px;font-weight:700;border-radius:3px;padding:1px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-/* 手帳・カレンダー以外のカタログ: 画像が無い商品の枠、表紙（販売数のまとめ）、PDFボタン */
-.cat-noimg{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:1px dashed #ddd7cf;border-radius:2px;box-sizing:border-box;font-size:6px;color:#b9b2a8;text-align:center}
 .cat-wait{background:#fff;padding:40px 60px;border-radius:8px;font-size:14px;color:#555;box-shadow:0 4px 24px rgba(0,0,0,.2)}
 .cat-tb-print:disabled{opacity:.5;cursor:default}
 /* スマホ（≤600px）: カタログは画面幅に縮小して表示。ツールバーは詰める */
 @media(max-width:600px){.cat-scroll{padding:8px}.cat-toolbar{padding:6px 10px;gap:6px}.cat-tb-r{gap:6px;flex-wrap:wrap}.cat-tb-r .cat-tb-note:not(#cat-load){display:none}.cat-tb-print,.cat-tb-close{padding:6px 10px;font-size:12px}}
-/* 種類別売上TOP5（画像付き・2カラム）：新書判の右の空きスペース */
-.cat-ranktbl-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ser-rt{margin:4px 0 4px}
-.rt-title{font-size:10px;font-weight:700;color:#2c2c3a;border-bottom:2px solid #E85D26;padding-bottom:2px;margin:0 0 4px}
-.rt-grid{column-count:2;column-gap:7px}
-.rt-block{break-inside:avoid;margin-bottom:calc(5px*var(--rt-s,1))}
-.rt-fmt{background:#f1ece4;font-weight:700;color:#555;font-size:8.5px;border-left:3px solid #E85D26;padding:1px 4px;margin-bottom:1px}
-.rt-row{display:flex;align-items:center;gap:3px;font-size:8.5px;padding:1px 2px;border-bottom:1px solid #f0eae2}
-.rt-rk{flex:0 0 auto;width:10px;text-align:center;font-weight:700}
-.rt-rk.rt1{color:var(--r1)}.rt-rk.rt2{color:var(--r2)}.rt-rk.rt3{color:var(--r3)}.rt-rk.rto{color:#b3ada4}
-.rt-img{flex:0 0 auto;width:calc(18px*var(--rt-s,1));height:calc(25px*var(--rt-s,1));object-fit:contain}   /* --rt-s：表が1段に収まらないときに paginateCatalog が画像と行間を詰める倍率 */
-.rt-nm{flex:1 1 auto;min-width:0;display:flex;overflow:hidden}   /* 商品名は長いとき「…」で省略し、右隣の（品番）は切らない */
-.rt-nm-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rt-cd{flex:0 0 auto;margin-left:3px;color:#8c867d;white-space:nowrap}
-.rt-so{flex:0 0 auto;background:var(--danger);color:#fff;font-size:7px;font-weight:700;border-radius:2px;padding:0 2px;white-space:nowrap}
-.rt-qty{flex:0 0 auto;text-align:right;white-space:nowrap;font-weight:600}
 @media print{
   @page{size:A4 landscape;margin:8mm}
   body.catalog-open>*:not(#catalog-modal){display:none!important}
@@ -99,12 +48,6 @@
   .cat-toolbar{display:none!important}
   #catalog-print{width:auto;padding:0;box-shadow:none;background:#fff}
   #catalog-print{zoom:1!important}
-  /* JSで分配済みの各.cat-pageを1枚ずつ印刷（高さは内容に合わせ、ページ間で改ページ） */
-  .cat-page{width:auto!important;height:auto!important;box-shadow:none!important;margin:0!important;break-after:page;break-inside:avoid}
-  .cat-page:last-child{break-after:auto}
-  .cat-cols{height:auto!important}
-  .cat-col{height:auto!important;overflow:visible!important}
-  .cat-card,.cat-fmt,.cat-sec-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -112,7 +55,7 @@
 
 <header class="hdr">
   <button class="hd-menu" id="hd-menu" aria-label="カテゴリのメニュー"><i data-ic="menu"></i></button>
-  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v428</span></div></div>
+  <div class="hd-title-box"><div class="hd-logo" onclick="location.reload()" title="読み直す">EC事業部 販売データ</div><div class="hd-sub">EL COMMUN <span>v429</span></div></div>
   <nav class="app-sw" aria-label="アプリの切り替え"><span aria-current="page">自社<span class="long">商品</span></span><a href="https://elcommun.github.io/app/supplier-ranking/">仕入れ<span class="long">商品</span></a></nav>
   <div class="hd-date" id="hd-date"></div>
   <div class="hd-spacer"></div>
@@ -318,7 +261,7 @@
 </div>
 <div id="boot" aria-live="polite"><div class="boot-logo">EC事業部 販売データ</div><div><span class="spinner"></span>データを読み込んでいます…</div></div>
 <script src="../ranking-ui/ui.js?v=8"></script>
-<script src="../ranking-ui/sheet.js?v=1"></script>
+<script src="../ranking-ui/sheet.js?v=2"></script>
 <script>
 // ── メニューバーの上下切替（スマホ・タブレット）。選択は端末に記憶 ──
 (function(){
@@ -1172,16 +1115,6 @@ function updateExportBtns(){
   if(ft)ft.textContent=exportChecks.size?`${exportChecks.size}カテゴリを選択中`:'チェックしたカテゴリを書き出す';
 }
 
-// ── 手帳・カレンダー カタログPDF ──────────────────────────────────────────────
-// 販売数に応じたオレンジ濃淡（ヒートマップ）。heatmapMode トグルに依存しない独立版。
-function catalogHeat(val,maxVal){
-  if(!maxVal||!val) return {bg:'#ffffff',light:true};
-  const r=Math.min(val/maxVal,1);
-  const R=Math.round(232+(255-232)*(1-r));
-  const G=Math.round(93+(243-93)*(1-r));
-  const B=Math.round(38+(238-38)*(1-r));
-  return {bg:`rgb(${R},${G},${B})`,light:r<=0.5};
-}
 // 品名の先頭から、見出しで説明済みの語（チャネル限定・季節・フォーマット名）を取り除き、
 // 個別名のみを返す。フォーマット見出し語(fmtName)＋一般的なフォーマット語＋季節語を判定。
 // 既存の normalize()（半/全角・カタカナ→ひらがな・英小文字化）で表記揺れを吸収する。
@@ -1280,168 +1213,6 @@ function buildCatalogData(catsArg){
   }
   return sections;
 }
-// 1商品カードのHTML
-function catCardHtml(it,maxQty,thumb){
-  const heat=catalogHeat(it.qty,maxQty);
-  const rankCls=it.rank<=3?('r'+it.rank):'ro';
-  const so=STOCKOUT[it.code]||'';
-  const qtyStyle=`background:${heat.bg};color:${heat.light?'#7a3a16':'#fff'}`;
-  return `<div class="cat-card">
-          <div class="cat-rank ${rankCls}">${it.rank}</div>
-          ${so?`<div class="cat-so">欠 ${x(so)}</div>`:''}
-          <div class="cat-imgbox">${thumb?(imgHas(it.code)?prodImgHtml(it.code,'cat-img',''):'<span class="cat-noimg">画像なし</span>'):prodImgHtml(it.code,'cat-img','',true)}</div>
-          <div class="cat-pname">${x(it.cardName||it.shortName||it.name)}</div>
-          <div class="cat-line"><span class="cat-code">${x(it.code)}</span><span class="cat-price">¥${(it.price||0).toLocaleString()}</span></div>
-          <div class="cat-qty" style="${qtyStyle}">${it.qty.toLocaleString()}個</div>
-        </div>`;
-}
-// カタログ内容を順序付きブロック配列にする
-function catalogBlocks(sections){
-  const blocks=[];
-  // カレンダーはSKUが少ないので各年=1カラム（卓上+壁掛けを縦に重ね）にまとめ、
-  // 複数年は同ページの別カラムに並ぶよう calcol ブロックにする
-  for(const sec of sections.filter(s=>s.catType==='カレンダー')){
-    let inner=`<div class="cal-yr">${(CAT_ICONS[sec.cat]||'📅')} ${x(sec.cat)} <span class="cal-yr-cnt">(${sec.count}種)</span></div>`;
-    for(const g of sec.groups){
-      inner+=`<div class="cat-fmt">▌ ${x(g.fmtName)} <span class="cat-fmt-cnt">(${g.items.length}種)</span></div>`;
-      for(const it of g.items) inner+=catCardHtml(it,sec.maxQty);
-    }
-    blocks.push({type:'calcol',html:`<div class="cal-col">${inner}</div>`});
-  }
-  // カレンダーにも手帳と同様に、右の空きカラムへランキング表（全順位）を年ごとに入れる
-  for(const sec of sections.filter(s=>s.catType==='カレンダー')){
-    const rt=buildCalRankTable(sec);
-    if(rt) blocks.push({type:'ranktable',html:rt});
-  }
-  // 手帳など（従来どおり：全幅タイトル＋フォーマット）
-  sections.filter(s=>s.catType!=='カレンダー').forEach((sec,si)=>{
-    const ulMonth=(sec.cat.match(/(\d+)月始まり/)||[])[1];
-    const ulColor=ulMonth==='1'?'#d64545':ulMonth==='4'?'#2e8b57':ulMonth==='10'?'#3b74c4':'';
-    blocks.push({type:'sec',html:`<div class="cat-sec-hdr${si===0?' first':''}"${ulColor?` style="border-bottom-color:${ulColor}"`:''}>${(CAT_ICONS[sec.cat]||'📦')} ${x(sec.cat)} <span class="cat-sec-cnt">(${sec.count}種)</span></div>`});
-    sec.groups.forEach((g,gi)=>{
-      blocks.push({type:'fmt',fmtName:g.fmtName,html:`<div class="cat-fmt">▌ ${x(g.fmtName)} <span class="cat-fmt-cnt">(${g.items.length}種)</span></div>`});
-      for(const it of g.items) blocks.push({type:'card',html:catCardHtml(it,sec.maxQty)});
-      // 先頭フォーマット(新書判)の右の空きに各フォーマットTOP5表を入れる（手帳のみ）
-      if(gi===0 && sec.catType==='手帳' && g.fmtName==='新書判 コンパクトマンスリー'){
-        blocks.push({type:'ranktable',html:buildRankTable(sec)});
-      }
-    });
-  });
-  return blocks;
-}
-// ランキング表の1行分（順位バッジ・画像・名称・欠品・個数）
-function rtRowHtml(it){
-  const rk=it.rank<=3?('rt'+it.rank):'rto';
-  const so=STOCKOUT[it.code]||'';
-  return `<div class="rt-row"><span class="rt-rk ${rk}">${it.rank}</span>${prodImgHtml(it.code,'rt-img')}<span class="rt-nm"><span class="rt-nm-t">${x(it.shortName||it.name)}</span><span class="rt-cd">(${x(it.code)})</span></span>${so?`<span class="rt-so">欠${x(so)}</span>`:''}<span class="rt-qty">${it.qty.toLocaleString()}</span></div>`;
-}
-// 各フォーマットの売上TOP5を、画像付き・2カラムで表示（新書判の右の空きスペースに配置）
-function buildRankTable(sec){
-  let blocks='';
-  for(const g of sec.groups){
-    const top=[...g.items].filter(it=>it.rank<=5).sort((a,b)=>a.rank-b.rank);
-    if(!top.length) continue;
-    let rows='';
-    for(const it of top) rows+=rtRowHtml(it);
-    blocks+=`<div class="rt-block"><div class="rt-fmt">${x(g.fmtName)}</div>${rows}</div>`;
-  }
-  return `<div class="cat-ranktbl-wrap"><div class="rt-title">種類別 売上ランキング（各TOP5）</div><div class="rt-grid">${blocks}</div></div>`;
-}
-// カレンダー用: 1年分のカテゴリ内 全順位ランキングを1表にして、年カラムの右の空きに配置
-// （行を rt-block で包まず rt-grid 直下に並べ、2カラムに自然に流し込む）
-function buildCalRankTable(sec){
-  const items=sec.groups.flatMap(g=>g.items).sort((a,b)=>a.rank-b.rank);
-  if(!items.length) return '';
-  let rows='';
-  for(const it of items) rows+=rtRowHtml(it);
-  return `<div class="cat-ranktbl-wrap"><div class="rt-title">${x(sec.cat)} 売上ランキング（全${items.length}種）</div><div class="rt-grid">${rows}</div></div>`;
-}
-// ブロックを横向きA4ページ（2カラム）へ分配。左カラムを下端まで埋めてから右カラム、
-// 埋まったら次ページへ。1カラム＝1フォーマット（カテゴリ）になるよう、各フォーマット
-// 見出しは新カラムの先頭から配置する（左半分=フォーマットA、右半分=フォーマットB）。
-// フォーマットが大きく1カラムに収まらない場合のみ次カラムへ続ける。
-// 列の高さ超過を実測して折り返すため、プレビューと印刷の見た目が完全一致する。
-// これらのフォーマットはページ左カラムから開始し、次のフォーマットと左右ペアで並べる
-// （スタンダード＋フルカラー、レフト＋ブロック を各ページで横並びにする）
-const CAT_FMT_NEWPAGE=new Set(['B6マンスリー｜スタンダード','B6ウィークリー｜レフト']);
-// これらは新カラムにせず前のフォーマットの下に重ねて配置する（種類が少ないため）
-const CAT_FMT_STACK=new Set(['ロングウィークリー','B6ウィークリー｜バーチカルノート']);
-function paginateCatalog(blocks, container){
-  container.innerHTML='';
-  const tpl=document.createElement('div');
-  let page=null,cols=null,col=null,colIdx=0,colHasFmt=false;
-  const makeNode=(html)=>{tpl.innerHTML=html;return tpl.firstElementChild;};
-  const newCol=()=>{col=document.createElement('div');col.className='cat-col';cols.appendChild(col);};
-  const newPage=(titleHtml)=>{                         // titleHtmlがあればページ上部に全幅メインタイトルを置く
-    page=document.createElement('div');page.className='cat-page';container.appendChild(page);
-    if(titleHtml) page.appendChild(makeNode(titleHtml));
-    cols=document.createElement('div');cols.className='cat-cols';page.appendChild(cols);
-    colIdx=0;newCol();
-  };
-  let curTitle=null;                                   // 現在のカテゴリのメインタイトル（続きページにも表示）
-  const advance=()=>{ if(colIdx===0){colIdx=1;newCol();} else newPage(curTitle); };
-  const place=(html)=>{                                // 追加し、列からあふれたら次カラムへ折り返す
-    const node=makeNode(html);
-    col.appendChild(node);
-    if(col.scrollHeight>col.clientHeight+1){
-      col.removeChild(node);
-      const orphans=[];                                // 直前のフォーマット見出し（とシリーズのランキング表）が列末で孤立しないよう一緒に送る
-      while(col.lastElementChild && orphans.length<2 && (col.lastElementChild.classList.contains('cat-fmt')||col.lastElementChild.classList.contains('ser-rt'))){
-        orphans.unshift(col.lastElementChild);col.removeChild(col.lastElementChild);
-      }
-      advance();
-      orphans.forEach(o=>col.appendChild(o));
-      col.appendChild(node);
-    }
-  };
-  let lastWasCalcol=false;
-  for(const b of blocks){
-    if(b.type==='calcol'){
-      // カレンダー：各年=1カラム。最初は新ページ、以降は次カラム（同ページの別カラム）へ
-      if(!lastWasCalcol){ curTitle=null; newPage(null); } else advance();
-      lastWasCalcol=true;
-      place(b.html);
-      continue;
-    }
-    lastWasCalcol=false;
-    if(b.type==='sec'){
-      curTitle=b.html;
-      newPage(curTitle);                               // カテゴリは新ページ＋両カラムを突き抜ける全幅タイトル
-      colHasFmt=false;
-    } else if(b.type==='fmt'){
-      if(!page) newPage(curTitle);
-      // 指定フォーマットはページ左から始める（次のフォーマットと左右ペアで並べるため）
-      if(CAT_FMT_NEWPAGE.has(b.fmtName)){
-        if(col.childElementCount>0 || colIdx>0) newPage(curTitle);
-      } else if(CAT_FMT_STACK.has(b.fmtName)){
-        /* 新カラムにせず前のフォーマットの下に重ねる（あふれたらplace内で折り返す） */
-      } else if(colHasFmt){
-        advance();                                     // 通常はフォーマットごとに新カラム
-      }
-      colHasFmt=true;
-      place(b.html);
-    } else if(b.type==='sub'||b.type==='ser'){
-      // カテゴリの小見出しは新しい段から。シリーズ見出しは続けて置く（段を分けるとシリーズが多いカテゴリでページが何倍にもなるため。列末で見出しだけが孤立するのは place が防ぐ）
-      if(!page) newPage(curTitle);
-      if(b.type==='sub'&&col.childElementCount>0) advance();
-      place(b.html);
-    } else if(b.type==='ranktable'){
-      // ランキング表は右カラム（空き）へ配置。両カラムとも埋まっていれば次ページへ
-      if(!page) newPage(curTitle);
-      if(col.childElementCount>0) advance();
-      // フォーマットの数が多い年（9種類以上）は表が1段の高さを超える。次のページへ送らず、画像と行間を少しずつ詰めてこの段に収める
-      const node=makeNode(b.html);
-      col.appendChild(node);
-      for(const sc of [0.9,0.8,0.7,0.6,0.5]){
-        if(col.scrollHeight<=col.clientHeight+1)break;
-        node.style.setProperty('--rt-s',sc);
-      }
-    } else {
-      if(!page) newPage(curTitle);
-      place(b.html);
-    }
-  }
-}
 // ── 手帳・カレンダー以外のカタログ（ランキング順の画像カード。検索結果もこの形）──
 // 実カテゴリを大分類（MACRO_GROUPS）ごとにまとめる。大分類ごとに新しいページから始め、中はカテゴリごとの小見出しで区切る
 function catalogGroupsOf(cats){
@@ -1461,20 +1232,6 @@ function catalogGroupsOf(cats){
 // 個数の多い順（同数なら金額、品番）に並べて、順位を付けた複製を返す（aggregated は書き換えない）
 function catalogRank(items){
   return [...items].sort((a,b)=>b.qty-a.qty||b.amount-a.amount||codeCompare(a.code,b.code)).map((it,i)=>({...it,rank:i+1}));
-}
-function catalogSubHdr(label,items){
-  const q=items.reduce((s,i)=>s+i.qty,0);
-  return `<div class="cat-fmt">▌ ${x(label)} <span class="cat-fmt-cnt">(${items.length}種 ／ ${q.toLocaleString()}個)</span></div>`;
-}
-function catalogSecHdr(icon,label,n,qty,amount){
-  return `<div class="cat-sec-hdr">${icon} ${x(label)} <span class="cat-sec-cnt">(${n}種 ／ ${qty.toLocaleString()}個 ／ ¥${amount.toLocaleString()})</span></div>`;
-}
-// シリーズ（小見出し）ごとの売上TOP10の表（手帳・カレンダーはTOP5のまま）。小見出しの直後（カードの前）に入れる。2種以上のシリーズすべてに付ける（1種だけのシリーズ・「その他」は順位を付ける意味が無いので付けない）
-const CAT_RANK_TOP=10, CAT_RANK_MIN=1;
-function buildSerTopTable(sr){
-  if(sr.items.length<=CAT_RANK_MIN) return '';
-  const top=[...sr.items].sort((a,b)=>a.rank-b.rank).slice(0,CAT_RANK_TOP);
-  return `<div class="cat-ranktbl-wrap ser-rt"><div class="rt-title">売上ランキング（TOP${top.length}）</div><div class="rt-grid">${top.map(it=>rtRowHtml({...it,shortName:it.cardName})).join('')}</div></div>`;
 }
 // カテゴリ内をシリーズ（品番の頭文字＋商品名の先頭の語が同じ商品）に分ける。ranked は売上順（rank 付き）。
 // 見出し＝商品名の共通する先頭の語＋（品番の頭文字）。例: Point ﾌﾞｯｸｶﾊﾞｰ（PBC）。1点だけの群は「その他」にまとめる
@@ -1521,50 +1278,22 @@ function catalogSeriesOf(ranked){
   if(others.length){const items=others.map(i=>({...i}));rankInSeries(items);series.push({label:'その他',pfx:'',items,qty:items.reduce((s,i)=>s+i.qty,0)});}
   return series;
 }
-function catalogSerHdr(sr){
-  return `<div class="cat-fmt cat-ser">▌ ${x(sr.label)}${sr.pfx?'（'+x(sr.pfx)+'）':''} <span class="cat-fmt-cnt">(${sr.items.length}種)</span></div>`;
-}
-// カテゴリ1つ分のブロック: シリーズ（品番の頭文字）ごとの見出し＋そのシリーズの売上TOP5の表＋品番順のカード（バッジの順位はシリーズ内の売上順位）。ranked は売上順（rank 付き）
-function catalogCatBlocks(label,ranked,showSub){
-  const blocks=[];
-  if(!ranked.length)return blocks;
-  if(showSub)blocks.push({type:'sub',html:catalogSubHdr(label,ranked)});
-  const maxQty=ranked.reduce((m,i)=>Math.max(m,i.qty),1);
-  const series=catalogSeriesOf(ranked);
-  for(const sr of series){
-    blocks.push({type:'ser',html:catalogSerHdr(sr)});
-    const rt=buildSerTopTable(sr);
-    if(rt)blocks.push({type:'serrank',html:rt});   // 小見出しの直後に、そのシリーズの売上TOP5
-    for(const it of sr.items)blocks.push({type:'card',html:catCardHtml(it,maxQty,true)});
-  }
-  return blocks;
-}
-// 手帳・カレンダー以外: 大分類ごとに新しいページ、中はカテゴリごとに品番順のカード＋カテゴリ内の売上ランキング表
-function genericCatalogBlocks(groups){
-  const blocks=[];
-  for(const g of groups){
-    blocks.push({type:'sec',html:catalogSecHdr(CAT_ICONS[g.name]||'📦',g.name,g.n,g.qty,g.amount)});
-    for(const ci of g.items)blocks.push(...catalogCatBlocks(ci.cat,ci.items,g.items.length>1));   // ci.items は売上順（rank 付き）
-  }
-  return blocks;
-}
 // カタログのページ（A4横 281mm）が画面より広いとき（スマホなど）は、画面の幅に収まるよう縮小して表示する（印刷には影響しない）
 function fitCatalogZoom(){
   const cont=document.getElementById('catalog-print'); if(!cont)return;
   cont.style.zoom='';
   if(!document.getElementById('catalog-modal').classList.contains('open'))return;
-  const pg=cont.querySelector('.cat-page,.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
+  const pg=cont.querySelector('.sh-page'), sc=cont.parentElement; if(!pg||!sc)return;
   const cs=getComputedStyle(sc), avail=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), w=pg.offsetWidth;
   if(w>avail&&avail>0)cont.style.zoom=(avail/w).toFixed(4);
 }
 window.addEventListener('resize',()=>{if(document.getElementById('catalog-modal').classList.contains('open'))fitCatalogZoom();});
-// カタログのプレビューを開く（ブロックを2カラムのA4横ページに分配し、画像の読み込みを待ってから印刷できるようにする）
+// カタログのプレビューを開く（ページは ../ranking-ui/sheet.js の render(入れ物) が作る。画像の読み込みを待ってから印刷できるようにする）
 let CAT_LOAD_SEQ=0;
-// render を渡すと、ブロックの分配の代わりに render(入れ物) でページを作る（検索結果のカタログ＝../ranking-ui/sheet.js）
-function showCatalog(blocks,render){
+function showCatalog(render){
   const {dateFrom,dateTo}=getFilterPeriod();
   document.getElementById('catalog-period').textContent=catalogPeriodStr();
-  SHEET.bar(document.querySelector('.cat-tb-r'),!!render,'品番');
+  SHEET.bar(document.querySelector('.cat-tb-r'),true,'品番');
   document.getElementById('catalog-modal').classList.add('open');
   document.body.classList.add('catalog-open');
   const cont=document.getElementById('catalog-print');
@@ -1575,7 +1304,7 @@ function showCatalog(blocks,render){
   // モーダルを開いてレイアウトを確定させてから、列の高さを実測してページ分配する
   setTimeout(()=>{
     if(seq!==CAT_LOAD_SEQ)return;
-    if(render)render(cont); else paginateCatalog(blocks,cont);
+    render(cont);
     fitCatalogZoom();
     waitCatalogImages(seq);
   },30);
@@ -1598,23 +1327,39 @@ function waitCatalogImages(seq){
   note.textContent=`画像を読み込み中 0/${total}`;
   imgs.forEach(img=>{if(img.complete)tick();else{img.addEventListener('load',tick,{once:true});img.addEventListener('error',tick,{once:true});}});
 }
-// 選んだカテゴリのカタログ。手帳・カレンダーは従来の形式、それ以外はランキング順のカードで、続けて並べる
+// カタログの1見出し分（カテゴリ1つ）を、../ranking-ui/sheet.js に渡す形にする。items は順位（rank）付き。
+// 手帳・カレンダーは分けずに種類（B6マンスリーなど）を名前の下に書く。ほかは、1行に収まらない大きいカテゴリだけシリーズに分ける
+const SHEET_COLS=14;
+function sheetItem(it,name,v,so){return {code:it.code,name,v,price:it.price||0,qty:it.qty,amount:it.amount,rank:it.rank,so:so?STOCKOUT[it.code]:'',img:UI.app.brief(it.code).img};}
+function sheetCat(cat,items){
+  const type=getCatType(cat);
+  const series=type?[{label:'',items:items.map(it=>{const f=type==='手帳'?getDiaryFormat(it.code):getCalendarFormat(it.code,it.name);return sheetItem(it,splitProdName(it.name,f).main,f==='その他'?'':f,true);})}]
+    :items.length<=SHEET_COLS?[{label:'',items:items.map(it=>sheetItem(it,it.name))}]
+    :catalogSeriesOf(items).map((sr,i,a)=>({label:a.length>1?sr.label:'',items:sr.items.map(it=>sheetItem(it,a.length>1?it.cardName||it.name:it.name))}));
+  return {name:cat,tail:type==='手帳',series};
+}
+function openSheet(sections){
+  const str=document.getElementById('f-store').value;
+  SHEET.open({sub:[catalogPeriodStr(),str==='all'?'すべての店舗':UI.storeName(str)],metric:'qty',cols:SHEET_COLS,maxH:78,extra:[],cmp:(a,b)=>codeCompare(a.code,b.code),sections},showCatalog);
+}
+// 選んだカテゴリのカタログ。大分類ごと・手帳とカレンダーは年版ごとに、新しいページから始める
 function openCatalog(catsArg){
   const cats=Array.isArray(catsArg)?catsArg:[...exportChecks];
   const dcCats=cats.filter(c=>getCatType(c));
-  const gen=catalogGroupsOf(cats.filter(c=>!getCatType(c)));
-  const sections=dcCats.length?buildCatalogData(dcCats):[];
-  if(!sections.length&&!gen.length){alert('カテゴリーを選択してください。');return;}
-  const blocks=[...catalogBlocks(sections),...genericCatalogBlocks(gen)];   // 表紙は付けない（1ページ目からカテゴリのカード。手帳・カレンダーと同じ）
-  showCatalog(blocks);
+  // 手帳は種類（フォーマット）ごとの見出しに分け、順位も種類ごと。カレンダーは年版の中で通しの順位。どちらも、期間内に売れていない商品も0個で載せる
+  const dc=(dcCats.length?buildCatalogData(dcCats):[]).map(s=>({kind:s.catType,title:s.cat,cats:[{name:s.cat,series:s.catType==='手帳'
+    ?s.groups.map(g=>({label:g.fmtName,items:g.items.map(it=>sheetItem(it,it.shortName,'',true))}))
+    :[{label:'',items:s.groups.flatMap(g=>g.items.map(it=>sheetItem(it,it.shortName,g.fmtName,true)))}]}]}));
+  const gen=catalogGroupsOf(cats.filter(c=>!getCatType(c))).map(g=>({kind:'カテゴリ',title:g.name,cats:g.items.map(ci=>sheetCat(ci.cat,ci.items))}));
+  if(!dc.length&&!gen.length){alert('カテゴリーを選択してください。');return;}
+  openSheet([...dc,...gen]);
 }
 // 今開いているカテゴリ（大分類なら中のカテゴリすべて）のカタログ
 function openCategoryCatalog(){
   if(!selectedCategory){alert('カテゴリーを選択してください。');return;}
-  const cats=(getGroupCats(selectedCategory)||[selectedCategory]).filter(c=>aggregated[c]);
-  openCatalog(cats);
+  openCatalog((getGroupCats(selectedCategory)||[selectedCategory]).filter(c=>aggregated[c]));
 }
-// 検索結果のカタログ（画面の検索結果と同じ商品。カテゴリごとに区切り（カテゴリの個数が多い順）、中は品番順のカード＋売上ランキング表）
+// 検索結果のカタログ（画面の検索結果と同じ商品。カテゴリの個数が多い順）
 function openSearchCatalog(){
   const S=window._lastSearch;
   if(!S||!S.results.length){alert('検索結果がありません。');return;}
@@ -1625,19 +1370,7 @@ function openSearchCatalog(){
   const diaryKey=cat=>{const m=cat.match(/(\d{4})年\s*(\d{1,2})月始まり/);return m?(+m[1])*100+(+m[2]):-1;};
   const cl=Object.entries(byCat).map(([cat,arr])=>({cat,items:catalogRank(arr),diary:getCatType(cat)==='手帳'}))
     .sort((a,b)=>(a.diary-b.diary)||(a.diary?(diaryKey(b.cat)-diaryKey(a.cat)||qtyOf(b)-qtyOf(a)):qtyOf(b)-qtyOf(a)));
-  const cols=13;
-  // 手帳・カレンダーはカテゴリの中を分けず、種類（B6マンスリーなど）を名前の下に書く。ほかは、1行に収まらない大きいカテゴリだけシリーズに分ける
-  const cats=cl.map(({cat,items})=>{
-    const type=getCatType(cat), sum=k=>items.reduce((s,i)=>s+i[k],0);
-    const card=(it,name,v)=>({code:it.code,name,v,price:it.price,qty:it.qty,amount:it.amount,rank:it.rank,so:type?STOCKOUT[it.code]:'',img:UI.app.brief(it.code).img});
-    const series=type?[{label:'',items:items.map(it=>{const f=type==='手帳'?getDiaryFormat(it.code):getCalendarFormat(it.code,it.name);return card(it,splitProdName(it.name,f).main,f==='その他'?'':f);})}]
-      :items.length<=cols?[{label:'',items:items.map(it=>card(it,it.name))}]
-      :catalogSeriesOf(items).map((sr,i,a)=>({label:a.length>1?sr.label:'',items:sr.items.map(it=>card(it,a.length>1?it.cardName||it.name:it.name))}));
-    return {name:cat,tail:type==='手帳',n:items.length,qty:sum('qty'),amount:sum('amount'),series};
-  });
-  const tot=k=>cats.reduce((s,c)=>s+c[k],0), str=document.getElementById('f-store').value;
-  SHEET.open({q:S.q,sub:[catalogPeriodStr(),str==='all'?'すべての店舗':UI.storeName(str)],n:tot('n'),qty:tot('qty'),amount:tot('amount'),metric:'qty',cols,maxH:88,extra:[],so:cats.some(c=>c.series.some(s=>s.items.some(i=>i.so))),cmp:(a,b)=>codeCompare(a.code,b.code),cats},
-    render=>showCatalog(null,render));
+  openSheet([{kind:'検索結果',title:S.q,cats:cl.map(c=>sheetCat(c.cat,c.items))}]);
 }
 function closeCatalog(){
   CAT_LOAD_SEQ++;
