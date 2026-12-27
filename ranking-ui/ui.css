@@ -274,9 +274,10 @@ details[open]>.tc-head::before{transform:rotate(45deg) translate(-2px,-2px)}
 .ct{font-size:13px;color:var(--ink3)}
 .m-price{display:none}
 /* 順位は箱に入れず、数字の大きさと色で上位3つを立てる */
-.rn{display:inline-block;min-width:26px;text-align:center;font-size:14px;font-weight:500;color:var(--ink3)}
-.rn.r1,.rn.r2,.rn.r3{font-weight:750;color:var(--ac-ink);letter-spacing:-.03em;line-height:1}
-.rn.r1{font-size:28px}.rn.r2{font-size:24px}.rn.r3{font-size:21px}
+/* 順位：数字の大きさは全部同じ。上位3つは丸の色で分ける（2026-12-27 ユーザー指示。大きさを変えると違和感がある） */
+.rn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;font-size:14px;font-weight:500;line-height:1;color:var(--ink3)}
+.rn.r1,.rn.r2,.rn.r3{border-radius:50%;font-weight:700;color:#fff}
+.rn.r1{background:var(--ac-fill)}.rn.r2{background:#888}.rn.r3{background:#a07040}
 .img-cell{width:66px}
 .tbl td.img-cell{padding:5px 6px}
 .prod-thumb{display:block;width:54px;height:54px;object-fit:contain;cursor:zoom-in;margin:auto;flex:0 0 auto}
@@ -353,8 +354,7 @@ details[open]>.tc-head::before{transform:rotate(45deg) translate(-2px,-2px)}
 .as-grid .tbl .prod-thumb{width:auto;height:auto;max-width:100%;max-height:204px;margin:0 auto}
 .as-grid .nc .nm{font-size:13px}
 .as-grid .nm-sub{display:none}
-.as-grid .rn{min-width:0;text-align:left}
-.as-grid .rn.r1,.as-grid .rn.r2,.as-grid .rn.r3{font-size:24px}
+.as-grid .rn:not(.r1,.r2,.r3){min-width:0}
 .as-grid .tbl tr.fmt-hdr,.as-grid .tbl tr:has(td[colspan]){grid-column:1/-1;display:block}
 .as-grid .tbl tr.fmt-hdr td,.as-grid .tbl td[colspan]{display:block;padding:14px 0 8px}
 .as-grid .nc-flex>.prod-thumb{display:none}

@@ -8,7 +8,7 @@
 """
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-CSS_V = 3
+CSS_V = 4
 STORES_OWN = [("EL COMMUN 楽天市場店", "#2a78d6"), ("EL COMMUN Yahoo店", "#1baf7a"), ("LAIKLE 楽天市場店", "#eb6834"), ("EL COMMUN Amazon店", "#eda100")]
 
 
@@ -65,7 +65,7 @@ def build(own):
         if grp:
             h += f'<tr class="grp"><td colspan="{cols}">{head} <small>{sub}</small></td></tr>'
         for i, (k, code, nm, pr, q, amt, pv, d, dc, s) in enumerate(rows):
-            h += f'<tr{" class=sel" if i in sel else ""}><td class="rk">{i+1}</td><td>{im(k)}</td><td>{nm}</td><td class="x">{code}</td><td class="r x">{pr}</td><td class="r q"' + (f' style="background:{hc[i]}"' if heat else "") + f">{q}</td>"
+            h += f'<tr{" class=sel" if i in sel else ""}><td class="rk"><b class="k{i+1}">{i+1}</b></td><td>{im(k)}</td><td>{nm}</td><td class="x">{code}</td><td class="r x">{pr}</td><td class="r q"' + (f' style="background:{hc[i]}"' if heat else "") + f">{q}</td>"
             if cmp: h += f'<td class="r">{pv}' + (f'<br><span class="{dc}">{d}</span>' if d else "") + "</td>"
             h += f'<td class="r"' + (f' style="background:{hc[i]}"' if heat and own else "") + f">{amt}</td>" + (f'<td>{"<span class=m-so>"+s+"</span>" if s else ""}</td>' if so else "") + "</tr>"
         return h + "</table>"

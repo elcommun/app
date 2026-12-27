@@ -84,8 +84,9 @@ kbd{font:600 13px/1 'Hanken Grotesk',sans-serif;border:1px solid #BAC3C8;border-
 .m-tbl td{padding:6px 10px;border-bottom:1px solid var(--g2);vertical-align:middle}
 .m-tbl .r{text-align:right;white-space:nowrap}
 .m-tbl img{display:block;height:44px;margin:auto}
-.m-tbl .rk{font-size:19px;font-weight:700;color:var(--ac-ink);text-align:center}
-.m-tbl .rk.n{font-size:14px;font-weight:400;color:var(--ink3)}
+.m-tbl .rk{text-align:center}
+.m-tbl .rk b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:700;color:#fff;background:var(--ac-fill)}
+.m-tbl .rk .k2{background:#888}.m-tbl .rk .k3{background:#a07040}
 .m-tbl .q{font-size:15px;font-weight:700}
 .m-tbl .grp td{font-weight:700;font-size:14px;padding-top:12px;border-bottom:1px solid #AEB9BF}
 .m-tbl .grp small{font-weight:400;color:var(--ink3)}
