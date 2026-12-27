@@ -33,7 +33,7 @@ def build(own):
     STORES = STORES_OWN if own else [STORES_OWN[0], STORES_OWN[2], STORES_OWN[1], STORES_OWN[3]]   # 多い順
     ac = "#E85D26" if own else "#2B6CB0"
     G = "カテゴリ" if own else "メーカー（カテゴリ）"
-    P, PR, CD = ("前期", "上代", "品番") if own else ("前年", "税抜単価", "商品番号")
+    P, PR, CD = ("前期", "上代", "品番") if own else ("前期", "税抜単価", "商品番号")
     im = lambda k, h=44: f'<img src="thumbs/{k}.jpg" alt="" height="{h}" loading="lazy">'
     if own:
         top = [("SVT_001", "1,279", "suvanto Book Cover kukka"), ("SVT_003", "674", "suvanto Book Cover lintu"), ("SVT_006", "624", "suvanto Book Cover lintu gray"), ("MTP_001", "611", "Masterpiece ブックカバー Vermeer"), ("CAL_192", "548", "The Moon"), ("DR_MH_602", "519", "Bokka Grege"), ("PBC_006", "507", "Point ブックカバー Chameleon")]
@@ -148,10 +148,10 @@ def build(own):
         "" if own else "<h3>楽天のページを開く</h3><p>表の<strong>商品番号</strong>を押しても、楽天市場の商品ページが開きます。</p>",
         note("長期欠品について", "欠品の記録ではなく、販売データで売れていない日が続いた期間から出しています。あまり売れない商品の自然な空きも入ります。最後に売れた日より後は、販売終了と区別がつかないので出しません。"))
     # 9
-    sec("compare", "前年と比べる", "<p>「前年比較」を入れると、表に" + ("「前期」「前々期」" if own else "「前年」") + "の個数と増減が出ます。</p>",
-        mk(row('<span class="m-sw">前年比較</span>', '<span class="m-arr">→</span>', '<span class="m-sw on">前年比較</span>') + '<div style="height:12px"></div>' + table(cmp=True), f'<span class="up">+</span> は増えた、<span class="dn">−</span> は減った。' + ("比べる商品がないときは「-」です" if own else "前年に売れていなかった商品は「NEW」です")),
+    sec("compare", "前年と比べる", "<p>「前年比較」を入れると、表に「前期」「前々期」の個数と増減が出ます。</p>",
+        mk(row('<span class="m-sw">前年比較</span>', '<span class="m-arr">→</span>', '<span class="m-sw on">前年比較</span>') + '<div style="height:12px"></div>' + table(cmp=True), f'<span class="up">+</span> は増えた、<span class="dn">−</span> は減った。' + ("比べる商品がないときは「-」です" if own else "前期にも前々期にも売れていない商品は「NEW」です")),
         "<h3>どの期間と比べるか</h3>",
-        ul(f"<strong>1年以内の期間</strong>：1年前の同じ期間{'（前々期は2年前）' if own else ''}<br><span class=cap>例）2026年1月1日〜9月28日 → 2025年1月1日〜9月28日</span>", f"<strong>1年を超える期間</strong>（2年・3年・全期間）：最後の日から1年ずつ区切って、<strong>直近1年</strong>と、その前の1年を比べます。数字の下に「前年比は直近1年」と出ます"),
+        ul(f"<strong>1年以内の期間</strong>：1年前の同じ期間（前々期は2年前）<br><span class=cap>例）2026年1月1日〜9月28日 → 2025年1月1日〜9月28日</span>", f"<strong>1年を超える期間</strong>（2年・3年・全期間）：最後の日から1年ずつ区切って、<strong>直近1年</strong>と、その前の1年（前期）、さらに前の1年（前々期）を比べます。数字の下に「前年比は直近1年」と出ます"),
         tip("手帳・カレンダーは前年版と比べます", "同じ品番ではなく、<strong>前年版の同じデザイン</strong>の商品と比べます（例：DR-MH-520 は DR-MH-445 と比べます）。<strong>干支の柄</strong>は、同じシリーズの前年の干支と比べます（例：Minimini Sheep は Minimini Pony と比べます）。前年版がない新しいデザインは「-」です。") if own else "",
         tip("上の数字の増減", f"個数と税抜金額の横の増減は、「前年比較」を入れなくても、いつも出ています。{P}にその{G}で売れた<strong>全商品の合計</strong>と比べています（いまは売れていない商品も含みます）。"))
     # 10
@@ -204,7 +204,7 @@ def build(own):
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
         steps(f"左のメニューで、書き出したい{'カテゴリ' if own else 'メーカーやカテゴリ'}に<strong>チェック</strong>を入れます（いくつでも選べます）", "左のメニューの下にある<strong>「Excel」</strong>を押します", "ファイルがダウンロードされます"),
         "<h3>ファイルの中身</h3>", ul("カテゴリごとにシートが分かれます", "左に<strong>目録</strong>（品番順）、右に<strong>ランキング</strong>（個数順）が並びます") if own else ul("メーカー別のときはメーカーとカテゴリごと、カテゴリ別のときはカテゴリごとに、シートが分かれます", "ランキング順に並び、上位3点に色が付きます", "開いてすぐ、並べ替えと絞り込みができます"),
-        note("前年の数字も入れたいとき", f"「前年比較」を入れてから書き出すと、{P}の数字も入ります。"))
+        note("前年の数字も入れたいとき", "「前年比較」を入れてから書き出すと、前期と前々期の数字も入ります。"))
     page = '<svg viewBox="0 0 300 200" width="300" height="200" role="img" aria-label="カタログのページのイラスト"><rect x=".5" y=".5" width="299" height="199" fill="#fff" stroke="#AEB9BF"/><path d="M14 30H286" stroke="#E85D26" stroke-width="2"/><rect x="14" y="14" width="96" height="9" rx="2" fill="#3A4248"/>' + "".join(f'<rect x="{14+i%5*26}" y="{42+i//5*50}" width="22" height="44" rx="2" fill="#F4F6F6" stroke="#DDE2E5"/><rect x="{18+i%5*26}" y="{46+i//5*50}" width="14" height="20" fill="{["#8FB996","#2F4A7D","#9AA3A8","#C8A27C","#D98E9B"][(i*2+i//5)%5]}"/><rect x="{17+i%5*26}" y="{78+i//5*50}" width="16" height="5" rx="1" fill="#F4B59A"/>' for i in range(15)) + "".join(f'<rect x="158" y="{44+i*14}" width="{128 if i%2 else 118}" height="7" rx="2" fill="#E9EDEE"/><rect x="158" y="{44+i*14}" width="9" height="7" rx="2" fill="{"#E85D26" if i<3 else "#AEB9BF"}"/>' for i in range(10)) + "</svg>"
     sec("catalog", "カタログPDFを作る", "<p>商品画像の付いたカタログを、A4横のPDFにできます。</p>", mk(row(page, "<span>画像のカードと、<br>売上ランキングの表が入ります</span>")),
         "<h3>出し方は3つ</h3>", '<div class="mk"><table class="m-tbl"><tr><th>出したいもの</th><th>押すところ</th></tr>' + f"<tr><td><strong>チェックした{'カテゴリ' if own else 'メーカー・カテゴリ'}</strong></td><td>左のメニューの下の <span class='m-btn' style='padding:2px 10px'>カタログPDF</span></td></tr><tr><td><strong>いま見ている{G}</strong></td><td>ランキングの右上の <span class='m-btn w' style='padding:2px 10px'>{'このカテゴリを' if own else ''}カタログPDF</span></td></tr><tr><td><strong>検索結果</strong></td><td>結果の右上の <span class='m-btn w' style='padding:2px 10px'>検索結果をカタログPDF</span></td></tr></table></div>",
@@ -233,7 +233,7 @@ def build(own):
         "<h3>ホーム画面に追加する</h3>", ul("<strong>iPhone（Safari）</strong>：共有ボタン → 「ホーム画面に追加」", "<strong>Android（Chrome）</strong>：右上の ⋮ → 「ホーム画面に追加」"), "<p>ホーム画面から開くと、画面いっぱいに使えます。</p>")
     qa = [("数字が少ない・商品が出ない", "「絞り込み中」の帯が出ていないか見てください。「1年・すべての店舗に戻す」を押すと元に戻ります。"),
           ("検索しても商品が出てこない", "選んだ期間に売れた商品だけが出ます。「全期間」にしてみてください。"),
-          (f"{P}が「-」になる", "比べる前年版や、1年前の販売がない商品です。" if own else "1年前の同じ期間に売れていない商品です。いまの期間に売れていれば「NEW」と出ます。"),
+          (f"{P}が「-」になる", "比べる前年版や、1年前の販売がない商品です。" if own else "1年前の同じ期間に売れていない商品です。前々期にも売れていない商品は「NEW」と出ます。"),
           ("画像が出ない商品がある", "まだ画像が登録されていない商品です。"),
           ("ほかの端末と表示が違う", "並び順や、表／画像などの選び方は、端末ごとに覚えています。ブラウザで開いたときと、ホーム画面から開いたときも別々です。")]
     t = "自社商品" if own else "仕入れ商品"
