@@ -18,11 +18,12 @@
 .sh-foot{flex:0 0 auto;display:flex;justify-content:space-between;font-size:7.5px;color:var(--ink3);padding-top:8px}
 /* カテゴリが2つ以上あるときの、内訳と載っているページ */
 .sh-idx{display:grid;grid-auto-flow:column;gap:0 24px;padding:8px 0 0}
-.sh-ix{display:grid;grid-template-columns:minmax(0,1fr) 24px auto 17px;gap:5px;align-items:center;height:14px;font-size:8.5px;white-space:nowrap}
+.sh-ix{display:grid;grid-template-columns:minmax(0,1fr) 24px 38px 52px 17px;gap:5px;align-items:center;height:14px;font-size:8.5px;white-space:nowrap}
 .sh-ix span:first-child{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .sh-ix u{display:block;height:4px;background:#edf0f2;text-decoration:none}
 .sh-ix u i{display:block;height:4px;background:var(--ac)}
-.sh-ix em{font-style:normal;text-align:right;min-width:38px}
+.sh-ix em{font-style:normal;text-align:right;white-space:nowrap}
+.sh-ix em+em{color:var(--ink2)}
 .sh-ix q{quotes:none;color:var(--ink3);text-align:right}
 /* 行＝カテゴリのまとまり（.sh-c）を横に並べたもの。下端（商品の文字の下）でそろえる */
 .sh-row{display:flex;align-items:flex-end;padding-top:var(--rg,7px)}
@@ -59,20 +60,20 @@
 .sh-t5 .sh-r{min-width:11px;height:11px;line-height:11px;font-size:7.5px}
 .sh-t5 .sh-tr img,.sh-t5 .sh-tr>i{width:12px;height:12px}
 /* 手帳の始まり月の色（1月＝赤、4月＝緑、10月＝青。色は sheet.js の ED）。見出しを塗りつぶしの帯にして、めくったときに一目で分かるようにする */
-.sh-c.ed .sh-ch{background:var(--ac);border:0;color:#fff;padding:2px 8px;margin-bottom:6px}
-.sh-c.ed .sh-ch.sm{padding:2px 4px}
-.sh-c.ed .sh-ch b{color:#fff}
+.sh-c.ed .sh-ch,.sh-s.ed>.sh-sh{flex-wrap:nowrap;align-items:center;height:19px;background:var(--ac);border:0;color:var(--on);padding:0 6px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
+.sh-c.ed .sh-ch b,.sh-s.ed>.sh-sh b{color:var(--on);font-size:11.5px;overflow-wrap:normal}
+.sh-c.ed .sh-ch b+span,.sh-s.ed>.sh-sh b+span{margin-left:auto}
+.sh-s.ed>.sh-sh{height:14px;margin-bottom:5px}
+.sh-s.ed>.sh-sh b{font-size:10px}
 .sh-c.ed .sh-sh{border-color:var(--ac)}
 .sh-c.ed .sh-t5,.sh-c.ed .sh-top10{background:var(--tint)}
-.sh-ix.ed span:first-child{color:var(--ac);font-weight:700}
+.sh-ix.ed span:first-child::before{content:'';display:inline-block;width:8px;height:8px;background:var(--ac);margin-right:4px}
 .sh-page.ed .sh-top{background:var(--ac);color:#fff;border:0;padding:6px 10px 7px}
 .sh-page.ed .sh-top small,.sh-page.ed .sh-k,.sh-page.ed .sh-k b{color:#fff}
 .sh-page.ed .sh-run{background:var(--ac);color:#fff;border:0;padding:3px 8px}
 .sh-page.ed .sh-run b{color:#fff}
-.sh-s.ed>.sh-sh{background:var(--ac);border:0;color:#fff;padding:1px 6px}
-.sh-s.ed>.sh-sh b{color:#fff}
-.sh-y{font-style:normal;font-size:1.22em;font-weight:650;letter-spacing:-.01em;line-height:1}
-.sh-t5>.ed>b{color:var(--ac);border-color:var(--ac)}
+.sh-y{font-style:normal;font-size:1.15em;letter-spacing:-.01em;line-height:1}
+.sh-t5>.ed>b{border-color:var(--ac)}
 /* 商品1点。画像の下の線（棚）が、そのまま販売数の棒になる */
 .sh-p{flex:0 0 auto;min-height:var(--ph,0)}
 .sh-im{display:flex;align-items:flex-end;justify-content:center;height:var(--ih)}
@@ -89,7 +90,7 @@
 .sh-p.nr .sh-v,.sh-p.nr .sh-cd{gap:1px}.sh-p.nr .sh-v span+span,.sh-p.nr .sh-cd span+span{font-size:6.8px;letter-spacing:-.03em}
 .sh-r{flex:0 0 auto;min-width:13px;height:13px;line-height:13px;text-align:center;font-size:8.5px;font-weight:600;color:var(--ink3)}
 .sh-r.r1,.sh-r.r2,.sh-r.r3{border-radius:50%;color:#fff;font-weight:700;background:var(--ac)}
-.sh-r.r2{background:#888}.sh-r.r3{background:#a07040}
+.sh-r.r1{color:var(--on,#fff)}.sh-r.r2{background:#888}.sh-r.r3{background:#a07040}
 .sh-tx{min-height:var(--th,0)}
 .sh-n{font-size:8.2px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .sh-n.ln{font-size:7.5px;letter-spacing:-.01em}
