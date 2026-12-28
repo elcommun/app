@@ -69,15 +69,28 @@ const SHEET=(()=>{
   // 商品番号・メーカー名などは、長いものだけ字を少し小さくして1行に収める（それでも入らないほど長いものは、元の大きさで折り返す）
   const ctx=document.createElement('canvas').getContext('2d');
   const textW=(s,wt=400)=>{ctx.font=wt+" 100px 'Hanken Grotesk','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Meiryo',sans-serif";return ctx.measureText(s).width/100;};   // 1pxの字での幅
+  // 改行してよい言葉の切れ目に印（<wbr>）を付ける。「木製スタンド｜付き」「コンパクト｜マンスリー」。使えないブラウザでは印なし
+  const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+  const KEEP=/マン\nスリー|ウィー\nクリー|タン\nザック|マメ\nシバ|ダイ\nカット|ペン\nケース|サコッ\nシュ|キー\nリング|カー\nテン/g;   // 途中で分けない言葉
+  const words=s=>{s=String(s); if(!seg||!/[ぁ-んァ-ヶ一-龠]/.test(s))return x(s); let o='';
+    for(const {segment:w} of seg.segment(s))o+=(o&&!/[\s（(「【［[]$/.test(o)&&!/^[ぁ-んー\s、。・)）」】\]］｜|]/.test(w)&&/[ぁ-んァ-ヶー一-龠｜|]$/.test(o)&&/^[ァ-ヶ一-龠]/.test(w)?'\n':'')+w;
+    return x(o.replace(KEEP,w=>w.replace('\n',''))).replace(/\n/g,'<wbr>');};
   const fitHtml=(c,w,min=5.8)=>{
     const n=(textW(String(c))-.015*String(c).length)*1.01, z=Math.min(7.5,w/n);   // 字間（-.015em）の分も引く
-    return z>=min?`<span style="${z<7.5?`font-size:${z.toFixed(2)}px;`:''}white-space:nowrap">${x(c)}</span>`:`<span>${x(c)}</span>`;
+    return z>=min?`<span style="${z<7.5?`font-size:${z.toFixed(2)}px;`:''}white-space:nowrap">${x(c)}</span>`:`<span>${words(c)}</span>`;
   };
-  // 売れ筋の1行。品番は必ず入れ、途中で切らない（2026-12-27 ユーザー指示）。two＝幅が足りないときに、品番を商品名の下に置く
-  const trHtml=(i,name,m,two,pic,unit)=>{
-    const nm=`<span class="sh-tn">${x(name)}</span>`, cd=`<span class="sh-tc">${x(i.code)}</span>`;
-    return `<div class="sh-tr${two?' two':''}"><span class="sh-r r${i.rank}">${i.rank}</span>${pic?i.img?`<img data-src="${i.img.thumb}" alt="">`:'<i></i>':''}${two?`<span class="sh-t2">${nm}${cd}</span>`:nm+cd}<b>${m.metric==='amount'?'¥'+num(i.amount):num(i.qty)+unit}</b></div>`;
-  };
+  // 売れ筋の行。lists＝列ごとの商品（1つの表の全部をまとめて渡す）、w＝1行の幅。返す値は列ごとの HTML。
+  // 品番は必ず入れ、途中で切らない（2026-12-27 ユーザー指示）。two＝品番を商品名の下に置き、種類・色などをその横に書く
+  // 字の大きさは1つの表の中でそろえる（2026-12-29 ユーザー指示：統一感は大事）。長い名前があれば表全体を 6.4px まで小さくし、それでも入らない名前だけをさらに小さくする
+  function trRows(lists,m,two,pic,unit,w,big){
+    const Z=7.5, C=two?7:7.5, all=lists.map(top=>{const nm=topNames(top);return top.map((i,k)=>{
+      const v=i.v?UI.disp(i.v):'', q=m.metric==='amount'?'¥'+num(i.amount):num(i.qty)+unit, ps=two?14:big?16:12, room=w-(big?17:15)-(pic?ps+4:0)-textW(q,700)*(big?9:8)-8, name=two||!v?nm[k]:nm[k]+' '+v, v2=v&&two&&textW(i.code+'　'+v)*6*1.02>room?v.replace(/(ウィークリー|マンスリー)｜/,'｜'):v, under=two&&v?i.code+'　'+v2:String(i.code);   // 種類名が長すぎるときは「B6｜バーチカルノート」のように縮める
+      return {i,q,name,under,fn:(room-(two?0:textW(under)*C+4))/(textW(name)*1.02), fc:two?room/(textW(under)*1.02):C};});});
+    const flat=all.flat(), sn=Math.max(6.4,Math.min(Z,...flat.map(r=>r.fn))), sc=Math.max(6,Math.min(C,...flat.map(r=>r.fc))), px=(f,min,base)=>{const s=Math.max(min,Math.min(base,f));return `font-size:${s.toFixed(2)}px`;};
+    return all.map(l=>l.map(({i,q,name,under,fn,fc})=>{
+      const a=`<span class="sh-tn" style="${px(fn,5,sn)}">${x(name)}</span>`, b=`<span class="sh-tc" style="${px(fc,4.6,sc)}">${x(under)}</span>`;
+      return `<div class="sh-tr${two?' two':''}"><span class="sh-r r${i.rank}">${i.rank}</span>${pic?i.img?`<img data-src="${i.img.thumb}" alt="">`:'<i></i>':''}${two?`<span class="sh-t2">${a}${b}</span>`:a+b}<b>${q}</b></div>`;}).join(''));
+  }
   // 売れ筋の商品名。全部に共通する出だし（「FIT FRAME」「ワンポイント」など）は省いて、違いが見えるようにする
   function topNames(top){
     const nm=top.map(i=>UI.disp(i.name).trim()); let p=nm[0]; nm.forEach(n=>{while(!n.startsWith(p))p=p.slice(0,-1);});
@@ -89,16 +102,14 @@ const SHEET=(()=>{
   function topHtml(s,m){
     const V=i=>m.metric==='amount'?i.amount:i.qty, top=[...s.items].filter(i=>V(i)>0).sort((a,b)=>a.rank-b.rank).slice(0,TOP);
     if(!top.length)return '';
-    const nm=topNames(top);
-    const two=top.some(i=>String(i.code).length>10);
-    return `<div class="sh-top10"><span class="sh-tl">売れ筋<b>TOP${top.length}</b></span><div>${top.map((i,k)=>trHtml(i,nm[k]+(i.v?' '+UI.disp(i.v):''),m,two,true,'個')).join('')}</div></div>`;
+    return `<div class="sh-top10"><span class="sh-tl">売れ筋<b>TOP${top.length}</b></span><div>${trRows([top],m,true,true,'個',(ROWW-16-46-14*4)/5,true)[0]}</div></div>`;
   }
   // 見出しごとの売れ筋を1つの表にまとめたもの（手帳の種類別・カレンダーの年版別。先頭に1回だけ）。見出しが4つまでならTOP10、多いときはTOP5
   function tableHtml(c,m){
     const V=i=>m.metric==='amount'?i.amount:i.qty, many=c.series.length>4, L=c.series.map(s=>({s,top:[...s.items].filter(i=>V(i)>0).sort((a,b)=>a.rank-b.rank).slice(0,many?5:TOP)})).filter(l=>l.top.length&&l.s.items.length>1);
     if(!L.length)return '';
-    const n=L.length>10?Math.ceil(L.length/2):L.length, pic=n<=10, tw=(ROWW-16-12*(n-1))/n;
-    return `<div class="sh-t5${many?'':' t10'}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${L.map(({s,top})=>`<div class="${edCls(edOf(s.label,m))}" style="${edCss(edOf(s.label,m))}"><b${many?labelSize(s.label,tw,8):''}>${x(UI.disp(s.label))}${many?'':'　売れ筋TOP'+top.length}</b><div>${top.map((i,k)=>trHtml(i,topNames(top)[k]+(i.v?' '+UI.disp(i.v):''),m,tw<160,pic,'')).join('')}</div></div>`).join('')}</div>`;
+    const n=L.length>10?Math.ceil(L.length/2):L.length, pic=n<=10, tw=(ROWW-16-12*(n-1))/n, one=!many&&(tw-14)/2<170, w=many||one?tw:(tw-14)/2, rows=trRows(L.map(l=>l.top),m,w<160,pic,'',w);   // one＝TOP10を2列に分けると狭すぎるとき（年版・種類が3つ以上）は、縦1列に並べる
+    return `<div class="sh-t5${many?'':one?' t10 one':' t10'}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${L.map(({s,top},k)=>`<div class="${edCls(edOf(s.label,m))}" style="${edCss(edOf(s.label,m))}"><b${many?labelSize(s.label,tw,8):''}>${x(UI.disp(s.label))}${many?'':'　売れ筋TOP'+top.length}</b><div>${rows[k]}</div></div>`).join('')}</div>`;
   }
   function card(it,s,c,m,W){
     const amt=m.metric==='amount', v=amt?it.amount:it.qty, z=it.z;
@@ -110,7 +121,7 @@ const SHEET=(()=>{
     return `<div class="sh-p${W<66?' nr':''}" style="width:${W}px"><div class="sh-im">${z?`<img data-src="${z.w>78||z.h>104?it.img.full:it.img.thumb}" width="${z.w}" height="${z.h}" alt="" onerror="this.onerror=null;this.src='${it.img.thumb}'">`:'<span class="sh-no">画像なし</span>'}</div>`
       +`<div class="sh-bar${c.n>1?'':' one'}"><i style="width:${Math.max(v>0?2:0,v/(c.max||1)*100).toFixed(1)}%"></i></div>`
       +`<div class="sh-q${amt?' am':''}"${k<1?` style="--k:${k.toFixed(2)}"`:''}>${s.items.length>1&&v>0?`<span class="sh-r r${it.rank}">${it.rank}</span>`:''}${main}${sub}</div>`
-      +`<div class="sh-tx"><div class="sh-n${it.name.length>30?' ln':''}">${x(UI.disp(it.name))}</div>`
+      +`<div class="sh-tx"><div class="sh-n${it.name.length>30?' ln':''}">${words(UI.disp(it.name))}</div>`
       +(it.v?`<div class="sh-v">${fitHtml(UI.disp(it.v),at==='v'?pw:W,6.3)}${at==='v'?price:''}</div>`:'')+'</div>'
       +(mk?`<div class="sh-cd">${fitHtml(mk,at==='m'?pw:W)}${at==='m'?price:''}</div>`:'')+`<div class="sh-cd">${fitHtml(it.code,at==='c'?pw+1:W)}${at==='c'?price:''}</div>`
       +(m.so?`<div class="sh-so">${it.so?'欠品 '+x(it.so):''}</div>`:'')+'</div>';
@@ -120,7 +131,7 @@ const SHEET=(()=>{
   const EDZ=11.5, subW=(c,n)=>n<2?0:10+textW(num(c.qty)+'個')*8.5;
   const headName=(c,n,w,d)=>{const s=UI.disp(c.name); return n<3||d&&textW(s,700)*EDZ*1.06+subW(c,n)+14>w?s.replace(d&&n<2?/(始まり)?ダイアリー$/:/ダイアリー$/,''):s;};
   const headSize=(c,w,d,n)=>{const z=d?EDZ:10, l=textW(headName(c,n,w,d),700)*1.02+(d?.5:0); if(d)w-=12+subW(c,n);return l*z>w?` style="font-size:${Math.max(7,w/l*.97).toFixed(1)}px"`:'';};
-  const labelSize=(s,w,z=9.5)=>{const l=textW(UI.disp(s),700)*1.02;return l*z>w?` style="font-size:${Math.max(6.4,w/l*.98).toFixed(1)}px"`:'';};
+  const labelSize=(s,w,z=9.5)=>{const l=textW(UI.disp(s),700)*1.02;return l*z>w?` style="font-size:${Math.max(6,w/l*.98).toFixed(1)}px"`:'';};
   function rowHtml(row,m,W,maxH,cont){
     const span=n=>n*W+(n-1)*GAP; let ih=34;
     for(const g of row)for(const it of g.items){it.z=it.img?fit(it.img,W-4,maxH):null;if(it.z)ih=Math.max(ih,it.z.h);}
@@ -132,8 +143,8 @@ const SHEET=(()=>{
       const e=edOf(c.name,m), ch=gs[0].catHead||ct?`<div class="sh-ch${n<3?' sm':''}"><b${n<3||e&&!ct?headSize(c,span(n),e,n):''}>${edText(headName(c,n,span(n),e),e)}</b>${ct?n>2?more:'':n>2&&!(e&&!c.flow)?`<span>${c.n.toLocaleString()}種</span><span>${num(c.qty)}個</span>${m.cats.length>1&&!c.flow?'':`<span>¥${num(c.amount)}</span>`}${c.maker?`<span>${x(c.maker)}</span>`:''}`:c.n>1?`<span>${num(c.qty)}個</span>`:''}</div>`:'';
       const tb=c.flow&&gs[0].catHead&&order==='code'?tableHtml(c,m):'';
       return `<div class="sh-c${edCls(e)}" style="${edCss(e)}width:${tb||e&&c.flow&&ch&&cats.length===1?Math.floor(ROWW):span(n)}px">${m.head?ch:''}${tb}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
-        const k=g.items.length, sc=ct&&gi===0&&g.s.label&&!g.serHead, d=edOf(g.s.label,m);
-        const sh=g.serHead||sc?`<div class="sh-sh"><b${labelSize(g.s.label,span(k)-(d?12:0))}>${edText(UI.disp(g.s.label),d)}</b>${sc?more:k>2?`<span>${g.s.items.length}種</span><span>${num(g.s.items.reduce((t,i)=>t+i.qty,0))}個</span>`:''}</div>`:'';
+        const k=g.items.length, sc=ct&&gi===0&&g.s.label&&!g.serHead, d=edOf(g.s.label,m), lb=d&&k<2?g.s.label.replace(/\s*カレンダー$/,''):g.s.label;   // 1点だけの帯は「2026年」だけにする
+        const sh=g.serHead||sc?`<div class="sh-sh"><b${labelSize(lb,span(k)-(d?16:0),d?11:9.5)}>${edText(UI.disp(lb),d)}</b>${sc?k>2?more:'':k>2?`<span>${g.s.items.length}種</span><span>${num(g.s.items.reduce((t,i)=>t+i.qty,0))}個</span>`:''}</div>`:'';
         return `<div class="sh-s${edCls(d)}" style="${edCss(d)}width:${span(k)}px">${sh}${g.top?topHtml(g.s,m):''}<div class="sh-in" style="gap:${GAP}px">${g.items.map(it=>card(it,g.s,c,m,W)).join('')}</div></div>`;}).join('')}</div></div>`;}).join('')}</div>`;
   }
   // まとまりの中の合計・一番多い数などを先に求める
@@ -174,10 +185,10 @@ const SHEET=(()=>{
     // 多いときは、画像の高さと1行の点数を少しずつ変えて組み、枚数が一番少ないものにする（同じ枚数なら大きい方。点数がとても多いときは試さず、詰めた大きさにする）
     if(!area&&tryAll)[[C-1,H+18],[C,H+14],[C,H+7],[C,H],[C,H-6],[C+1,H-2],[C+1,H-8],[C-1,H-16],[C+1,H-14],[C+2,H-8],[C+2,H-14],[C+1,H-20],[C+2,H-20],...(m.dense||[]).map(([a,b])=>[C+a,H+b])].forEach((b,i)=>{
       const n=pages(box,m,...b), s=Math.ceil(n)+(n%1)*.05+i*.03; if(s<min){min=s;best=b;}});
-    pages(box,m,...best);
+    pages(box,m,...best,true);
   }
   // 1行の点数と画像の高さを決めて全ページを組み、使った枚数（最後のページは埋まった割合）を返す。c.page＝見出しが載るページ（まとまりの中で何枚目か）
-  function pages(box,m,cols,maxH){
+  function pages(box,m,cols,maxH,final){
     const W=Math.floor((ROWW-GAP*(cols-1))/cols*100)/100, rows=layout(m,cols);
     box.innerHTML=''; const pg=[]; let body=null;
     m.cats.forEach(c=>{c.page=0;}); const ed=m.head?null:edOf(m.title,m);   // 1つの年版だけのカタログは、ページの表題を帯にする
@@ -191,7 +202,9 @@ const SHEET=(()=>{
     const tall=(nd,q)=>Math.max(...[...nd.querySelectorAll(q)].map(e=>e.offsetHeight))+'px';
     // 商品名は途中で切らず、行の中で一番行数の多い名前に高さをそろえる
     const put=(row,cont)=>{const nd=el(rowHtml(row,m,W,maxH,cont)); body.appendChild(nd);
-      nd.style.setProperty('--th',tall(nd,'.sh-tx')); nd.style.setProperty('--ph',tall(nd,'.sh-p')); return nd;};
+      // 仕上げ：行の高さが増えない範囲で、言葉の途中で折らない（ph）・1点だけ字が小さいカードを無くす（eq）。入りきらなければ、その行の名前をそろって少しだけ小さくして試す（sm）
+      let th=tall(nd,'.sh-tx'); if(final)for(const c of ['ph eq','ph eq sm','eq','ph']){nd.classList.add(...c.split(' ')); const h=tall(nd,'.sh-tx'); if(parseFloat(h)<=parseFloat(th)){th=h;break;} nd.classList.remove('ph','eq','sm');}
+      nd.style.setProperty('--th',th); nd.style.setProperty('--ph',tall(nd,'.sh-p')); return nd;};
     // 余った高さは行の間に少しずつ配る
     const spread=()=>{const n=body.childElementCount, free=body.clientHeight-body.scrollHeight+(body.lastElementChild?Math.max(0,body.getBoundingClientRect().bottom-body.lastElementChild.getBoundingClientRect().bottom):0);
       if(n>1&&free>0)body.style.setProperty('--rg',(7+Math.min(11,free/(n-1)-.5))+'px');};
@@ -206,7 +219,7 @@ const SHEET=(()=>{
   function indexHtml(m){
     if(m.cats.length<2)return '';
     const v=c=>m.metric==='amount'?c.amount:c.qty, max=Math.max(...m.cats.map(v)), cols=4, rows=Math.ceil(m.cats.length/cols);
-    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix${edCls(edOf(c.name,m))}" style="${edCss(edOf(c.name,m))}"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${num(c.qty)}個</em><em>¥${num(c.amount)}</em><q></q></div>`).join('')}</div>`;
+    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix${edCls(edOf(c.name,m))}" style="${edCss(edOf(c.name,m))}"><span${labelSize(c.name.replace(/ダイアリー$/,''),(ROWW-72)/4-151-(edOf(c.name,m)?12:0),8.5)}>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${num(c.qty)}個</em><em>¥${num(c.amount)}</em><q></q></div>`).join('')}</div>`;
   }
   // プレビューの上の帯（tools＝ボタンの並び）に、並び順の切り替えを出す。on でないときは消す
   function bar(tools,on,codeLabel){
