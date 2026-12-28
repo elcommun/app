@@ -58,6 +58,17 @@
 .sh-t5 .sh-tr>b{font-size:8px}
 .sh-t5 .sh-r{min-width:11px;height:11px;line-height:11px;font-size:7.5px}
 .sh-t5 .sh-tr img,.sh-t5 .sh-tr>i{width:12px;height:12px}
+/* 手帳の始まり月の色（1月＝赤、4月＝緑、10月＝青。色は sheet.js の ED）。見出しを塗りつぶしの帯にして、めくったときに一目で分かるようにする */
+.sh-c.ed .sh-ch{background:var(--ac);border:0;color:#fff;padding:2px 8px;margin-bottom:6px}
+.sh-c.ed .sh-ch.sm{padding:2px 4px}
+.sh-c.ed .sh-ch b{color:#fff}
+.sh-c.ed .sh-sh{border-color:var(--ac)}
+.sh-c.ed .sh-t5,.sh-c.ed .sh-top10{background:var(--tint)}
+.sh-ix.ed span:first-child{color:var(--ac);font-weight:700}
+.sh-page.ed .sh-top{background:var(--ac);color:#fff;border:0;padding:6px 10px 7px}
+.sh-page.ed .sh-top small,.sh-page.ed .sh-k,.sh-page.ed .sh-k b{color:#fff}
+.sh-page.ed .sh-run{background:var(--ac);color:#fff;border:0;padding:3px 8px}
+.sh-page.ed .sh-run b{color:#fff}
 /* 商品1点。画像の下の線（棚）が、そのまま販売数の棒になる */
 .sh-p{flex:0 0 auto;min-height:var(--ph,0)}
 .sh-im{display:flex;align-items:flex-end;justify-content:center;height:var(--ih)}
