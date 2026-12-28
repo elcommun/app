@@ -184,23 +184,16 @@ def build(own):
             ul("<span class=m-so>1/上</span> 1月上旬に欠品", "<span class=m-so>5/中</span> 5月中旬に欠品", "<span class=m-so>11/下</span> 11月下旬に欠品", "空欄は、欠品の登録がない商品です"))
     foot = lambda b: f'<div class="m-in" style="padding:10px 12px;gap:8px"><span class="m-btn{" w" if b else ""}">Excel</span><span class="m-btn{"" if b else " w"}">カタログPDF</span></div>'
     ck = ("カレンダー", "ステーショナリー") if own else ("APJ", "MDS")
-    sec("ai", "AIで分析する", "<p>知りたいことを日本語で書くと、Claudeが販売データを調べて答えます。</p>",
-        mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:420px">'
-           '<p style="margin:0 0 8px;font-weight:700">1月始まり手帳は去年より良い？</p><p style="margin:0 0 10px;font-size:13px">答えの文章と、調べた数字の表・グラフが出ます</p>'
-           '<div style="display:grid;gap:5px;margin-bottom:12px"><i style="display:block;height:9px;width:88%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:61%;background:var(--ac-fill);border-radius:2px"></i><i style="display:block;height:9px;width:37%;background:var(--ac-fill);border-radius:2px"></i></div>'
-           + row('<span class="m-in" style="flex:1">質問を入れる</span>', '<span class="m-btn">質問する</span>') + '</div>'),
-        steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "<strong>「よく使う分析」</strong>を選ぶか、下の欄に質問を書いて<strong>「質問する」</strong>を押します", "初めてのときは、Claudeを使う許可を聞かれるので、許可します", "答えが出るまで数分かかることがあります。続けて質問もできます"),
-        "<h3>聞けることの例</h3>", ul("今月のまとめ、伸びている商品・落ちている商品", *(["手帳の前年版との比較"] if own else ["メーカーごとの伸び方"]), "店舗ごと・価格帯ごとの特徴、新商品の立ち上がり", "これから3か月の見込み、多めに用意したい商品", "SNSのトレンドに合う商品、これからの行事に合う商品、SNSの投稿のネタ"),
-        "<h3>急に伸びた商品が、ネットで話題かを調べる</h3>",
-        mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:460px">'
-           '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><p style="margin:0;font-weight:700">商品の名前<small style="display:block;font-weight:400">ふだんなら8個くらい</small></p><b style="color:#0f7a43;font-size:18px">24個<small style="display:block;font-weight:400;font-size:12px">ふだんの3倍</small></b><span style="background:#f3effd;color:#5b34c9;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap">理由を調べる</span></div>'
-           '<p style="margin:10px 0 0;font-size:13px;color:#5b34c9">X　Instagram　TikTok　楽天ROOM　ブログ　ニュース</p></div>'),
-        steps("ページを開くと、<strong>「急に伸びた商品」</strong>にふだんより大きく増えた商品が並びます。7日間・14日間・28日間を選べます", "<strong>「理由を調べる」</strong>を押すと、X・Instagram・楽天ROOM・TikTok・ブログ・ニュースの話題を探し、売れ始めた日と合うかを見て答えます。検索には、色や柄を外した名前とカタカナ読み（「suvanto ブックカバー」「スヴァント ブックカバー」など）を使います。<strong>「まとめて調べる」</strong>なら上の5件を一度に調べます", "商品の下の<strong>X・Instagram・楽天ROOM</strong>などを押すと検索結果が開き、実際の投稿を見られます。検索する言葉はボタンで選べます", "見つからなかったときは、答えの下の<strong>「言葉を変えてもっと探す」</strong>を押すと、別の言葉でもう一度探します"),
-        tip("見ていた条件を引き継ぎます", "アプリで選んでいる<strong>" + ("カテゴリ" if own else "メーカーかカテゴリ") + "・期間・店舗</strong>のまま開きます。条件は上に出て、「条件を外す」で全体に戻せます。検索しているときは、期間と店舗だけを引き継ぎます。"),
-        tip("売れ方の形からも推測します", "楽天ROOMやSNSの投稿は、ネットの検索にほとんど出ません。そこで、楽天の店だけが先に伸びたか、店全体も増えていたか、色ちがいもそろって伸びたかを数えて、「楽天の中で広まった形」「店の外で話題になった形」などの手がかりを出します。"),
-        tip("知っている話題を書いておけます", "「12月8日ごろ、Instagramで @アカウント名 が紹介」のように、知っていることを<strong>「知っている話題を書く」</strong>から残せます。このページを見る人みんなに見え、次からの分析とネットの検索の手がかりに使います。アカウント名を書くと、その人の楽天ROOMやYouTubeなども探します。Instagramの投稿そのものは読めないので、日付は投稿を見て書いてください。"),
-        tip("「じっくり調べる」", "質問欄の下のチェックです。付けておくと、言葉や切り口を変えて何度も調べ、よく考えて答えます。急ぐときや、Claudeの利用枠を節約したいときは外してください。"),
-        tip("数字は表で確かめられます", "数字はページが販売データから数えたもので、答えの下の<strong>「調べた数字」</strong>に期間と条件が出ます。理由の説明には、推測が入ることがあります。"),
+    sec("ai", "AIで分析する", "<p>数字はすぐに出て、横にAIが要点を短く書きます。知りたいことを日本語で聞くこともできます。</p>",
+        mk('<div style="background:#fff;border:1px solid #AEB9BF;border-radius:10px;padding:14px;max-width:560px">'
+           '<div style="display:flex;gap:14px;border-bottom:1px solid #E1E6E8;font-size:12.5px;font-weight:700;margin-bottom:12px;white-space:nowrap;overflow:hidden"><span style="border-bottom:3px solid var(--ac-fill);padding-bottom:5px">まとめ</span><span>伸びた・落ちた</span><span>急に売れた</span><span>店舗</span></div>'
+           '<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px"><div><p style="margin:0 0 8px;font-weight:700;font-size:17px">11,001個。去年と同じくらい</p><i style="display:block;height:9px;width:92%;background:var(--ac-fill);border-radius:2px;margin-bottom:6px"></i><i style="display:block;height:9px;width:63%;background:var(--ac-fill);border-radius:2px;margin-bottom:6px"></i><i style="display:block;height:9px;width:38%;background:var(--ac-fill);border-radius:2px"></i></div>'
+           '<div style="background:#f6f3fe;border-radius:9px;padding:10px 12px;font-size:12.5px"><b style="color:#5b34c9">AIの読み解き</b><br>要点を3つ</div></div></div>'),
+        steps("右上の紫のボタン<strong>「AIで分析」</strong>を押します（スマホは星の印のボタン）。claude.ai のページが開きます", "見たいタブを押します。数字がすぐ出て、少しあとに<strong>「AIの読み解き」</strong>が出ます。最初の1回だけ、Claudeを使う許可を聞かれます", "ほかに知りたいことは、いちばん上の欄に書いて<strong>「聞く」</strong>を押します。いま見ている表も踏まえて答えます"),
+        "<h3>タブで見られること</h3>", ul("<strong>まとめ</strong>　月ごとの個数と、よく売れた商品", "<strong>伸びた・落ちた</strong>　去年の同じ時期との差が大きい商品", "<strong>急に売れた</strong>　この2週間で、ふだんより大きく増えた商品。押すと理由を調べます", *(["<strong>手帳の前年比較</strong>　種類ごと、柄ごとに前年版と比べます"] if own else []), "<strong>店舗</strong>　店舗ごとの個数と、よく売れる分類", "<strong>これから売れる</strong>　これから90日の見込み", "<strong>いま話題</strong>　SNSやニュースで話題の柄と、それに合う商品（少し時間がかかります。結果は残るので、次からはすぐ開きます）"),
+        "<h3>急に売れた理由を調べる</h3>",
+        ul("<strong>売れ方</strong>はすぐ出ます。楽天の店だけが先に伸びたか、店全体も増えていたかなどから、広まり方を推測します", "<strong>ネットの話題</strong>は、少しあとに出ます。見つからなければ<strong>「別の角度でもっと探す」</strong>を押します", "<strong>X・Instagram・楽天ROOM・TikTok</strong>を押すと、検索結果が開いて実際の投稿を見られます", "投稿はネット検索に出ないことが多いので、紹介されたことを知っていたら<strong>「知っている話題を書く」</strong>に残します。次から手がかりに使います"),
+        tip("見ていた条件を引き継ぎます", "アプリで選んでいる<strong>" + ("カテゴリ" if own else "メーカーかカテゴリ") + "・期間・店舗</strong>のまま開きます。「条件を外す」で全体に戻せます。検索しているときは、期間と店舗だけを引き継ぎます。"),
         note("使う前に", "claude.ai へのログインが必要で、質問すると自分のClaudeの利用枠を使います。在庫数・広告費・アクセス数は入っていないので、聞いても分かりません。"))
     sec("excel", "Excelに書き出す", mk(row(menu(ck, False), '<span class="m-arr">→</span>', foot(0))),
         steps(f"左のメニューで、書き出したい{'カテゴリ' if own else 'メーカーやカテゴリ'}に<strong>チェック</strong>を入れます（いくつでも選べます）", "左のメニューの下にある<strong>「Excel」</strong>を押します", "ファイルがダウンロードされます"),
