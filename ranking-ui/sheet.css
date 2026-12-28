@@ -69,27 +69,10 @@
 .sh-page.ed .sh-top small,.sh-page.ed .sh-k,.sh-page.ed .sh-k b{color:#fff}
 .sh-page.ed .sh-run{background:var(--ac);color:#fff;border:0;padding:3px 8px}
 .sh-page.ed .sh-run b{color:#fff}
-/* 年度が混ざるとき（.mix）。lv0＝一番新しい年度（濃い帯・白い紙面）、lv1＝前の年度（薄い帯・文字の下に薄い地色）、lv2＝さらに前（枠だけの帯）。商品画像の後ろはどれも白のまま */
-.sh-y{font-style:normal;background:#fff;color:var(--ac);padding:0 3px;margin-right:1px}
 .sh-s.ed>.sh-sh{background:var(--ac);border:0;color:#fff;padding:1px 6px}
 .sh-s.ed>.sh-sh b{color:#fff}
-.sh-c.lv1 .sh-ch,.sh-c.lv2 .sh-ch,.sh-s.lv1>.sh-sh,.sh-s.lv2>.sh-sh{background:var(--mid);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-.sh-c.lv2 .sh-ch,.sh-s.lv2>.sh-sh{background:#fff}
-.sh-c.lv1 .sh-ch b,.sh-c.lv2 .sh-ch b,.sh-s.lv1>.sh-sh b,.sh-s.lv2>.sh-sh b{color:var(--ac)}
-.sh-ch.sm .sh-y{padding:0 2px}
-.sh-c.mix .sh-ch.sm{gap:0 4px}
-.lv1 .sh-y,.lv2 .sh-y,.sh-t5 .sh-y{background:var(--ac);color:#fff}
-.sh-t5 .lv1 .sh-y{background:var(--mid);color:var(--ac)}
-.sh-t5 .lv2 .sh-y{background:#fff;color:var(--ac)}
-.sh-c.lv0.mix .sh-t5,.sh-c.lv0.mix .sh-top10{background:#f5f7f8}
-.lv1 .sh-p,.lv2 .sh-p{position:relative;z-index:0}
-.lv1 .sh-p::before,.lv2 .sh-p::before{content:'';position:absolute;z-index:-1;left:-4.5px;right:-4.5px;top:calc(var(--ih) + 6px);bottom:-3px;background:var(--tint)}
-.sh-row:last-child .lv1 .sh-p::before,.sh-row:last-child .lv2 .sh-p::before{bottom:0}
-.lv1 .sh-p:first-child::before,.lv2 .sh-p:first-child::before{left:-3px}
-.lv1 .sh-p:last-child::before,.lv2 .sh-p:last-child::before{right:-3px}
-.sh-ix.mix span:first-child{justify-self:start;max-width:100%;line-height:12px;padding:0 4px;background:var(--ac);color:#fff}
-.sh-ix.lv1 span:first-child{background:var(--mid);color:var(--ac)}
-.sh-ix.lv2 span:first-child{background:#fff;color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.sh-y{font-style:normal;font-size:1.22em;font-weight:650;letter-spacing:-.01em;line-height:1}
+.sh-t5>.ed>b{color:var(--ac);border-color:var(--ac)}
 /* 商品1点。画像の下の線（棚）が、そのまま販売数の棒になる */
 .sh-p{flex:0 0 auto;min-height:var(--ph,0)}
 .sh-im{display:flex;align-items:flex-end;justify-content:center;height:var(--ih)}
