@@ -11,6 +11,9 @@
 const SHEET=(()=>{
   const GAP=8, ROWW=281/25.4*96, KEY='ec_sheet_order_v3_', TOP=10;
   let order='code', cur=null;
+  // 手帳は始まり月で色を決める（冊子カタログのイメージカラーと同じ。1月＝赤、4月＝緑、10月＝青）。見出しの帯・棒・売れ筋の表・目次に使う
+  const ED={1:['#C4222F','#FBEEEF'],4:['#1F7A45','#EBF5EF'],10:['#1F5FA6','#ECF2F9']};
+  const edOf=name=>ED[(String(name).match(/(\d+)月始まり/)||[])[1]], edCss=e=>e?`--ac:${e[0]};--tint:${e[1]};`:'';
   const num=v=>Math.round(v).toLocaleString();
   const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;};
 
@@ -104,7 +107,7 @@ const SHEET=(()=>{
   }
   // 幅の狭い見出し（1〜2点）は、手帳の「ダイアリー」を省き、はみ出す長さなら字を少し小さくする
   const headName=(c,n)=>n<3?UI.disp(c.name).replace(/ダイアリー$/,''):UI.disp(c.name);
-  const headSize=(c,w)=>{const l=textW(headName(c,1),700)*1.02;return l*10>w?` style="font-size:${Math.max(8,w/l*.97).toFixed(1)}px"`:'';};
+  const headSize=(c,w)=>{if(edOf(c.name))w-=8;const l=textW(headName(c,1),700)*1.02;return l*10>w?` style="font-size:${Math.max(8,w/l*.97).toFixed(1)}px"`:'';};
   const labelSize=(s,w,z=9.5)=>{const l=textW(UI.disp(s),700)*1.02;return l*z>w?` style="font-size:${Math.max(6.4,w/l*.98).toFixed(1)}px"`:'';};
   function rowHtml(row,m,W,maxH,cont){
     const span=n=>n*W+(n-1)*GAP; let ih=34;
@@ -116,7 +119,7 @@ const SHEET=(()=>{
       const c=gs[0].c, n=gs.reduce((t,g)=>t+g.items.length,0), ct=cont&&ci===0&&!gs[0].catHead;
       const ch=gs[0].catHead||ct?`<div class="sh-ch${n<3?' sm':''}"><b${n<3?headSize(c,span(n)):''}>${x(headName(c,n))}</b>${ct?more:n>2?`<span>${c.n.toLocaleString()}種</span><span>${num(c.qty)}個</span><span>¥${num(c.amount)}</span>${c.maker?`<span>${x(c.maker)}</span>`:''}`:c.n>1?`<span>${num(c.qty)}個</span>`:''}</div>`:'';
       const tb=c.flow&&gs[0].catHead&&order==='code'?tableHtml(c,m):'';
-      return `<div class="sh-c" style="width:${tb?Math.floor(ROWW):span(n)}px">${m.head?ch:''}${tb}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
+      const e=edOf(c.name); return `<div class="sh-c${e?' ed':''}" style="${edCss(e)}width:${tb||e&&c.flow&&ch&&cats.length===1?Math.floor(ROWW):span(n)}px">${m.head?ch:''}${tb}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
         const k=g.items.length, sc=ct&&gi===0&&g.s.label&&!g.serHead;
         const sh=g.serHead||sc?`<div class="sh-sh"><b${labelSize(g.s.label,span(k))}>${x(UI.disp(g.s.label))}</b>${sc?more:k>2?`<span>${g.s.items.length}種</span><span>${num(g.s.items.reduce((t,i)=>t+i.qty,0))}個</span>`:''}</div>`:'';
         return `<div class="sh-s" style="width:${span(k)}px">${sh}${g.top?topHtml(g.s,m):''}<div class="sh-in" style="gap:${GAP}px">${g.items.map(it=>card(it,g.s,c,m,W)).join('')}</div></div>`;}).join('')}</div></div>`;}).join('')}</div>`;
@@ -163,9 +166,9 @@ const SHEET=(()=>{
   function pages(box,m,cols,maxH){
     const W=Math.floor((ROWW-GAP*(cols-1))/cols*100)/100, rows=layout(m,cols);
     box.innerHTML=''; const pg=[]; let body=null;
-    m.cats.forEach(c=>{c.page=0;});
+    m.cats.forEach(c=>{c.page=0;}); const ed=m.head?null:edOf(m.title);   // 1つの年版だけのカタログは、ページの表題を帯にする
     const newPage=()=>{
-      const first=!pg.length, p=el(`<div class="sh-page">${first?`<div class="sh-top"><div class="sh-t"><small>${x(m.kind)}</small><b>${x(UI.disp(m.title))}</b>${m.maker&&m.maker!==m.title?`<small>${x(m.maker)}</small>`:''}</div>
+      const first=!pg.length, p=el(`<div class="sh-page${ed?' ed':''}"${ed?` style="${edCss(ed)}"`:''}>${first?`<div class="sh-top"><div class="sh-t"><small>${x(m.kind)}</small><b>${x(UI.disp(m.title))}</b>${m.maker&&m.maker!==m.title?`<small>${x(m.maker)}</small>`:''}</div>
         <div class="sh-k"><b>${m.n.toLocaleString()}<i>種</i></b>商品</div><div class="sh-k"><b>${num(m.qty)}<i>個</i></b>個数</div><div class="sh-k"><b>¥${num(m.amount)}</b>税抜金額</div></div>${indexHtml(m)}`
         :`<div class="sh-run"><span>${x(m.kind)}　<b>${x(UI.disp(m.title))}</b></span><span>${m.sub.map(x).join('　')}</span></div>`}<div class="sh-body"></div>
         <div class="sh-foot"><span>${first?m.sub.map(x).join('　')+'　　':''}順位は見出しごと。画像の下の線は、カテゴリで一番売れた商品と比べた${m.metric==='amount'?'金額':'個数'}</span><span class="sh-pn"></span></div></div>`);
@@ -189,7 +192,7 @@ const SHEET=(()=>{
   function indexHtml(m){
     if(m.cats.length<2)return '';
     const v=c=>m.metric==='amount'?c.amount:c.qty, max=Math.max(...m.cats.map(v)), cols=5, rows=Math.ceil(m.cats.length/cols);
-    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${m.metric==='amount'?'¥'+num(c.amount):num(c.qty)+'個'}</em><q></q></div>`).join('')}</div>`;
+    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix${edOf(c.name)?' ed':''}" style="${edCss(edOf(c.name))}"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${m.metric==='amount'?'¥'+num(c.amount):num(c.qty)+'個'}</em><q></q></div>`).join('')}</div>`;
   }
   // プレビューの上の帯（tools＝ボタンの並び）に、並び順の切り替えを出す。on でないときは消す
   function bar(tools,on,codeLabel){
@@ -198,5 +201,39 @@ const SHEET=(()=>{
     o.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.o===order);b.addEventListener('click',()=>{if(b.dataset.o!==order)setOrder(b.dataset.o);});});
     tools.insertBefore(o,tools.querySelector('button'));
   }
-  return {open,bar};
+  // ── 印刷 ──
+  // ブラウザの拡張機能が、ページの中に自分のメニュー（左のサイドバーなど）を差し込んでいると、それも一緒に印刷され、紙面が右にずれる（2026-12-28 ユーザー指摘）。
+  // ボタンからは、カタログだけを入れた見えない別の紙面（iframe。拡張機能は入ってこない）を印刷する。iPhone・iPad は iframe だけの印刷ができないので、そのまま印刷する
+  let frame=null;
+  async function print(){
+    const src=document.getElementById('catalog-print'), touch=/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    if(!src||!src.querySelector('.sh-page')||touch)return window.print();
+    if(frame)frame.remove();
+    frame=document.createElement('iframe'); frame.setAttribute('aria-hidden','true'); frame.tabIndex=-1;
+    frame.style.cssText='position:fixed;left:0;top:0;width:1123px;height:794px;border:0;opacity:0;pointer-events:none;z-index:-1';
+    document.body.appendChild(frame);
+    const d=frame.contentDocument, css=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href).filter(h=>/hanken-grotesk|sheet\.css/.test(h));
+    d.open(); d.write(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><title></title><base href="${x(document.baseURI)}">${css.map(h=>`<link rel="stylesheet" href="${x(h)}">`).join('')}<style>@page{size:A4 landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff}:root{--ac:${getComputedStyle(document.documentElement).getPropertyValue('--ac')}}</style></head><body></body></html>`); d.close();
+    d.title=document.title; d.body.innerHTML=src.innerHTML;
+    const late=ms=>new Promise(r=>setTimeout(r,ms)), w=frame.contentWindow;
+    // 見た目・書体・画像がそろってから印刷する（最大15秒）
+    await Promise.race([late(15000),(async()=>{
+      await Promise.all([...d.querySelectorAll('link')].map(l=>l.sheet?0:new Promise(r=>{l.onload=l.onerror=r;})));
+      await Promise.all([...d.images].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});})));
+      d.body.offsetHeight; await d.fonts.ready;
+    })()]);
+    w.focus(); w.print();
+  }
+  // Command+P などでページごと印刷したとき：差し込まれたメニューを隠し、ページをずらす余白を消す。印刷が終わったら元に戻す
+  let undo=[];
+  const force=(n,css)=>{for(const k in css){undo.push([n,k,n.style.getPropertyValue(k),n.style.getPropertyPriority(k)]);n.style.setProperty(k,css[k],'important');}};
+  const restore=()=>{undo.reverse().forEach(([n,k,v,p])=>{if(v)n.style.setProperty(k,v,p);else n.style.removeProperty(k);});undo=[];};
+  addEventListener('beforeprint',()=>{
+    if(!document.body.classList.contains('catalog-open'))return; restore();
+    const root=document.documentElement;
+    for(const n of [...root.children,...document.body.children])if(n!==document.head&&n!==document.body&&n.id!=='catalog-modal'&&n.style)force(n,{display:'none'});
+    for(const n of [root,document.body])force(n,{margin:'0',padding:'0',border:'0',width:'auto','min-width':'0','max-width':'none',height:'auto',position:'static',transform:'none',zoom:'1',overflow:'visible',display:'block'});
+  });
+  addEventListener('afterprint',restore);
+  return {open,bar,print};
 })();
