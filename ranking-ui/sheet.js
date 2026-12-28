@@ -12,16 +12,16 @@ const SHEET=(()=>{
   const GAP=8, ROWW=281/25.4*96, KEY='ec_sheet_order_v3_', TOP=10;
   let order='code', cur=null;
   // 手帳は始まり月で色を決める（冊子カタログのイメージカラーと同じ。1月＝赤、4月＝緑、10月＝青）。見出しの帯・棒・売れ筋の表・目次に使う
-  // 同じ始まり月（カレンダーどうし）で違う年度が混ざるときは、同じ系統の色味違いにする。[一番新しい年度, 1つ前, 2つ前, それより前]×[色, 売れ筋の表の地色]
+  // 同じ始まり月（カレンダーどうし）で違う年度が混ざるときは、同じ色のグラデーションにする（新しい年度ほど濃い）。[一番新しい年度, 1つ前, 2つ前, それより前]×[色, 帯の文字の色]
   const ED={
-    1:[['#C4222F','#FBEEEF'],['#7B2436','#F5ECEE'],['#B8696E','#FAF0F0'],['#8A7476','#F4F1F1']],
-    4:[['#1F7A45','#EBF5EF'],['#1F4637','#EBF1EE'],['#6A9876','#EFF5F0'],['#728075','#F1F3F1']],
-    10:[['#1F5FA6','#ECF2F9'],['#233A5E','#ECEFF4'],['#6189B0','#EEF3F8'],['#707C8A','#F1F3F5']],
-    cal:[['var(--ac)','#FDF0EA'],['#8C4A32','#F6EFEB'],['#BF8259','#FAF2EC'],['#8A796C','#F4F2F0']]};
+    1:{tint:'#FBEEEF',c:[['#C4222F','#fff'],['#D9656E','#fff'],['#E8979E','#7E121C'],['#F1C2C6','#7E121C']]},
+    4:{tint:'#EBF5EF',c:[['#1F7A45','#fff'],['#549C72','#fff'],['#8FC3A4','#124A2A'],['#BFDDCB','#124A2A']]},
+    10:{tint:'#ECF2F9',c:[['#1F5FA6','#fff'],['#5C8FC6','#fff'],['#97B9DE','#123C6C'],['#C4D8EC','#123C6C']]},
+    cal:{tint:'#FDF0EA',c:[['var(--ac)','#fff'],['#F2A07C','#6E260C'],['#F6BCA2','#6E260C'],['#FAD5C5','#6E260C']]}};
   const edKey=name=>(String(name).match(/(\d+)月始まり/)||[])[1]||(/\d{4}年.*カレンダー/.test(name)?'cal':''), yearOf=name=>+(String(name).match(/(\d{4})年/)||[])[1]||0;
-  // 返す値＝[色, 地色]。年度が1つだけなら一番上の色。カレンダーは年版が混ざるときだけ
-  const edOf=(name,m)=>{const k=edKey(name), E=ED[k]; if(!E)return null; const ys=m.years[k]||[]; return k==='cal'&&ys.length<2?null:E[Math.min(E.length-1,Math.max(0,ys.indexOf(yearOf(name))))];};
-  const edCss=d=>d?(d[0].startsWith('var')?'':`--ac:${d[0]};`)+`--tint:${d[1]};`:'', edCls=d=>d?' ed':'';
+  // 返す値＝[色, 帯の文字の色, 売れ筋の表の地色]。年度が1つだけなら一番上の色。カレンダーは年版が混ざるときだけ
+  const edOf=(name,m)=>{const k=edKey(name), E=ED[k]; if(!E)return null; const ys=m.years[k]||[]; return k==='cal'&&ys.length<2?null:[...E.c[Math.min(E.c.length-1,Math.max(0,ys.indexOf(yearOf(name))))],E.tint];};
+  const edCss=d=>d?(d[0].startsWith('var')?'':`--ac:${d[0]};`)+`--on:${d[1]};--tint:${d[2]};`:'', edCls=d=>d?' ed':'';
   // 帯の見出しは、年の数字を大きくする
   const edText=(s,d)=>d?x(s).replace(/(\d{4})(年)/,'<i class="sh-y">$1</i>$2'):x(s);
   const num=v=>Math.round(v).toLocaleString();
@@ -116,10 +116,10 @@ const SHEET=(()=>{
       +(m.so?`<div class="sh-so">${it.so?'欠品 '+x(it.so):''}</div>`:'')+'</div>';
   }
   // 幅の狭い見出し（1〜2点）は、手帳の「ダイアリー」を省き、はみ出す長さなら字を少し小さくする
-  // 帯の見出し（手帳・カレンダー）は、幅が足りないときも「ダイアリー」を省き、字を少し小さくして1行に収める（1点だけのときは「始まり」も省く。色で分かる）
-  const subW=(c,n)=>n<2?0:n<3?8+textW(num(c.qty)+'個')*8.5:25+textW(`${c.n.toLocaleString()}種${num(c.qty)}個¥${num(c.amount)}`)*8.5;
-  const headName=(c,n,w,d)=>{const s=UI.disp(c.name); return n<3||d&&textW(s,700)*13.5+subW(c,n)+16>w?s.replace(d&&n<2?/(始まり)?ダイアリー$/:/ダイアリー$/,''):s;};
-  const headSize=(c,w,d,n)=>{const z=n<3?10:12.5, l=textW(headName(c,n,w,d),700)*1.02+(d?.6:0); if(d)w-=(n<3?9:18)+subW(c,n);return l*z>w?` style="font-size:${Math.max(d?7:8,w/l*.97).toFixed(1)}px"`:'';};
+  // 帯の見出し（手帳・カレンダー）は、どれも同じ高さの1段にする。幅が足りないときは「ダイアリー」を省き、それでも足りなければ字を少し小さくする（1点だけのときは「始まり」も省く）
+  const EDZ=11.5, subW=(c,n)=>n<2?0:10+textW(num(c.qty)+'個')*8.5;
+  const headName=(c,n,w,d)=>{const s=UI.disp(c.name); return n<3||d&&textW(s,700)*EDZ*1.06+subW(c,n)+14>w?s.replace(d&&n<2?/(始まり)?ダイアリー$/:/ダイアリー$/,''):s;};
+  const headSize=(c,w,d,n)=>{const z=d?EDZ:10, l=textW(headName(c,n,w,d),700)*1.02+(d?.5:0); if(d)w-=12+subW(c,n);return l*z>w?` style="font-size:${Math.max(7,w/l*.97).toFixed(1)}px"`:'';};
   const labelSize=(s,w,z=9.5)=>{const l=textW(UI.disp(s),700)*1.02;return l*z>w?` style="font-size:${Math.max(6.4,w/l*.98).toFixed(1)}px"`:'';};
   function rowHtml(row,m,W,maxH,cont){
     const span=n=>n*W+(n-1)*GAP; let ih=34;
@@ -129,7 +129,7 @@ const SHEET=(()=>{
     const more='<span>（続き）</span>';
     return `<div class="sh-row" style="--ih:${ih}px;gap:${GAP}px">${cats.map((gs,ci)=>{
       const c=gs[0].c, n=gs.reduce((t,g)=>t+g.items.length,0), ct=cont&&ci===0&&!gs[0].catHead;
-      const e=edOf(c.name,m), ch=gs[0].catHead||ct?`<div class="sh-ch${n<3?' sm':''}"><b${n<3||e&&!ct?headSize(c,span(n),e,n):''}>${edText(headName(c,n,span(n),e),e)}</b>${ct?more:n>2?`<span>${c.n.toLocaleString()}種</span><span>${num(c.qty)}個</span><span>¥${num(c.amount)}</span>${c.maker?`<span>${x(c.maker)}</span>`:''}`:c.n>1?`<span>${num(c.qty)}個</span>`:''}</div>`:'';
+      const e=edOf(c.name,m), ch=gs[0].catHead||ct?`<div class="sh-ch${n<3?' sm':''}"><b${n<3||e&&!ct?headSize(c,span(n),e,n):''}>${edText(headName(c,n,span(n),e),e)}</b>${ct?n>2?more:'':n>2&&!(e&&!c.flow)?`<span>${c.n.toLocaleString()}種</span><span>${num(c.qty)}個</span>${m.cats.length>1&&!c.flow?'':`<span>¥${num(c.amount)}</span>`}${c.maker?`<span>${x(c.maker)}</span>`:''}`:c.n>1?`<span>${num(c.qty)}個</span>`:''}</div>`:'';
       const tb=c.flow&&gs[0].catHead&&order==='code'?tableHtml(c,m):'';
       return `<div class="sh-c${edCls(e)}" style="${edCss(e)}width:${tb||e&&c.flow&&ch&&cats.length===1?Math.floor(ROWW):span(n)}px">${m.head?ch:''}${tb}<div class="sh-in" style="gap:${GAP}px">${gs.map((g,gi)=>{
         const k=g.items.length, sc=ct&&gi===0&&g.s.label&&!g.serHead, d=edOf(g.s.label,m);
@@ -205,8 +205,8 @@ const SHEET=(()=>{
   }
   function indexHtml(m){
     if(m.cats.length<2)return '';
-    const v=c=>m.metric==='amount'?c.amount:c.qty, max=Math.max(...m.cats.map(v)), cols=5, rows=Math.ceil(m.cats.length/cols);
-    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix${edCls(edOf(c.name,m))}" style="${edCss(edOf(c.name,m))}"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${m.metric==='amount'?'¥'+num(c.amount):num(c.qty)+'個'}</em><q></q></div>`).join('')}</div>`;
+    const v=c=>m.metric==='amount'?c.amount:c.qty, max=Math.max(...m.cats.map(v)), cols=4, rows=Math.ceil(m.cats.length/cols);
+    return `<div class="sh-idx" style="grid-template-rows:repeat(${rows},14px);grid-template-columns:repeat(${cols},minmax(0,1fr))">${m.cats.map(c=>`<div class="sh-ix${edCls(edOf(c.name,m))}" style="${edCss(edOf(c.name,m))}"><span>${x(UI.disp(c.name).replace(/ダイアリー$/,''))}</span><u><i style="width:${(v(c)/max*100).toFixed(1)}%"></i></u><em>${num(c.qty)}個</em><em>¥${num(c.amount)}</em><q></q></div>`).join('')}</div>`;
   }
   // プレビューの上の帯（tools＝ボタンの並び）に、並び順の切り替えを出す。on でないときは消す
   function bar(tools,on,codeLabel){
