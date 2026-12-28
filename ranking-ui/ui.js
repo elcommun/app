@@ -70,6 +70,12 @@ const UI=(()=>{
     return `<button type="button" class="shf k${i+1}" data-id="${x(it.id)}" title="${x(g.name)}"><span class="shf-img">${pic}</span>`
       +`<span class="shf-rail"><span class="shf-tag"><b>${i+1}</b><span>${tag}</span></span></span><span class="shf-nm">${x(g.short||g.name)}</span></button>`;
   }
+  // マウスを乗せた商品が、棚の上で「ポンッ」と1回弾む（2026-12-28 ユーザー指示：可愛く、大げさでない程度に）。少し縮む → 跳ねる → 着地で少しつぶれる → ごく小さく弾んで止まる。途中でカーソルが外れても最後まで動かす
+  function hop(im){
+    if(!im||!im.animate||im.getAnimations().some(a=>a.id==='hop')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const f=(offset,y,sx,sy,easing)=>({offset,transform:`translateY(${y}px) scale(${sx},${sy})`,easing}), up='cubic-bezier(.2,.7,.4,1)', down='cubic-bezier(.6,0,.8,.4)';
+    im.animate([f(0,0,1,1,'ease-out'),f(.14,0,1.035,.955,up),f(.42,-11,.985,1.02,down),f(.66,0,1.025,.97,up),f(.82,-2.5,1,1.005,down),f(1,0,1,1)],{duration:520,id:'hop'});
+  }
   function drawShelf(){
     const box=$('shelf-in'); if(!box||!box.parentElement.clientWidth)return;
     document.querySelectorAll('#shelf-tog button').forEach(b=>b.classList.toggle('on',b.dataset.m===shelfMode));
@@ -186,6 +192,7 @@ const UI=(()=>{
       const sel=window.getSelection(); if(sel&&!sel.isCollapsed&&String(sel).trim())return;
       const tr=t.closest('tr'); openDetail(tr.dataset.id,rowIds(tr.closest('tbody')));
     });
+    $('shelf-in').addEventListener('pointerover',e=>{const s=e.target.closest('.shf'); if(s&&e.pointerType==='mouse'&&!s.contains(e.relatedTarget))hop(s.querySelector('.shf-img img,.shf-img i'));});
     document.addEventListener('keydown',e=>{
       const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
       if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('nm')){e.preventDefault();e.target.click();return;}
